@@ -206,14 +206,16 @@ class SkillBank:
         return {'upstream': upstream, 'wrapper': code_inventory(self.root/'src/degradation_lab'),
                 'python': sys.version}
 
-    def plan(self, task, case_id, condition_id, run_id, *, family_mode, force_generation=False):
+    def plan(self, task, case_id, condition_id, run_id, *, family_mode, force_generation=False,
+             generation_config=None, authorization=None):
         checked_id(run_id)
         resolution = self.families.resolve(task['sources'], task_key=task['task_key'],
                                           rule_conflicts=task.get('rule_conflicts', []))
         if resolution['routing_status'] not in READY:
             return {'decision': 'BLOCKED', 'reason': resolution['routing_status'], 'family': resolution}
         sources = self.source_set(task['sources'])
-        bundle, condition, manifest, config = ExperimentRunner(self.root).resolve(case_id, condition_id)
+        bundle, condition, manifest, config = ExperimentRunner(self.root).resolve(case_id, condition_id,
+            generation_config=generation_config, authorization=authorization)
         if set(i['source_sha256'] for i in manifest['inputs']) != set(sources['content_sha256']):
             return {'decision': 'BLOCKED', 'reason': 'GENERATION_CASE_SOURCE_MISMATCH'}
         if any(r['run_id'] == run_id for r in run_refs(self.root)):
@@ -234,6 +236,11 @@ class SkillBank:
                   'build_run':build_run(recipe, run_id), 'case_id':case_id, 'condition_id':condition_id,
                   'family_mode':family_mode, 'generation_path':str(target),
                   'force_generation':force_generation, 'model_calls':0}
+        if generation_config is not None:
+            result['generation_config'] = inside(self.root, generation_config).relative_to(self.root).as_posix()
+        if authorization is not None:
+            result['authorization'] = inside(self.root, authorization).relative_to(self.root).as_posix()
+            result['authorization_sha256'] = sha256(inside(self.root, authorization))
         result['plan_id'] = identity('plan', result)
         return result
 
@@ -658,6 +665,8 @@ def main(root=None):
             command.add_argument('--family-mode',choices=('classified','default-control'),required=True)
             command.add_argument('--output')
             command.add_argument('--force-generation',action='store_true')
+            command.add_argument('--generation-config')
+            command.add_argument('--authorization')
         if name in ('lookup','bind'):
             command.add_argument('--recipe-id',required=True)
             command.add_argument('--snapshot-id',required=name=='bind')
@@ -705,7 +714,8 @@ def main(root=None):
             if args.command=='find':result=bank.find(task)
             elif args.command=='plan':
                 result=bank.plan(task,args.case,args.condition,args.run_id,family_mode=args.family_mode,
-                                 force_generation=args.force_generation)
+                                 force_generation=args.force_generation, generation_config=args.generation_config,
+                                 authorization=args.authorization)
                 if args.output:create(Path(args.output),result)
             elif args.command=='lookup':result=bank.lookup(task,args.recipe_id,args.snapshot_id)
             else:result=bank.bind(task,args.snapshot_id,recipe_id=args.recipe_id,condition_id=args.condition,

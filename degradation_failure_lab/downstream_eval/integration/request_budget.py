@@ -210,27 +210,100 @@ class Ledger:
 
 class MeteredTransport(httpx.AsyncBaseTransport):
     """The only admitted model transport: reserve durably before httpcore handles the request."""
-    def __init__(self, ledger, arm, trial, lease, inner=None):
+    def __init__(self, ledger, arm, trial, lease, inner=None, *, offline=None):
         self.ledger, self.arm, self.trial, self.lease = ledger, arm, trial, lease
+        self.offline = offline
+        self.endpoint = 'https://api.zhizengzeng.com/v1/chat/completions'
+        if offline is not None:
+            from .offline_http import OfflineHTTP, ENDPOINT
+            if type(offline) is not OfflineHTTP:
+                raise BudgetStop('Invalid offline HTTP capability')
+            offline.check(ledger, arm, trial, lease, inner)
+            self.endpoint = ENDPOINT
+        else:
+            with ledger.transaction() as db:
+                if ledger.policy(db).get('run_kind') == 'offline_validation':
+                    raise BudgetStop('Offline ledger requires an offline HTTP capability')
         self.inner = inner if inner is not None else httpx.AsyncHTTPTransport(
             retries=0, trust_env=False, http2=False, limits=httpx.Limits(max_connections=1, max_keepalive_connections=0))
         self.input_estimate = 0
+        self.start_request(None)
+
+    def start_request(self, request_id):
         self.last_number = None
+        self.request_id = request_id
+        self.observed_http_status = None
+        self.last_successful_io_stage = None
+        self.first_failure = None
+
+    def record_failure(self, stage, error):
+        if self.first_failure is not None:
+            return
+        chain, seen = [], set()
+        while error is not None and id(error) not in seen:
+            seen.add(id(error))
+            kind = type(error)
+            number = getattr(error, 'errno', None)
+            chain.append({'type': f'{kind.__module__}.{kind.__qualname__}',
+                          'errno': number if type(number) is int else None})
+            error = error.__cause__ or error.__context__
+        self.first_failure = {
+            'stage': stage, 'exception_type': chain[0]['type'], 'exception_chain': chain,
+            'errno': next((item['errno'] for item in reversed(chain) if item['errno'] is not None), None),
+            'request_id': self.request_id, 'reserved_attempt': self.last_number,
+            'observed_http_status': self.observed_http_status,
+            'last_successful_io_stage': self.last_successful_io_stage,
+        }
 
     async def handle_async_request(self, request):
-        if request.method != 'POST' or str(request.url) != 'https://api.zhizengzeng.com/v1/chat/completions':
+        self.start_request(self.request_id)
+        if self.offline is not None:
+            self.offline.check(self.ledger, self.arm, self.trial, self.lease, self.inner)
+            from .offline_http import ENDPOINT
+            if self.endpoint != ENDPOINT:
+                raise BudgetStop('Offline endpoint changed')
+        elif self.endpoint != 'https://api.zhizengzeng.com/v1/chat/completions':
+            raise BudgetStop('Paid endpoint changed')
+        if request.method != 'POST' or str(request.url) != self.endpoint:
             raise BudgetStop('Unmetered model destination or method')
         data = json.loads(await request.aread())
         if (data.get('model') != 'gpt-5.4-mini-2026-03-17' or data.get('max_completion_tokens') != 2048 or
             data.get('temperature') != 0 or data.get('reasoning_effort') != 'none'):
             raise BudgetStop('Wire model or approved parameters changed')
         self.last_number = self.ledger.reserve(self.arm, self.trial, self.lease, self.input_estimate)
+        previous_trace = request.extensions.get('trace')
+
+        async def trace(event, info):
+            name, _, outcome = event.rpartition('.')
+            stage = name.rsplit('.', 1)[-1]
+            if outcome == 'complete' and stage in ('connect_tcp', 'start_tls', 'send_request_headers',
+                                                   'send_request_body', 'receive_response_headers'):
+                self.last_successful_io_stage = stage
+            if previous_trace is not None:
+                await previous_trace(event, info)
+
+        request.extensions['trace'] = trace
         try:
             response = await self.inner.handle_async_request(request)
         except BaseException as error:
+            self.record_failure('http_transport', error)
             self.ledger.fail(self.last_number, type(error).__name__)
             raise BudgetStop('HTTP transport failed; reservation consumed') from None
-        self.ledger.headers(self.last_number, response.status_code)
+        finally:
+            if previous_trace is None:
+                request.extensions.pop('trace', None)
+            else:
+                request.extensions['trace'] = previous_trace
+        self.observed_http_status = response.status_code
+        self.last_successful_io_stage = 'receive_response_headers'
+        try:
+            self.ledger.headers(self.last_number, response.status_code)
+        except BaseException as error:
+            self.record_failure('ledger_headers', error)
+            raise
+        if self.offline is not None and 300 <= response.status_code < 400:
+            self.ledger.fail(self.last_number, 'OFFLINE_REDIRECT_REJECTED')
+            raise BudgetStop('Offline redirect forbidden')
         return response
 
     async def aclose(self):

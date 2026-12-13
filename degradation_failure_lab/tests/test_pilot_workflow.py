@@ -86,8 +86,10 @@ class ProbeProtocol(unittest.TestCase):
             task = {'fixtures': 'fixtures.json', 'conditions': {'N': 'NoSkill', 'C': 'CleanSkill'},
                     'probes': {'N': 'good', 'C': 'bad'}, 'expected_oracle_tests': 10}
             def configure(output, label, mode, config):
-                return SimpleNamespace(label=label, trials_dir=None)
+                return SimpleNamespace(label=label, trials_dir=None,
+                                       agent=SimpleNamespace(override_timeout_sec=300))
             async def run(config, fixture, probe_hook):
+                self.assertEqual(config.agent.override_timeout_sec, 1800)
                 if try_model:
                     import httpx
                     async with httpx.AsyncClient() as client:
@@ -110,7 +112,10 @@ class ProbeProtocol(unittest.TestCase):
                 return {'infra_ok': True, 'candidate_binding_verified': True,
                         'task_result': {'tests': 10, 'passed': f['passed']}, 'failed_tests': f['failed']}
             adapter = SimpleNamespace(configure=configure, native_trial=run, grade_export=grade)
-            return pilot._probe(output, task, adapter, object(), {'id': {}}, attempt)
+            paid = configure(output, 'C', 'paid', object())
+            reports = pilot._probe(output, task, adapter, object(), {'id': {}}, attempt)
+            self.assertEqual(paid.agent.override_timeout_sec, 300)
+            return reports
 
     def test_both_explicit_positive_and_negative_fixtures_are_checked(self):
         self.assertEqual([r['status'] for r in self.exercise()], ['PASS', 'PASS'])

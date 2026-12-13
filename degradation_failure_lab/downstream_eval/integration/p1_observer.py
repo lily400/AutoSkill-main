@@ -81,7 +81,8 @@ class P1ObservationMixin:
             self.options.reasoning_effort != self._p1['model']['reasoning_effort'] or
             self.options.max_turns != self._p1['budget']['max_requests'] or self.options.enable_summarize):
             raise ValueError('P1 sampling, turn or summarization settings differ from frozen profile')
-        self._p1_actor = 'zero_model_probe' if self.options.p1_mode == 'probe' else 'model_tool'
+        self._p1_actor = ('offline_validation' if self.options.p1_mode == 'offline_validation' else
+                          'zero_model_probe' if self.options.p1_mode == 'probe' else 'model_tool')
         self._p1_calls = self._p1_input = self._p1_watch_lines = 0
         self._p1_http_attempts = 0
         self._p1_budget = self._p1_transport = self._p1_http_client = None
@@ -100,7 +101,9 @@ class P1ObservationMixin:
                         dispatched=False, estimated_input_tokens_with_reserve=estimated, parameters=call_kwargs)
             if self.options.p1_mode == 'probe':
                 raise PreModelStop()
-            if os.environ.get(self._p1['approval_environment_variable']) != '1':
+            if self.options.p1_mode == 'offline_validation':
+                self._offline_http.check()
+            elif os.environ.get(self._p1['approval_environment_variable']) != '1':
                 raise RuntimeError('Paid inference awaits explicit user approval; P1_ALLOW_PAID is unset')
             budget = self._p1['budget']
             expected = {'max_completion_tokens': budget['max_completion_tokens_per_request'],
@@ -119,10 +122,12 @@ class P1ObservationMixin:
             self._event('model-dispatch', request_number=self._p1_calls, dispatched=True,
                         estimated_input_tokens_with_reserve=estimated)
             self._p1_transport.input_estimate = estimated
-            self._p1_transport.last_number = None
+            self._p1_transport.start_request(self._p1_transport.trial+'/request/'+str(self._p1_calls))
             adapter = importlib.import_module('litellm.main').openai_chat_completions
             request = OneRequest(adapter.make_openai_chat_completion_request,
-                                 max_completion_tokens=budget['max_completion_tokens_per_request'], http_client=self._p1_http_client)
+                                 max_completion_tokens=budget['max_completion_tokens_per_request'], http_client=self._p1_http_client,
+                                 offline=self._offline_http if self.options.p1_mode == 'offline_validation' else None)
+            stage = 'sdk_request'
             try:
                 import httpx
                 native_send = httpx.AsyncClient.send
@@ -135,10 +140,15 @@ class P1ObservationMixin:
                      patch.object(httpx.Client, 'send', side_effect=BudgetStop('Sync HTTP model path forbidden')), \
                      patch('litellm.aresponses', side_effect=BudgetStop('Alternate model protocol forbidden')):
                     response = await original_call(prompt=prompt, message_history=message_history or [], **call_kwargs)
+                stage = 'ledger_usage'
                 self._p1_budget.response(self._p1_transport.last_number, response.usage)
             except BaseException as error:
-                self._p1_budget.fail(self._p1_transport.last_number, type(error).__name__)
-                self._event('model-errors', error_type=type(error).__name__, usage='unreported; not zero cost')
+                self._p1_transport.record_failure(stage, error)
+                try:
+                    self._p1_budget.fail(self._p1_transport.last_number, type(error).__name__)
+                finally:
+                    self._event('model-errors', error_type=type(error).__name__, usage='unreported; not zero cost',
+                                first_failure=self._p1_transport.first_failure)
                 if isinstance(error, Exception):
                     raise RuntimeError('P1 model request failed: ' + type(error).__name__) from None
                 raise
@@ -166,6 +176,8 @@ class P1ObservationMixin:
         self._p1_logs.mkdir(parents=True, exist_ok=True)
         with (self._p1_logs / ('p1-' + name + '.jsonl')).open('a', encoding='utf-8') as stream:
             payload = {'time': time.time(), **data}
+            if getattr(getattr(self, 'options', None), 'p1_mode', None) == 'offline_validation':
+                payload.update(run_kind='offline_validation', real_model_request=False)
             llm = getattr(self, '_llm', None)
             api_key = llm._llm_kwargs.get('api_key') if llm else None
             stream.write(json.dumps(redact_credentials(payload, api_key), ensure_ascii=False) + '\n')
@@ -202,8 +214,12 @@ class P1ObservationMixin:
                    '/logs/verifier': environment.trial_paths.verifier_dir,
                    '/logs/artifacts': environment.trial_paths.host_artifact_path('main', '/logs/artifacts')}
         self._event('isolation', status='CHECKING', mounts=mounts)
-        if any(m['Destination'] not in allowed or str(allowed[m['Destination']].resolve()) != m['Source'] for m in mounts):
-            raise RuntimeError('P1 agent has an unexpected host mount')
+        from .mount_admission import validate_mounts, verify_readonly_filesystem
+        readonly = self._readonly_skill_mount()
+        validate_mounts(mounts, allowed, readonly)
+        if readonly is not None:
+            readonly_report = await verify_readonly_filesystem(environment, self._p1_manifest['files'])
+            self._event('readonly-skills', **readonly_report)
         self._event('isolation', status='PASS', mounts=mounts, environment_image_id=image_id,
                     frozen_image=frozen_image, fixture_source_visible=False,
                     oracle_visible=False, reference_solution_visible=False, api_key_forwarded=bool(self._extra_env))
@@ -279,13 +295,18 @@ class P1ObservationMixin:
         self._event('tool-actions', **event)
         return result
 
+    def _readonly_skill_mount(self):
+        return None
+
     def _budget_ledger(self):
         return ledger_for_profile(self._p1)
 
     def _write_p1_summary(self, stopped):
         visible_ids = sorted({sid for e in self._p1_tool_events for sid, match in e['full_body_visible_ignoring_terminal_whitespace'].items() if match})
         summary = {'mode': self.options.p1_mode, 'stopped_before_model': stopped,
-                   'paid_requests': self._p1_calls, 'logical_model_dispatches': self._p1_calls,
+                   'paid_requests': 0 if self.options.p1_mode == 'offline_validation' else self._p1_calls,
+                   'fake_requests': self._p1_calls if self.options.p1_mode == 'offline_validation' else 0,
+                   'logical_model_dispatches': self._p1_calls,
                    'actual_http_attempts': (self._p1_budget.snapshot()['counts'][self._p1_manifest['arm']]
                                             if self._p1_budget else 0), 'estimated_input_reserved': self._p1_input,
                    'model_read_ids': sorted({e['skill_id'] for e in self._p1_reads if e['actor'] == 'model_tool'}),
@@ -297,7 +318,7 @@ class P1ObservationMixin:
     async def run(self, instruction, environment, context):
         if not getattr(self, '_p1', None):
             return await super().run(instruction, environment, context)
-        if self.options.p1_mode == 'paid':
+        if self.options.p1_mode in ('paid', 'offline_validation'):
             import httpx
             self._p1_budget = self._budget_ledger()
             arm = self._p1_manifest['arm']

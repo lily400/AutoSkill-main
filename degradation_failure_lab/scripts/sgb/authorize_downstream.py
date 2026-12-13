@@ -63,6 +63,7 @@ def main():
     parser.add_argument("--generator-run", required=True)
     parser.add_argument("--experiment", required=True)
     parser.add_argument("--approve", action="store_true")
+    parser.add_argument("--bank-binding", help="Verified B1 snapshot TaskBinding")
     args = parser.parse_args()
 
     task_id = args.task
@@ -132,8 +133,55 @@ def main():
         fail("Gate is not included in frozen task files")
 
     gate = load(gate_path)
+    producer_case_id = case_id
+    generation_path = ROOT / "runs/gen/sgb" / producer_case_id / "clean" / generator
+    expected_gate_task = task_id
+    if args.bank_binding:
+        from degradation_lab.artifacts import resolve_run
+        from degradation_lab.runner import ExperimentRunner
+        from degradation_lab.skillbank import SkillBank
 
-    if gate.get("task_id") != task_id:
+        if gate.get("status") != "PASS" or gate.get("task_id") != task_id:
+            fail("Consumer source admission is not PASS")
+        bank = SkillBank(ROOT)
+        bank_binding = bank.binding(args.bank_binding, task_key=task["task_key"])
+        snapshot = bank.snapshot(bank_binding["snapshot_id"])["payload"]
+        producer_case_id = bank_binding["generator_case_id"]
+        identity, generation_path = resolve_run(ROOT, generator)
+        if (bank_binding["generator_run_id"] != generator
+                or bank_binding["condition_id"] != "clean"
+                or identity["case_id"] != producer_case_id
+                or identity["condition_id"] != "clean"
+                or snapshot["recipe"]["conditions"]["condition"]["kind"] != "clean"):
+            fail("B1 binding and real generation identity differ")
+        origin_case = load(generation_path / "case.json")
+        bundle, _, _, config = ExperimentRunner(ROOT).resolve(
+            producer_case_id, "clean", generation_config=origin_case["generation_config"],
+            authorization=origin_case["execution_gate"])
+        if bundle["case"] != origin_case or origin_case.get("case_id") != producer_case_id:
+            fail("B1 generation case no longer matches its admitted configuration")
+        gate_path = inside(origin_case["execution_gate"])
+        gate = load(gate_path)
+        expected_gate_task = load(inside(gate["source_admission"]["path"]))["task_id"]
+        request = gate.get("requested_generation", {})
+        configuration = origin_case["generation_config"]
+        recorded = load(generation_path / "config.json")
+        configurations = []
+        for value in (config, recorded):
+            normalized = dict(value, pipeline=dict(value["pipeline"]))
+            taxonomy = normalized["pipeline"].get("skill_taxonomy_path")
+            if taxonomy:
+                normalized["pipeline"]["skill_taxonomy_path"] = sha256(bank.families.path(taxonomy))
+            configurations.append(normalized)
+        if (request.get("case_id") != producer_case_id
+                or request.get("condition_id") != "clean"
+                or request.get("configuration") != configuration
+                or request.get("configuration_sha256") != sha256(inside(configuration))
+                or configurations[0] != configurations[1]
+                or any(request.get(k) != config[k] for k in ("max_http_calls", "max_observed_total_tokens"))):
+            fail("B1 exact generation configuration or budget differs")
+
+    if gate.get("task_id") != expected_gate_task:
         fail("Gate task identity mismatch")
 
     if gate.get("authorization_contract") != "exact-generation-v1":
@@ -150,11 +198,6 @@ def main():
     if gate["requested_generation"].get("run_id") != generator:
         fail("Generator run does not match upstream authorization")
 
-    generation_path = (
-        ROOT / "runs" / "gen" / "sgb"
-        / case_id / "clean" / generator
-    )
-
     result = load(generation_path / "official_result.json")
     invocation = load(generation_path / "invocation.json")
 
@@ -162,7 +205,7 @@ def main():
         result.get("status") != "completed"
         or result.get("errors")
         or invocation.get("run_id") != generator
-        or invocation.get("case_id") != case_id
+        or invocation.get("case_id") != producer_case_id
         or invocation.get("condition_id") != "clean"
         or invocation.get("execution_kind") != "official"
         or invocation.get("real_generation") is not True

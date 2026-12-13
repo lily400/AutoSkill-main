@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -46,6 +47,10 @@ def main(default_task=None, default_generator=None):
                                 **({'bank_binding_id':args.bank_binding} if args.bank_binding else {}))
         elif args.phase in ('prepare', 'run') and os.name == 'nt':
             runtime = read(LAB / 'configs/downstream_runtime.json')
+            control = os.environ.get('SGB_CONTROL_CONTAINER', runtime['control_container'])
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', control):
+                raise ValueError('Invalid SGB control container name')
+            runtime = dict(runtime, control_container=control)
             mount = runtime['project_mount']
             running = subprocess.run(['docker', 'inspect', runtime['control_container'], '--format', '{{.State.Running}}'],
                                      capture_output=True, text=True, check=True).stdout.strip()

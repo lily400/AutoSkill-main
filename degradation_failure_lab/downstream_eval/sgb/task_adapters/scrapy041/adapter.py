@@ -73,6 +73,8 @@ async def native_trial(config, fixture=None, probe_hook=None):
     from downstream_eval.sgb.scrapy024 import native_trial as run_native
     original = Trial._run_agent_phase
     async def phase(self, *args, **kwargs):
+        # Agent failure can skip the trusted export below.
+        self._scrapy041_export = (None, 'submission_origin_unknown')
         armed = bool(fixture and probe_hook)
         if armed:
             async def inside_probe():

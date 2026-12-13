@@ -1,6 +1,7 @@
 """Reuse the registered pilot, native export, observer and trial budget."""
 from pathlib import Path
 import os
+import hashlib
 
 from degradation_lab.io import read, sha256
 from downstream_eval.sgb import runner
@@ -14,12 +15,16 @@ def bind(task_id, score, verify_assets):
 
     def execution_config(output, generator_run_id, conditions):
         output = Path(output)
+        prefix = 'audit-'
+        if (output / 'skillbank_reference.json').is_file():
+            identity = task_id + '/' + output.name
+            prefix = 'audit-b1-' + hashlib.sha256(identity.encode('utf-8')).hexdigest()[:12] + '-'
         return runner.ExecutionConfig(
             task_id=task_id, task_path=task, experiment_id=output.name,
             generator_run_id=generator_run_id,
             budget_scope='/'.join((task_id, generator_run_id, output.name)),
             agent_import_path='downstream_eval.sgb.task_adapters.audited.agent:AuditedTerminus2',
-            trial_prefix='audit-', conditions=conditions, skill_conditions=('CleanSkill',),
+            trial_prefix=prefix, conditions=conditions, skill_conditions=('CleanSkill',),
             unscorable_categories=('environment_error', 'submission_missing', 'submission_ambiguous',
                 'submission_origin_unknown', 'candidate_timeout', 'scorer_timeout',
                 'candidate_protocol_error', 'scorer_protocol_error', 'scorer_integrity_error',

@@ -137,5 +137,43 @@ class Scrapy041(unittest.TestCase):
                 grade_export(actual,Path(temp)/'oracle2')
 
 
+    def test_early_agent_exception_keeps_export_state_and_primary_failure(self):
+        from harbor.trial.trial import Trial
+        from unittest.mock import Mock
+        from downstream_eval.sgb.task_adapters.scrapy041.adapter import native_trial, grade_export
+        from downstream_eval.sgb.task_adapters.audited.common import bind
+        from downstream_eval.scoring.results import failure_kind
+        error=RuntimeError('P1 request/input token budget exhausted')
+        with tempfile.TemporaryDirectory() as temp:
+            trial=SimpleNamespace(agent_environment=SimpleNamespace(stopped=False),
+                                  paths=SimpleNamespace(trial_dir=Path(temp)))
+            async def phase(self,*args,**kwargs):
+                raise error
+            async def fake_native(config):
+                try:
+                    await Trial._run_agent_phase(trial)
+                except RuntimeError as observed:
+                    self.assertIs(observed,error)
+                    trial.agent_environment.stopped=True
+                    return trial,{'exception_info':{'exception_type':'RuntimeError',
+                                                    'exception_message':str(observed)}}
+                self.fail('Original Agent failure was swallowed')
+            with patch.object(Trial,'_run_agent_phase',phase), \
+                 patch('downstream_eval.sgb.scrapy024.native_trial',side_effect=fake_native):
+                actual,native=asyncio.run(native_trial(object()))
+            self.assertTrue(actual.agent_environment.stopped)
+            self.assertEqual(actual._scrapy041_export,(None,'submission_origin_unknown'))
+            self.assertFalse((Path(temp)/'submission-export').exists())
+            scorer=Mock(side_effect=AssertionError('No trusted candidate may be scored'))
+            common_grade=bind('fixture',scorer,lambda:None)[2]
+            with patch('downstream_eval.sgb.task_adapters.scrapy041.adapter.score',scorer):
+                for grader in (grade_export,common_grade):
+                    result=grader(actual,Path(temp)/'oracle')
+                    self.assertEqual(result['failure_category'],'submission_origin_unknown')
+                    self.assertEqual(result['task_result']['tests'],0)
+                    self.assertEqual(failure_kind(result,native['exception_info']),'budget_exhausted')
+            scorer.assert_not_called()
+
+
 
 if __name__=='__main__':unittest.main()

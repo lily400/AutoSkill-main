@@ -16,6 +16,8 @@ import json
 import math
 import os
 import threading
+import tempfile
+import time
 from collections import Counter
 from typing import Dict, Iterable, List, Optional
 
@@ -370,12 +372,28 @@ def _read_json(path: str) -> Dict:
 
 
 def _write_json_atomic(path: str, obj: Dict) -> None:
-    """Run write json atomic."""
+    """Write through a unique closed temporary file; retry only transient Windows replacement errors."""
     p = str(path)
-    tmp = p + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, p)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", delete=False,
+                dir=os.path.dirname(os.path.abspath(p)), prefix=os.path.basename(p) + ".", suffix=".tmp") as f:
+            tmp = f.name
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+        for attempt in range(5):
+            try:
+                os.replace(tmp, p)
+                break
+            except OSError as error:
+                if os.name != "nt" or getattr(error, "winerror", None) not in (5, 32, 33) or attempt == 4:
+                    raise
+                time.sleep(0.05 * (2 ** attempt))
+    finally:
+        if tmp is not None:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
 
 
 def _as_postings(obj: Dict) -> Dict[str, Dict[str, int]]:

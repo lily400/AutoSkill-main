@@ -38,7 +38,15 @@ def settings(profile):
 
 
 class OneRequest:
-    def __init__(self, sender, max_completion_tokens=16, http_client=None):
+    def __init__(self, sender, max_completion_tokens=16, http_client=None, *, offline=None):
+        self.offline = offline
+        self.base_url = 'https://api.zhizengzeng.com/v1'
+        if offline is not None:
+            from .offline_http import OfflineHTTP
+            if type(offline) is not OfflineHTTP:
+                raise ValueError('Invalid offline SDK capability')
+            offline.check_client(http_client)
+            self.base_url = offline.base_url
         self.sender = sender
         self.http_client = http_client
         self.max_completion_tokens = max_completion_tokens
@@ -50,7 +58,9 @@ class OneRequest:
     async def before_http(self, request):
         if self.http_attempts:
             raise RequestLimit()
-        if str(request.url) != 'https://api.zhizengzeng.com/v1/chat/completions':
+        if self.offline is not None:
+            self.offline.check_client(self.http_client)
+        if str(request.url) != self.base_url + '/chat/completions':
             raise ValueError('Unexpected HTTP destination')
         self.http_attempts += 1
 
@@ -62,7 +72,7 @@ class OneRequest:
             raise RequestLimit()
         client, data = kwargs['openai_aclient'], kwargs['data']
         if (client.max_retries != 0 or
-            str(client.base_url).rstrip('/') != 'https://api.zhizengzeng.com/v1' or
+            str(client.base_url).rstrip('/') != self.base_url or
             data.get('model') != 'gpt-5.4-mini-2026-03-17' or
             data.get('max_completion_tokens') != self.max_completion_tokens or
             data.get('temperature') != 0 or data.get('reasoning_effort') != 'none'):

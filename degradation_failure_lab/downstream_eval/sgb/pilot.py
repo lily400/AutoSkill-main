@@ -168,6 +168,8 @@ def _probe(output, task, adapter, config, packages, attempt):
         write(path.with_suffix('.json'), {'fixture': fixture_name})
         path.write_text(fixture['source'], encoding='utf-8')
         native_config = adapter.configure(output, label, 'probe', config)
+        # Controlled fixture paging has its own deadline; paid protocol configs remain unchanged.
+        native_config.agent.override_timeout_sec = 1800
         native_config.trials_dir = attempt / 'probe-trials'
         trial = None
         try:

@@ -25,6 +25,7 @@ def main():
     p = sub.add_parser('resume', help='Continue an interrupted Plan in a new run; invokes paid model API')
     p.add_argument('--run', required=True, help='Interrupted run id')
     p.add_argument('--run-id', required=True, help='New globally unique run id')
+    p.add_argument('--authorization', help='Project-relative exact B1 continuation grant; parent grant remains unchanged')
     p.add_argument('--max-observed-total-tokens', type=int, help='Explicit cumulative resume token threshold')
     p.add_argument('--max-http-calls', type=int, help='Explicit cumulative resume HTTP attempt limit')
     p = sub.add_parser('verify'); p.add_argument('--run', required=True)
@@ -112,6 +113,8 @@ def main():
         budget = {k:getattr(args,k) for k in ('max_observed_total_tokens','max_http_calls')
                   if getattr(args,k) is not None}
         options = {'resume_budget':budget} if budget else {}
+        if args.authorization:
+            options['authorization'] = args.authorization
         path, code = ExperimentRunner(root).run(identity['case_id'], identity['condition_id'],
                                                args.run_id, resume_from=args.run, **options)
         print(json.dumps({'path':str(path), 'exit_code':code}, ensure_ascii=False, indent=2))

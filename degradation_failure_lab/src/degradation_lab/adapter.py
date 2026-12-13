@@ -54,6 +54,10 @@ def execute(run):
     sdk = AutoSkill(AutoSkillConfig(llm=llm, embeddings=cfg['embeddings'],
         store={'provider':'local','path':str(store)}, maintenance_strategy='llm'))
     calls = []
+    stop_on_failure = (run/'bank_build.json').is_file()
+    halted = threading.Event()
+    invocation['request_failure_policy'] = 'stop_on_failed_http' if stop_on_failure else 'legacy'
+    write_json(run/'invocation.json', invocation)
     lock = threading.Lock()
     counts = Counter()
     upstream_resolved = str(upstream.resolve()).lower()
@@ -90,6 +94,8 @@ def execute(run):
         def send_once(attempt_index):
             nonlocal logical_id
             with lock:
+                if halted.is_set():
+                    raise RuntimeError('B1_REQUEST_HALTED; inspect saved evidence before a new authorization')
                 tokens=prior_usage.get('total_tokens',0)+sum(c.get('usage',{}).get('total_tokens',0) for c in calls)
                 if prior_attempts+len(calls)>=cfg['max_http_calls'] or tokens>=cfg['max_observed_total_tokens']:
                     raise RuntimeError('P0 external observation budget exhausted')
@@ -126,6 +132,9 @@ def execute(run):
                 rec.update({'success':False,'exception_type':type(e).__name__,
                     'error':redact(str(e)),'transport_retry_eligible':retryable_transport_error(e),
                     'reason_type':type(e.reason).__name__ if isinstance(e,urllib.error.URLError) else None})
+                if stop_on_failure:
+                    halted.set()
+                    raise RuntimeError('B1_REQUEST_HALTED; inspect saved evidence before a new authorization') from None
                 raise
             finally:
                 rec['seconds']=round(time.monotonic()-start,3)
