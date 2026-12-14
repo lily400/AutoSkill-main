@@ -9,6 +9,7 @@ from common import active_run_id, checked, csv_file, digest, frozen_batch, md, p
 from upstream import no_generated_skills, run_dir, source_text, text_metrics
 from pydantic_oracle import TASK_ID as PYDANTIC_TASK_ID
 from file_oracle import FILE_TASKS
+from repair_policy import repair_policy
 
 STAGES = {
     "source": ("documents.json", "doc_id"),
@@ -201,13 +202,15 @@ def body_repair(original, replacements):
     return (header + separator + body).encode()
 
 
-def freeze_repair(work, task, defects, units):
+def freeze_repair(work, task, defects, units, policy):
     run_id = active_run_id(work, task, "D0")
     bank = work / "banks" / run_id
     a, b = bank / "A", bank / "B"
     proposal = work / "repairs" / (run_id + ".json")
     if not proposal.is_file():
         return None
+    require(policy and policy.get("mode") in {"JOINT", "SINGLE_DEFECT"}, "Unknown repair policy")
+    minimum_accepted = policy["minimum_accepted"]
     seal = read(bank / "original_seal.json")
     from degradation_lab.io import inventory
     require(inventory(a) == seal["files"], "Original SkillBank changed")
@@ -229,8 +232,13 @@ def freeze_repair(work, task, defects, units):
         applied.append({**patch, "source_id": unit["source_id"], "claim": unit["claim"],
                         "knowledge_relation": unit["relationship"]})
     excluded = {x["knowledge_id"]: x["reason"] for x in reviewed["exclusions"]}
-    require(len(accepted) >= 2 and accepted.isdisjoint(excluded) and allowed <= accepted | set(excluded)
-            and all(excluded.values()), "Joint repair requires two recoverable defects and disposition of every candidate")
+    if policy["mode"] == "SINGLE_DEFECT":
+        require(len(allowed) == 1, "Single-defect repair requires exactly one recoverable defect")
+    else:
+        require(len(allowed) >= 2, "Joint repair requires at least two recoverable defects")
+    require(len(accepted) >= minimum_accepted and accepted.isdisjoint(excluded)
+            and allowed <= accepted | set(excluded) and all(excluded.values()),
+            f"{policy['mode']} repair must patch its minimum defects and disposition every recoverable candidate")
     planned = {old_paths[sid].relative_to(a).as_posix(): body_repair(old_paths[sid].read_bytes(), changes)
                for sid, changes in replacements.items()}
     require(all(digest(a / p) != sha256(data).hexdigest() for p, data in planned.items()), "Repair did not change Skill bytes")
@@ -250,7 +258,8 @@ def freeze_repair(work, task, defects, units):
     diff_path = md(b / "patch.diff", "\n".join(diff), frozen=True)
     token_delta = sum(text_metrics(data)["tokens_proxy"] - text_metrics((a / p).read_bytes())["tokens_proxy"]
                       for p, data in planned.items())
-    document = {"run_id": run_id, "status": "REPAIR_FROZEN", "proposal": ref(proposal), "A": ref(bank / "original_seal.json"),
+    document = {"run_id": run_id, "status": "REPAIR_FROZEN", "repair_mode": policy["mode"],
+                "minimum_accepted_defects": minimum_accepted, "proposal": ref(proposal), "A": ref(bank / "original_seal.json"),
                 "B_skill_files": expected_skills, "knowledge_coverage": sorted(accepted), "patches": applied,
                 "exclusions": excluded, "skill_count_A": len(old_paths), "skill_count_B": len(package_ids(b)),
                 "delta_tokens_proxy": token_delta, "diff": ref(diff_path)}
@@ -271,32 +280,38 @@ def repair(work):
         recoverable = [r for r in issues if r["knowledge_id"] in units and not r["structural_missing"]
                        and r["stages"]["source"]["status"] == "COMPLETE" and
                        r["stages"]["final"]["status"] in ("PARTIAL", "MISSING", "MISBOUND", "CONFLICT")]
-        group, verdict = "NOT_RUN", None
-        if state == "NO_GENERATED_SKILLS":
+        group, verdict, policy = "NOT_RUN", None, None
+        oracle_issue = work / "verification" / (tid + "-oracle_issue.json")
+        scorer_discrepancy = (oracle_issue.is_file()
+                              and read(oracle_issue)["status"] == "CONFIRMED_SCORER_DISCREPANCY")
+        task_reviews = [r for r in semantic["judgments"] if r["task_id"] == tid and r["version"] == "D0"]
+        if scorer_discrepancy:
+            group = "E"
+        elif state == "NO_GENERATED_SKILLS":
             group = "C"
-        if state == "REVIEWED":
-            if any(r["requires_recheck"] for r in semantic["judgments"] if r["task_id"] == tid and r["version"] == "D0"):
+        elif state == "REVIEWED":
+            if any(r["requires_recheck"] for r in task_reviews):
                 group = "E"
             elif not issues:
                 group = "D"
             elif (task["adapter"] == "CODE_DOC_BRIDGE" and tid not in FILE_TASKS and tid != PYDANTIC_TASK_ID) or not recoverable:
                 group = "C"
-            elif len(recoverable) == 1:
-                group = "B"
             else:
-                group = "A"
-                verdict = freeze_repair(work, task, recoverable, units)
-        oracle_issue = work / "verification" / (tid + "-oracle_issue.json")
-        if oracle_issue.is_file() and read(oracle_issue)["status"] == "CONFIRMED_SCORER_DISCREPANCY":
-            group = "E"
-        qualifications.append({"task_id": tid, "audit": state, "qualification": group, "defects": len(issues) if state == "REVIEWED" else "",
+                group = "B" if len(recoverable) == 1 else "A"
+                policy = repair_policy(group)
+                verdict = freeze_repair(work, task, recoverable, units, policy)
+        qualifications.append({"task_id": tid, "audit": state, "qualification": group,
+                               "repair_mode": policy["mode"] if policy else "",
+                               "defects": len(issues) if state == "REVIEWED" else "",
                                "recoverable": len(recoverable) if state == "REVIEWED" else "",
                                "structural_missing": sum(r["structural_missing"] for r in issues) if state == "REVIEWED" else "",
-                               "freeze_status": verdict["status"] if verdict else "NOT_RUN"})
+                               "freeze_status": (verdict["status"] if verdict else
+                                                 ("PROPOSAL_MISSING" if policy else "NOT_RUN"))})
         if verdict:
             documents.append({"task_id": tid, **verdict})
     csv_file(work / "08_联合修复资格判定表.csv",
-             ("task_id", "audit", "qualification", "defects", "recoverable", "structural_missing", "freeze_status"), qualifications)
+             ("task_id", "audit", "qualification", "repair_mode", "defects", "recoverable",
+              "structural_missing", "freeze_status"), qualifications)
     put(work / "09_联合修复知识清单与版本差异.json", {"status": "SOME_FROZEN" if documents else "NOT_RUN",
         "frozen_repairs": documents, "task_status": qualifications})
     return qualifications
