@@ -9,6 +9,8 @@ from pathlib import PurePosixPath
 import secrets
 from xml.etree import ElementTree
 
+import httpx
+
 from .request_budget import BudgetStop, MeteredTransport
 from ..sgb.corrected_skill.guard import digest, normalize
 from ..sgb.corrected_skill.hooks import ExposureHooks
@@ -182,6 +184,12 @@ this trial. An empty SkillBank permits normal NoSkill solving immediately.
         self.index = xml
         self.emit('index_built')  # not INDEX_EXPOSED until a successful wire response
         return self.index
+
+    def format_request(self, payload):
+        return payload
+
+    def adapt_response(self, status, raw):
+        return raw
 
     def before_wire(self, payload, raw):
         self.admitted()
@@ -373,10 +381,23 @@ class SkillUseTransport(MeteredTransport):
             if self.trial != self.guard.identity['trial_id']:
                 self.guard.stop('TRIAL_TRANSPORT_MISMATCH')
             raw = await request.aread(); payload = strict_json(raw)
+            formatted = self.guard.format_request(payload)
+            if formatted is not payload:
+                payload = formatted
+                raw = json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode('utf-8')
+                headers = request.headers.copy()
+                headers.pop('content-length',None)
+                headers.pop('transfer-encoding',None)
+                request = httpx.Request(request.method,request.url,headers=headers,content=raw,
+                                        extensions=request.extensions)
             self.guard.emit('wire_received', candidate_request_id=self.request_id,
                 wire_sha256=digest(raw), request_url=str(request.url), raw_request=raw.decode('utf-8'))
             self.guard.before_wire(payload,raw)
-            estimate = self.count_tokens(payload['messages'])
+            budget_messages = payload['messages']
+            if 'response_format' in payload:
+                budget_messages = [*budget_messages, {'role':'system',
+                    'content':json.dumps(payload['response_format'],ensure_ascii=False,separators=(',',':'))}]
+            estimate = self.count_tokens(budget_messages)
             if type(estimate) is not int or estimate < 0:
                 self.guard.stop('INVALID_TOKEN_ESTIMATE')
             self.input_estimate = estimate + 256
@@ -397,8 +418,15 @@ class SkillUseTransport(MeteredTransport):
             stage = 'response_guard'
             self.guard.emit('wire_response_received', http_status=response.status_code,
                 wire_sha256=digest(response_bytes), raw_response=response_bytes.decode('utf-8'))
-            self.guard.after_wire(response.status_code,response_bytes)
-            return response
+            native_bytes = self.guard.adapt_response(response.status_code,response_bytes)
+            self.guard.after_wire(response.status_code,native_bytes)
+            if native_bytes is response_bytes:
+                return response
+            headers = response.headers.copy()
+            for field in ('content-length','content-encoding','transfer-encoding'):
+                headers.pop(field,None)
+            return httpx.Response(response.status_code,headers=headers,content=native_bytes,
+                                  request=request,extensions=response.extensions)
         except BaseException as error:
             self.record_failure(stage, error)
             self.ledger.fail(self.last_number,type(error).__name__)

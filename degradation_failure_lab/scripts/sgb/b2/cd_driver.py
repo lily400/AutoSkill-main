@@ -43,7 +43,7 @@ def compile_all(work, scope):
             (within(work, row["oracle_path"]), row["oracle_expected_case_count"], ""),
             {"OriginalSkill":source / "C", "ImprovedSkill":source / "D"},
             (within(work, row["case_run"]), seal.parent / "A", seal),
-            pair_seeds=row["paired_seeds"])
+            pair_seeds=row["paired_seeds"], selection_mode=scope.get("selection_mode"))
         val = read(contract)
         require(val["task_path"] == row["task_path"] and val["oracle_path"] == row["oracle_path"]
                 and val["global_http_limit"] == 36 and val["order"] == row["order"]

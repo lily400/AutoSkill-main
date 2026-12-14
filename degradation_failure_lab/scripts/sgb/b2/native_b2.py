@@ -233,7 +233,8 @@ def skill_scope(work, run_id, banks, instruction, model, limit, token_counter):
     return chosen, "same_source_reviewed_subset"
 
 
-def project(work, output, task, condition, scope, plan, oracle, treatments, generation, *, pair_seeds=None):
+def project(work, output, task, condition, scope, plan, oracle, treatments, generation, *,
+            pair_seeds=None, selection_mode=None):
     """Materialize existing runner configuration and the exact hashes used by the ledger."""
     from litellm import token_counter
 
@@ -355,6 +356,10 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
         "code_sha256": digest(Path(__file__)), "inputs": frozen, "data_scope": plan["data_scope"],
         "skill_context": skill_context,
     }
+    if selection_mode is not None:
+        from structured_selection import SELECTION_MODE
+        require(scope == "cd" and selection_mode == SELECTION_MODE, "unapproved selection mode")
+        document["selection_mode"] = selection_mode
     for path in (output / "staged" / c for c in set(condition.values())):
         require(not path.is_symlink(), "Readonly mount escape")
     skill_use.validate_configs(work, profile, schemas, document)
@@ -437,7 +442,8 @@ def compile_batch(work, task_id=None):
 def scope_guard(plan, output, label, work):
     if plan["kind"] == "cd":
         from cd_transport import guard_for_cd
-        return guard_for_cd(plan["trials"][label]["pair_seed"], plan["budget"], plan["task_path"], work)
+        return guard_for_cd(plan["trials"][label]["pair_seed"], plan["budget"], plan["task_path"], work,
+                            selection_mode=plan.get("selection_mode"))
     public = normalize((within(work, plan["task_path"]) / "instruction.md").read_text(encoding="utf-8")).strip()
     note = PUBLIC_NOTE
     direct = label == "DirectDoc"

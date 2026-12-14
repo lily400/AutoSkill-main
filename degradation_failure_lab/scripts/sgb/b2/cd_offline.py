@@ -131,6 +131,11 @@ def execute(work, release, case):
                 assert n in (2,3) and own_body in content and content.count("<skill-use-v1-observation ")==1
                 commands=[{"keystrokes":"touch /workspace/.cd_offline_verified\n","duration":0.2}] if n==2 else []
             reply=dict(analysis="Offline validation",plan="Check selected bytes only",commands=commands,task_complete=n>=2)
+            if n==1 and plan.get("selection_mode"):
+                schema=payload["response_format"]["json_schema"]["schema"]
+                assert schema["properties"]["skills"]["items"]["properties"]["skill_id"]["enum"] == sorted(admission.manifest["metadata"])
+                reply={"skills":[{"skill_id":chosen_sid,"reason":"Offline changed-Skill read check"}],
+                       "skip_remaining":None}
             logs.append({"request":n,"seed":seed,"wire_sha256":native.sha256(request.content).hexdigest()})
             return httpx.Response(200,json=dict(id=f"offline-{admission.trial}-{n}",object="chat.completion",
                 created=0,model="gpt-5.4-mini-2026-03-17",
@@ -179,7 +184,8 @@ def execute(work, release, case):
          patch.object(offline,"runtime_files",lambda *_: [Path(p) for p in inputs]), \
          patch.object(pilot,"load_binding",lambda *_:{"task_key":plan["task_id"]}), \
          patch("degradation_lab.skillbank.SkillBank",FrozenOfflineBank), \
-         patch.object(skill_use_agent,"SkillUseGuard",guard_for_cd(seed,plan["budget"],plan["task_path"],work)), \
+         patch.object(skill_use_agent,"SkillUseGuard",guard_for_cd(seed,plan["budget"],plan["task_path"],work,
+                                                                 selection_mode=plan.get("selection_mode"))), \
          patch.object(httpx.AsyncHTTPTransport,"handle_async_request",side_effect=AssertionError("REAL HTTP FORBIDDEN")), \
          patch.object(httpx.HTTPTransport,"handle_request",side_effect=AssertionError("REAL HTTP FORBIDDEN")):
         result = offline.execute(work,out,run_trial=trial_run,provider_factory=provider)

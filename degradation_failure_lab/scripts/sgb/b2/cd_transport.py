@@ -1,16 +1,51 @@
 """Bind B2 C/D outbound model parameters to the frozen pair and keep autonomous Skill-use-v1."""
 import os
 
-from downstream_eval.integration.skill_use import SkillUseGuard, normalize, strict_json
+from downstream_eval.integration.skill_use import SkillUseGuard, digest, normalize, strict_json
+from structured_selection import SELECTION_MODE, native_selection, selection_format
 
 
-def guard_for_cd(seed, budget, task_path, work):
+def guard_for_cd(seed, budget, task_path, work, *, selection_mode=None):
+    if selection_mode not in (None, SELECTION_MODE):
+        raise ValueError("Unknown C/D selection mode")
     public = normalize((work / task_path / "instruction.md").read_text(encoding="utf-8")).strip()
 
     class CDGuard(SkillUseGuard):
+        def instruction(self):
+            if selection_mode is None or not self.metadata:
+                return super().instruction()
+            return self.context + (
+                "\nFirst return the read-only structured Skill selection. Use exact Skill UUIDs from the index, "
+                "give a relevance reason for each choice, and use skip_remaining for an explicit relevance decision "
+                "about the remainder or null if undecided. Choose an empty list only with a skip reason. "
+                "After the controller supplies the selected full bodies, use the normal native JSON response to solve the task."
+            )
+
+        def format_request(self, payload):
+            if selection_mode and self.request_number == 0 and self.metadata:
+                if "response_format" in payload:
+                    self.stop("CD_COMPETING_SELECTION_FORMAT")
+                return dict(payload, response_format=selection_format(self.metadata))
+            return payload
+
+        def adapt_response(self, status, raw):
+            if not (selection_mode and self.request_number == 1 and self.metadata and 200 <= status < 300):
+                return raw
+            try:
+                native = native_selection(raw, self.metadata, self.identity["trial_id"])
+            except (TypeError, ValueError, KeyError):
+                self.stop("CD_INVALID_STRUCTURED_SKILL_SELECTION")
+            self.emit("cd_selection_normalized", wire_sha256=digest(raw), native_sha256=digest(native))
+            return native
+
         def before_wire(self, payload, raw):
-            if (not set(payload) <= {"model", "temperature", "reasoning_effort", "max_completion_tokens",
-                                    "stream", "messages", "seed"}
+            fields = {"model", "temperature", "reasoning_effort", "max_completion_tokens",
+                      "stream", "messages", "seed"}
+            if selection_mode and self.request_number == 0 and self.metadata:
+                if payload.get("response_format") != selection_format(self.metadata):
+                    self.stop("CD_STRUCTURED_FORMAT_CHANGED")
+                fields.add("response_format")
+            if (not set(payload) <= fields
                     or payload.get("model") != "gpt-5.4-mini-2026-03-17"
                     or payload.get("max_completion_tokens") != budget["max_completion_tokens_per_request"]
                     or payload.get("temperature") != 0 or payload.get("reasoning_effort") != "none"
