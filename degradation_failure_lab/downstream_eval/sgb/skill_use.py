@@ -194,6 +194,16 @@ def validate_configs(root, profile, configs, plan, *, offline_validation=False):
     else:
         require(profile.get('run_kind')!='offline_validation','offline profile cannot enter paid validation')
     require(profile['model']==expected_model and profile['budget']==fixed['budget'],'existing model/budget controls')
+    seeded = plan.get('kind') == 'cd' or (offline_validation and profile.get('cd_preflight') is True)
+    if seeded:
+        seeds = {}
+        for label, row in plan['trials'].items():
+            require(len(label)==4 and label[:1]=='P' and label[1:3].isdigit() and label[3] in 'CD'
+                    and type(row.get('pair_seed')) is int and 0 < row['pair_seed'] < 2**31,
+                    'invalid C/D pair identity or seed')
+            seeds.setdefault(label[:3], {})[label[3]] = row['pair_seed']
+        require(all(set(pair)=={'C','D'} and len(set(pair.values()))==1 for pair in seeds.values()),
+                'C/D pair seeds differ')
     identities=[]
     for label,raw in configs.items():
         value=json.loads(json.dumps(raw)); row=plan['trials'][label]
@@ -204,11 +214,16 @@ def validate_configs(root, profile, configs, plan, *, offline_validation=False):
         require(all(agent.get(k)==v for k,v in {'model_name':m['name'],'model_base_url':m['base_url'],
             'model_api_format':m['api_format'],'override_timeout_sec':b['agent_timeout_sec'],
             'override_setup_timeout_sec':b['setup_timeout_sec']}.items()),'native model/timeouts')
+        llm_limits={'max_completion_tokens':b['max_completion_tokens_per_request'],
+                    'num_retries':0,'timeout':b['request_timeout_sec']}
+        if seeded:
+            llm_limits['seed']=row['pair_seed']
         require(kw.get('p1_mode')==mode and kw.get('max_turns')==b['max_requests'] and
             kw.get('temperature')==m['temperature'] and kw.get('reasoning_effort')==m['reasoning_effort'] and
-            kw.get('enable_summarize') is False and kw.get('llm_call_kwargs')=={
-                'max_completion_tokens':b['max_completion_tokens_per_request'],
-                'num_retries':0,'timeout':b['request_timeout_sec']},'native sampling/context/retries')
+            kw.get('enable_summarize') is False and kw.get('llm_call_kwargs')==llm_limits,
+            'native sampling/context/retries')
+        if seeded:
+            del kw['llm_call_kwargs']['seed']
         mount=inside(root,row['readonly_overlay']);manifest=read(inside(root,row['manifest_path']))
         expected_mount=overlay(Path(manifest['staged_root']))
         if offline_validation:expected_mount['services']['main']['pull_policy']='never'

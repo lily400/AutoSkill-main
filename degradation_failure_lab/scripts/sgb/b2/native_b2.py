@@ -7,6 +7,7 @@ import os
 from pathlib import Path, PureWindowsPath
 import subprocess
 import sys
+from contextlib import ExitStack
 from unittest.mock import patch
 
 from common import MANIFEST, active_run_id, digest, frozen_batch, put, read, require, within, write
@@ -232,7 +233,7 @@ def skill_scope(work, run_id, banks, instruction, model, limit, token_counter):
     return chosen, "same_source_reviewed_subset"
 
 
-def project(work, output, task, condition, scope, plan, oracle, treatments, generation):
+def project(work, output, task, condition, scope, plan, oracle, treatments, generation, *, pair_seeds=None):
     """Materialize existing runner configuration and the exact hashes used by the ledger."""
     from litellm import token_counter
 
@@ -255,18 +256,28 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
     origins = {p.relative_to(work).as_posix(): digest(p) for p in origin}
     fixed = read(work / "evidence/runtime_overlay.v2.json")["files"]
     frozen = dict(fixed)
+    if scope == "cd":
+        require(set(pair_seeds or {}) == set(condition) and set(treatments) == {"OriginalSkill", "ImprovedSkill"},
+                "C/D full-bank seeds or treatment set")
     profile = {
         "experiment_id": output.name, "task_id": tid, "generator_run_id": run.name, "conditions": condition,
         "arms": sorted(set(condition.values())), "trial_order": order, "model": plan["model"], "budget": budget,
         "price_usd_per_million_tokens": {"input": 0.75, "cached_input": 0.075, "output": 4.50},
         "frozen_agent_image_id": plan["agent_image"], "approval_environment_variable": "B2_ALLOW_PAID",
-        "protocol_id": skill_use.PROTOCOL, "supply_mode": controlled_provision.MODE,
+        "protocol_id": skill_use.PROTOCOL,
+        "supply_mode": skill_use.PROTOCOL if scope == "cd" else controlled_provision.MODE,
         "hard_http_budget": {"database": str(output / "budget.sqlite3"), "order": order, "per_arm_limit": 6,
                              "global_limit": 6*len(order)},
     }
     instruction = (path / "instruction.md").read_text(encoding="utf-8")
-    selected, skill_context = skill_scope(work, run.name, treatments, instruction, plan["model"]["name"],
-                                          budget["max_input_tokens_per_request"], token_counter)
+    if scope == "cd":
+        selected = {p.name for p in (treatments["OriginalSkill"] / "skills").iterdir()}
+        require(selected and selected == {p.name for p in (treatments["ImprovedSkill"] / "skills").iterdir()},
+                "C/D bank identities differ")
+        skill_context = "full_bank_autonomous"
+    else:
+        selected, skill_context = skill_scope(work, run.name, treatments, instruction, plan["model"]["name"],
+                                              budget["max_input_tokens_per_request"], token_counter)
     ordered(output / "profile.json", profile)
     trials, schemas, docs = {}, {}, {}
     for label, mode in condition.items():
@@ -285,7 +296,16 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
                 rel = source.relative_to(work).as_posix()
                 docs[rel] = item["sha256"]
             hashes["documents"] = docs
-        raw_context = "\n".join((stage / p).read_text(encoding="utf-8") for p in files)
+        if scope == "cd":
+            from cd_transport import bank_metadata
+            stage_metadata = bank_metadata(stage)
+        else:
+            stage_metadata = metadata(stage)
+        if scope == "cd":
+            raw_context = json.dumps(stage_metadata, ensure_ascii=False) + max(
+                ((stage / p).read_text(encoding="utf-8") for p in files), key=len)
+        else:
+            raw_context = "\n".join((stage / p).read_text(encoding="utf-8") for p in files)
         if mode == "NoSkill":
             raw_context = "\n".join(within(work, p).read_text(encoding="utf-8") for p in docs)
         estimate = token_counter(model=plan["model"]["name"], text=raw_context + instruction)
@@ -294,9 +314,11 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
         manifest_path = output / "manifests" / (label + ".json")
         mount_path = output / "mounts" / (label + ".json")
         ordered(manifest_path, {"arm": label, "generator_run_id": run.name, "snapshot_id": snap, "generation_version": variant,
-                               "staged_root": str(stage), "metadata": metadata(stage), "files": files, "dependencies": {}})
+                               "staged_root": str(stage), "metadata": stage_metadata, "files": files, "dependencies": {}})
         ordered(mount_path, overlay(stage))
         raw = runner.trial_config(output, label, "paid", cfg)
+        if scope == "cd":
+            raw["agent"]["kwargs"]["llm_call_kwargs"]["seed"] = pair_seeds[label]
         raw["extra_instruction_paths"] = [str(path / "runtime-note.md")]
         raw["environment"]["extra_docker_compose"] = [str(work / "downstream_eval/integration/network-none.yaml")]
         value = TrialConfig.model_validate(skill_use.configure_trial(raw, stage, mount_path)).model_dump(mode="json", exclude_none=True)
@@ -309,9 +331,11 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
                          "readonly_overlay": mount_path.relative_to(work).as_posix(),
                          "context_tokens_preflight": estimate,
                          "origin": {"run_id": run.name, "evidence": origins}}
+        if scope == "cd":
+            trials[label]["pair_seed"] = pair_seeds[label]
         for item in [manifest_path, mount_path, config_path, *(stage / p for p in files)]:
             frozen[item.relative_to(work).as_posix()] = digest(item)
-    if len(set(condition.values())) == 2 and scope == "ab":
+    if len(set(condition.values())) == 2 and scope in ("ab", "cd"):
         left = set(inventory(output / "staged/OriginalSkill"))
         right = set(inventory(output / "staged/ImprovedSkill"))
         require(left == right and left, "A/B supplied files differ in scope")
@@ -326,7 +350,7 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
         "trial_prefix": prefix, "generator_run_id": run.name, "task_path": path.relative_to(work).as_posix(),
         "conditions": condition, "order": order, "trials": trials, "budget": budget,
         "global_http_limit": budget["max_requests"] * len(order), "supply_mode": profile["supply_mode"],
-        "provided_skill_ids": sorted(metadata(output / "staged/OriginalSkill")),
+        "provided_skill_ids": sorted(selected) if scope == "cd" else sorted(metadata(output / "staged/OriginalSkill")),
         "directdoc": docs, "oracle_path": oracle[0].relative_to(work).as_posix(), "expected_cases": oracle[1],
         "code_sha256": digest(Path(__file__)), "inputs": frozen, "data_scope": plan["data_scope"],
         "skill_context": skill_context,
@@ -411,6 +435,9 @@ def compile_batch(work, task_id=None):
 
 
 def scope_guard(plan, output, label, work):
+    if plan["kind"] == "cd":
+        from cd_transport import guard_for_cd
+        return guard_for_cd(plan["trials"][label]["pair_seed"], plan["budget"], plan["task_path"], work)
     public = normalize((within(work, plan["task_path"]) / "instruction.md").read_text(encoding="utf-8")).strip()
     note = PUBLIC_NOTE
     direct = label == "DirectDoc"
@@ -550,9 +577,11 @@ def launch_batch(work, index_file=None, *, task_id=None):
 
         async def run_trial(config):
             label = labels[config.trial_name]
-            with patch.object(skill_use_agent, "SkillUseGuard", scope_guard(plan, out, label, work)), \
-                 patch.object(skill_use_agent.SkillUseTerminus2, "_build_skills_section",
-                              controlled_provision.validate_installation_without_index):
+            with ExitStack() as stack:
+                stack.enter_context(patch.object(skill_use_agent, "SkillUseGuard", scope_guard(plan, out, label, work)))
+                if plan["kind"] != "cd":
+                    stack.enter_context(patch.object(skill_use_agent.SkillUseTerminus2, "_build_skills_section",
+                                                     controlled_provision.validate_installation_without_index))
                 trial, native = await native_trial(config)
             state = completion_state(native, plan["budget"]["max_requests"])
             exception = native.get("exception_info") or {}
