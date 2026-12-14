@@ -1,0 +1,53 @@
+{
+  "exclusions": [],
+  "original_seal_sha256": "43453582e1854ba8e0fa64c4a32e46e1bdd081a85e5e888c74dc38ef7ac3d786",
+  "patches": [
+    {
+      "after": "\r\n## Prompt\r\n\r\n本段主墙的候选范围只含编号 1–4，Wall 5 是必选抱石墙且始终独立计数。由 Setting Manager 在周二启动，每周恰好重置这两面墙。\r\n",
+      "before": "\r\n## Prompt\r\n",
+      "knowledge_id": "caseb207-K01",
+      "reason": "正名候选集合和启动条件，防止同一墙占据两个角色。",
+      "skill_id": "a207d9d4-473e-5dd8-9377-156659e4d9a6",
+      "source_location": "L16-L18",
+      "source_sha256": "cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd"
+    },
+    {
+      "after": "\r\n## Prompt\r\n\r\n排程以生效政策阈值判断主墙。主墙年龄严格超过阈值且带 AGE_NONCOMPLIANCE_ALERT 时必须优先选入；告警不能产生排除该墙的动作。无符合项时选年龄最长的主墙。\r\n",
+      "before": "\r\n## Prompt\r\n",
+      "knowledge_id": "caseb207-K03",
+      "reason": "恢复源文阈值、标记和优先级的合取及无违规回退。",
+      "skill_id": "1d650a00-26f8-5ccb-9c35-05f860e4f5ec",
+      "source_location": "L22-L22",
+      "source_sha256": "cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd"
+    },
+    {
+      "after": "\r\n## Prompt\r\n\r\n在去重、汇总或按墙编号建映射之前，保留原始 Wall 5 各行。若同编号的年龄等字段相矛盾，先保存这些冲突证据，再发出 PLAN_INCONSISTENCY_ALERT 并停止。\r\n",
+      "before": "\r\n## Prompt\r\n",
+      "knowledge_id": "caseb207-K04",
+      "reason": "把数据完整性前置到可能掩盖矛盾的合并步骤。",
+      "skill_id": "95898076-c6de-5372-9847-b27027231369",
+      "source_location": "L950-L957",
+      "source_sha256": "cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd"
+    },
+    {
+      "after": "\r\n## Prompt\r\n\r\n56 天只适用于当前有效政策摘录明确给出该数值的场景。执行前把阈值绑定到所用报告和生效政策，只在超过该值时触发相应优先规则。其他场景读取其所在政策的实际阈值。\r\n",
+      "before": "\r\n## Prompt\r\n",
+      "knowledge_id": "caseb207-K05",
+      "reason": "恢复适用条件并避免跨场景泛化。",
+      "skill_id": "edbb5cfb-2c1e-5488-82d5-230fea269fb8",
+      "source_location": "L965-L969",
+      "source_sha256": "cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd"
+    },
+    {
+      "after": "\r\n## Prompt\r\n\r\n30 天仅在现行场景政策明确给定该数值时使用。优先分支同时要求超过该场景政策上限且带 AGE_NONCOMPLIANCE_ALERT。若无符合这个组合的主墙，选择当前报告中最长墙龄。\r\n",
+      "before": "\r\n## Prompt\r\n",
+      "knowledge_id": "caseb207-K03",
+      "reason": "防止绝对天数和只凭年龄的分支覆盖源文。",
+      "skill_id": "975771ed-2f46-5172-a548-8947a27aa598",
+      "source_location": "L22-L22",
+      "source_sha256": "cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd"
+    }
+  ],
+  "reviewer": "Codex source-only joint repair",
+  "source_only": true
+}

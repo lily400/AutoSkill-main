@@ -1,0 +1,2480 @@
+[
+  {
+    "skill_id": "5218fe16-8226-57c8-8f13-41120a185d94",
+    "name": "Pydantic 验证器错误抛出与上下文读取",
+    "description": "在 Pydantic 验证器内部按规范抛出验证错误，并通过 ValidationInfo 读取已校验数据与校验上下文，以支持自定义错误信息或依赖上下文的校验逻辑。",
+    "skill_body": "在编写 Pydantic 验证器时，若需要自定义验证失败的错误信息，或校验逻辑需要访问 ValidationInfo、已校验数据或 context，则：1) 判断校验失败条件；2) 在验证器内使用 Pydantic 提供的错误抛出机制表达失败，并给出清晰指向失败原因的错误信息；3) 如需上下文，通过 ValidationInfo 参数读取 info.data（已校验数据）与 info.context（校验上下文）。仅做验证器内部的错误抛出与上下文读取这一单一动作，不涉及验证器模式选择等其他动作。\n\n## Objective\n\n在验证器中规范抛出错误并正确获取校验上下文\n## Applicable Signals\n\n- 验证器需要返回自定义错误信息\n- 校验函数需要访问 ValidationInfo、已校验数据或 context\n\n## Contraindications\n\n- 无需自定义错误或上下文时不必引入该动作\n\n## Intervention Moves\n\n- 在验证器内抛出验证错误以表达校验失败\n- 通过 ValidationInfo 读取已校验数据与校验上下文\n\n## Workflow Steps\n\n- 判断校验失败条件\n- 在验证器中抛出验证错误并给出清晰错误信息\n- 如需上下文，通过 ValidationInfo 读取 data 或 context\n\n## Constraints\n\n- 仅聚焦验证器内部的错误抛出与上下文读取\n- 不扩展到验证器模式选择等其他动作\n\n## Cautions\n\n- 错误信息应清晰指向失败原因\n- 仅在确有需要时读取上下文，避免过度依赖\n\n## Output Contract\n\n- 验证器正确抛出错误并读取所需上下文信息",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在验证器中规范抛出错误并正确获取校验上下文",
+    "domain": "pydantic",
+    "task_family": "验证错误处理",
+    "method_family": "错误抛出与上下文注入",
+    "stage": "验证器实现细节",
+    "applicable_signals": [
+      "验证器需要返回自定义错误信息",
+      "校验函数需要访问 ValidationInfo、已校验数据或 context"
+    ],
+    "contraindications": [
+      "无需自定义错误或上下文时不必引入该动作"
+    ],
+    "intervention_moves": [
+      "在验证器内抛出验证错误以表达校验失败",
+      "通过 ValidationInfo 读取已校验数据与校验上下文"
+    ],
+    "triggers": [
+      "需要自定义验证失败的错误信息",
+      "校验逻辑需要访问 ValidationInfo",
+      "校验逻辑需要读取已校验数据或 context"
+    ],
+    "workflow_steps": [
+      "判断校验失败条件",
+      "在验证器中抛出验证错误并给出清晰错误信息",
+      "如需上下文，通过 ValidationInfo 读取 data 或 context"
+    ],
+    "constraints": [
+      "仅聚焦验证器内部的错误抛出与上下文读取",
+      "不扩展到验证器模式选择等其他动作"
+    ],
+    "cautions": [
+      "错误信息应清晰指向失败原因",
+      "仅在确有需要时读取上下文，避免过度依赖"
+    ],
+    "output_contract": [
+      "验证器正确抛出错误并读取所需上下文信息"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "validator",
+      "error-handling",
+      "validation-context"
+    ],
+    "support_ids": [
+      "aea3fbaf-0b33-5bb4-b15f-66e40455e9c8"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "f3019b90-4960-5508-9060-3cc42496c16b"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|在验证器中规范抛出错误并正确获取校验上下文|pydantic|验证错误处理|错误抛出与上下文注入|验证器实现细节|pydantic 验证器错误抛出与上下文读取",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "35a350ef-b58a-5b7c-bda3-f70bd5db0f89",
+    "name": "Pydantic 验证器执行顺序控制",
+    "description": "依据验证器类型与声明顺序确定多个验证器的执行次序，避免依赖错乱。适用于同一字段或模型存在多个验证器、且校验结果依赖执行先后时。",
+    "skill_body": "当同一字段或模型存在多个验证器时，先识别每个验证器的类型（field 的 before/after/plain/wrap，model 的 before/after/wrap）与声明顺序，再据此推断实际执行次序，并给出顺序说明或调整方案。若仅存在单个验证器，无需使用本技能。\n\n## Objective\n\n明确并控制多个验证器的执行顺序\n## Applicable Signals\n\n- 同一字段或模型存在多个验证器\n- 校验结果依赖验证器执行先后\n\n## Contraindications\n\n- 仅存在单个验证器\n\n## Intervention Moves\n\n- 识别每个验证器的类型（field before/after/plain/wrap、model before/after/wrap）\n- 结合声明顺序推断实际执行次序\n- 给出顺序说明或调整方案\n\n## Workflow Steps\n\n- 列出同一字段或模型上的全部验证器及其类型\n- 按类型与声明顺序推断执行次序\n- 输出顺序说明或调整方案\n\n## Constraints\n\n- 仅在存在多个验证器且顺序影响结果时使用\n\n## Cautions\n\n- 不同验证器类型（before/after/plain/wrap）的执行时机不同，需分别对待\n\n## Output Contract\n\n- 给出验证器执行顺序说明或调整方案",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 1.0,
+    "hierarchy_status": "root",
+    "visible_role": "leaf",
+    "objective": "明确并控制多个验证器的执行顺序",
+    "domain": "pydantic",
+    "task_family": "验证器编排",
+    "method_family": "执行顺序规则",
+    "stage": "验证器编排",
+    "applicable_signals": [
+      "同一字段或模型存在多个验证器",
+      "校验结果依赖验证器执行先后"
+    ],
+    "contraindications": [
+      "仅存在单个验证器"
+    ],
+    "intervention_moves": [
+      "识别每个验证器的类型（field before/after/plain/wrap、model before/after/wrap）",
+      "结合声明顺序推断实际执行次序",
+      "给出顺序说明或调整方案"
+    ],
+    "triggers": [
+      "同一字段或模型存在多个验证器",
+      "校验结果依赖验证器执行先后"
+    ],
+    "workflow_steps": [
+      "列出同一字段或模型上的全部验证器及其类型",
+      "按类型与声明顺序推断执行次序",
+      "输出顺序说明或调整方案"
+    ],
+    "constraints": [
+      "仅在存在多个验证器且顺序影响结果时使用"
+    ],
+    "cautions": [
+      "不同验证器类型（before/after/plain/wrap）的执行时机不同，需分别对待"
+    ],
+    "output_contract": [
+      "给出验证器执行顺序说明或调整方案"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "validators",
+      "ordering",
+      "验证器编排"
+    ],
+    "support_ids": [
+      "c1eac6d4-fd22-5ed7-b236-a00b9674ef57"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "0b90628f-6002-5c9a-b139-c9e2c973e737"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|knowledge_reference|session|knowledge_reference_node|明确并控制多个验证器的执行顺序|pydantic|验证器编排|执行顺序规则|验证器编排|pydantic 验证器执行顺序控制",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 1.0,
+      "hierarchy_status": "root",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "07a259a2-e9d6-5e15-b305-453417b82127",
+    "name": "字段验证器实现（Annotated 与装饰器模式）",
+    "description": "为单个 Pydantic 字段编写自定义验证器：接收待验证值，执行条件检查或值转换，并返回验证后的值；支持 Annotated 模式与装饰器模式，优先采用 after 验证器。",
+    "skill_body": "为单个字段编写自定义验证器：确认该字段需要内置约束之外的自定义检查或值转换；选择 Annotated 模式或装饰器模式实现；验证器接收待验证值作为参数，执行条件检查或值转换，并返回验证后的值；不满足条件时抛出验证错误。优先使用 after 验证器（在 Pydantic 内部验证之后运行，类型更安全、更易实现）。\n\n## Objective\n\n为单个字段编写可复用的自定义验证逻辑并返回验证后的值\n## Applicable Signals\n\n- 单个字段需要内置约束之外的自定义检查\n- 需要在验证阶段对字段值做强制转换或规范化\n\n## Contraindications\n\n- 需要跨多个字段的联合校验（应使用模型验证器）\n- 仅需内置字段约束即可满足\n\n## Intervention Moves\n\n- 选择 Annotated 模式或装饰器模式实现字段验证器\n- 验证器接收待验证值作为参数并返回验证后的值\n- 在验证器内执行条件检查或值转换\n- 条件不满足时抛出验证错误\n- 优先采用 after 验证器以获得更好的类型安全性\n\n## Workflow Steps\n\n- 确认目标字段需要内置约束之外的自定义检查或值转换\n- 选择实现模式：Annotated 模式或装饰器模式\n- 编写验证器：接收待验证值作为参数，执行条件检查或值转换，并返回验证后的值\n- 在不满足条件时抛出验证错误\n- 优先使用 after 验证器（在 Pydantic 内部验证之后运行）\n\n## Constraints\n\n- 验证器必须返回验证后的值\n- 验证器仅作用于单个字段，不承担跨字段联合校验\n\n## Cautions\n\n- after 验证器在 Pydantic 内部验证之后运行，通常类型更安全、更易实现\n\n## Output Contract\n\n- 一个可调用的字段验证器，返回验证后的值，并在不满足条件时抛出验证错误",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [
+      "67ef8bbc-e12c-5b17-a5f7-bc299012f6eb"
+    ],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "parent",
+    "visible_role": "parent",
+    "objective": "为单个字段编写可复用的自定义验证逻辑并返回验证后的值",
+    "domain": "pydantic",
+    "task_family": "字段验证",
+    "method_family": "validator 实现",
+    "stage": "字段级校验",
+    "applicable_signals": [
+      "单个字段需要内置约束之外的自定义检查",
+      "需要在验证阶段对字段值做强制转换或规范化"
+    ],
+    "contraindications": [
+      "需要跨多个字段的联合校验（应使用模型验证器）",
+      "仅需内置字段约束即可满足"
+    ],
+    "intervention_moves": [
+      "选择 Annotated 模式或装饰器模式实现字段验证器",
+      "验证器接收待验证值作为参数并返回验证后的值",
+      "在验证器内执行条件检查或值转换",
+      "条件不满足时抛出验证错误",
+      "优先采用 after 验证器以获得更好的类型安全性"
+    ],
+    "triggers": [
+      "需要为单个字段添加内置约束之外的自定义检查",
+      "需要在验证时对字段值做强制转换或规范化"
+    ],
+    "workflow_steps": [
+      "确认目标字段需要内置约束之外的自定义检查或值转换",
+      "选择实现模式：Annotated 模式或装饰器模式",
+      "编写验证器：接收待验证值作为参数，执行条件检查或值转换，并返回验证后的值",
+      "在不满足条件时抛出验证错误",
+      "优先使用 after 验证器（在 Pydantic 内部验证之后运行）"
+    ],
+    "constraints": [
+      "验证器必须返回验证后的值",
+      "验证器仅作用于单个字段，不承担跨字段联合校验"
+    ],
+    "cautions": [
+      "after 验证器在 Pydantic 内部验证之后运行，通常类型更安全、更易实现"
+    ],
+    "output_contract": [
+      "一个可调用的字段验证器，返回验证后的值，并在不满足条件时抛出验证错误"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "field-validator",
+      "annotated",
+      "decorator",
+      "validation"
+    ],
+    "support_ids": [
+      "6dc1cd64-12eb-580f-9735-a5e11e5be015"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "d4dba3a2-5ef8-529f-9a7f-95519c778815"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为单个字段编写可复用的自定义验证逻辑并返回验证后的值|pydantic|字段验证|validator 实现|字段级校验|字段验证器实现（annotated 与装饰器模式）",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "parent",
+      "visible_role": "parent",
+      "child_skill_ids": [
+        "67ef8bbc-e12c-5b17-a5f7-bc299012f6eb"
+      ]
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "67ef8bbc-e12c-5b17-a5f7-bc299012f6eb",
+    "name": "字段校验器返回值契约",
+    "description": "在编写 Pydantic 字段校验器时，确保校验通过后返回（可能已转换的）值，而不是返回 None 或丢弃结果；用于实现自定义字段级校验逻辑。",
+    "skill_body": "编写字段校验器时，先执行校验或转换逻辑，校验通过后显式 return 校验后的值（可原样返回或返回转换后的值）；校验失败时抛出 ValueError。不要省略 return，也不要返回 None。\n\n## Objective\n\n保证字段校验器正确返回校验后的值，避免校验结果丢失\n## Applicable Signals\n\n- 编写 field_validator 装饰的校验函数\n- 校验逻辑需要返回原值或转换后的值\n\n## Contraindications\n\n- 需要跨字段或模型级校验时（应使用模型校验器）\n\n## Intervention Moves\n\n- 在校验通过分支显式 return 校验后的值\n- 校验失败时抛出 ValueError 以触发 ValidationError\n\n## Workflow Steps\n\n- 实现字段校验逻辑（检查或转换）\n- 校验通过时 return 校验后的值（原值或转换值）\n- 校验失败时抛出 ValueError\n\n## Constraints\n\n- 校验器必须返回校验后的值，不能返回 None 或省略 return\n\n## Cautions\n\n- 返回未校验的原始值或丢弃转换结果会导致校验结果丢失\n\n## Output Contract\n\n- 校验器函数在校验通过时返回有效值，校验失败时抛出 ValueError\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 使用 field_validator 编写校验函数，检查数值是否为偶数\n- Therapist/Output: 校验通过时 return 该值；校验失败时 raise ValueError(\"1 is not an even number\")\n- Notes: 校验失败会以 value_error 类型出现在 ValidationError 中",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "07a259a2-e9d6-5e15-b305-453417b82127",
+    "parent_candidate_ids": [
+      "07a259a2-e9d6-5e15-b305-453417b82127"
+    ],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.9,
+    "hierarchy_status": "linked",
+    "visible_role": "leaf",
+    "objective": "保证字段校验器正确返回校验后的值，避免校验结果丢失",
+    "domain": "pydantic",
+    "task_family": "字段校验",
+    "method_family": "validator 实现",
+    "stage": "实现",
+    "applicable_signals": [
+      "编写 field_validator 装饰的校验函数",
+      "校验逻辑需要返回原值或转换后的值"
+    ],
+    "contraindications": [
+      "需要跨字段或模型级校验时（应使用模型校验器）"
+    ],
+    "intervention_moves": [
+      "在校验通过分支显式 return 校验后的值",
+      "校验失败时抛出 ValueError 以触发 ValidationError"
+    ],
+    "triggers": [
+      "需要为单个字段添加自定义校验逻辑",
+      "使用 field_validator 装饰器编写校验函数"
+    ],
+    "workflow_steps": [
+      "实现字段校验逻辑（检查或转换）",
+      "校验通过时 return 校验后的值（原值或转换值）",
+      "校验失败时抛出 ValueError"
+    ],
+    "constraints": [
+      "校验器必须返回校验后的值，不能返回 None 或省略 return"
+    ],
+    "cautions": [
+      "返回未校验的原始值或丢弃转换结果会导致校验结果丢失"
+    ],
+    "output_contract": [
+      "校验器函数在校验通过时返回有效值，校验失败时抛出 ValueError"
+    ],
+    "examples": [
+      {
+        "input": "使用 field_validator 编写校验函数，检查数值是否为偶数",
+        "output": "校验通过时 return 该值；校验失败时 raise ValueError(\"1 is not an even number\")",
+        "notes": "校验失败会以 value_error 类型出现在 ValidationError 中"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "field_validator",
+      "返回值契约",
+      "字段校验"
+    ],
+    "support_ids": [
+      "b6ce7b9f-7bc5-5f10-a229-048699f97e76"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "b51cfd97-3e43-568c-a001-922d2965f785"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|保证字段校验器正确返回校验后的值，避免校验结果丢失|pydantic|字段校验|validator 实现|实现|字段校验器返回值契约",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "07a259a2-e9d6-5e15-b305-453417b82127",
+      "parent_candidate_ids": [
+        "07a259a2-e9d6-5e15-b305-453417b82127"
+      ],
+      "hierarchy_confidence": 0.9,
+      "hierarchy_status": "linked",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "63e69794-d23c-571a-ac71-9eccb03ca1cc",
+    "name": "捕获并展示 Pydantic 校验错误",
+    "description": "在调用 Pydantic 模型校验时用 try/except 捕获 ValidationError 并打印结构化错误信息，用于调试或向调用方反馈校验失败的具体字段与原因。",
+    "skill_body": "当模型实例化或校验可能抛出 ValidationError 时，用 try/except 包裹调用；在 except 分支中捕获 ValidationError 并打印错误对象，使输出包含字段名、错误类型与输入值等结构化信息。\n\n## Objective\n\n捕获并呈现 Pydantic 校验错误的结构化信息\n## Applicable Signals\n\n- 模型实例化可能抛出 ValidationError\n- 需要向用户或日志反馈校验失败原因\n\n## Contraindications\n\n- 校验必然成功或错误无需呈现时\n\n## Intervention Moves\n\n- 用 try 包裹模型实例化调用\n- 在 except ValidationError as err 分支中捕获错误\n- 打印错误对象以输出结构化错误信息\n\n## Workflow Steps\n\n- 用 try 块包裹模型实例化或校验调用\n- 在 except ValidationError as err 中捕获异常\n- 打印 err，输出包含字段名、错误类型与输入值的结构化信息\n\n## Constraints\n\n- 仅捕获 ValidationError，避免吞掉其他异常\n- 错误信息需保留字段名、错误类型与输入值等结构化内容\n\n## Cautions\n\n- 打印内容可能包含输入值，注意避免泄露敏感数据\n\n## Output Contract\n\n- 打印出包含字段名、错误类型与输入值的结构化错误信息\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: try:\n    Model(number=1)\nexcept ValidationError as err:\n    print(err)\n- Therapist/Output: 1 validation error for Model\nnumber\n  Value error, 1 is not an even number [type=value_error, input_value=1, input_type=int]\n- Notes: 输出包含字段名 number、错误类型 value_error 与输入值 1",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "捕获并呈现 Pydantic 校验错误的结构化信息",
+    "domain": "pydantic",
+    "task_family": "错误处理",
+    "method_family": "异常捕获",
+    "stage": "验证",
+    "applicable_signals": [
+      "模型实例化可能抛出 ValidationError",
+      "需要向用户或日志反馈校验失败原因"
+    ],
+    "contraindications": [
+      "校验必然成功或错误无需呈现时"
+    ],
+    "intervention_moves": [
+      "用 try 包裹模型实例化调用",
+      "在 except ValidationError as err 分支中捕获错误",
+      "打印错误对象以输出结构化错误信息"
+    ],
+    "triggers": [
+      "模型实例化可能抛出 ValidationError",
+      "需要展示校验失败的具体字段与原因"
+    ],
+    "workflow_steps": [
+      "用 try 块包裹模型实例化或校验调用",
+      "在 except ValidationError as err 中捕获异常",
+      "打印 err，输出包含字段名、错误类型与输入值的结构化信息"
+    ],
+    "constraints": [
+      "仅捕获 ValidationError，避免吞掉其他异常",
+      "错误信息需保留字段名、错误类型与输入值等结构化内容"
+    ],
+    "cautions": [
+      "打印内容可能包含输入值，注意避免泄露敏感数据"
+    ],
+    "output_contract": [
+      "打印出包含字段名、错误类型与输入值的结构化错误信息"
+    ],
+    "examples": [
+      {
+        "input": "try:\n    Model(number=1)\nexcept ValidationError as err:\n    print(err)",
+        "output": "1 validation error for Model\nnumber\n  Value error, 1 is not an even number [type=value_error, input_value=1, input_type=int]",
+        "notes": "输出包含字段名 number、错误类型 value_error 与输入值 1"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "validation",
+      "error-handling",
+      "debugging"
+    ],
+    "support_ids": [
+      "8643c7d7-10e8-5218-8a2d-f4ef21a04228"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "2d1ba35c-bcd7-5890-ae27-2f3c224b0b09"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|捕获并呈现 pydantic 校验错误的结构化信息|pydantic|错误处理|异常捕获|验证|捕获并展示 pydantic 校验错误",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "d765e400-3db6-5a34-9b84-54155d4d2977",
+    "name": "Pydantic 验证器模式选择",
+    "description": "根据校验目标为 Pydantic 模型选择并落地正确的自定义验证器模式：单字段校验用字段验证器（annotated 或装饰器模式），跨字段或整体模型校验用模型验证器，并明确 before/after 模式与适用边界。",
+    "skill_body": "先判断校验目标是单字段还是跨字段/整体模型。单字段优先考虑 annotated 模式（Annotated 类型 + AfterValidator/BeforeValidator），需要复用或复杂逻辑时用装饰器模式（@field_validator）。跨字段或整体模型校验用 @model_validator。明确选择 before 还是 after：before 拿到原始输入（类型可为 Any，需自行覆盖所有可能的输入形态），after 拿到已通过类型校验的值。选定后给出对应代码骨架，并说明该模式为何匹配需求。\n\n## Objective\n\n为给定校验需求选择并落地正确的 Pydantic 验证器模式\n## Applicable Signals\n\n- 校验只涉及单个字段\n- 校验需要访问多个字段或整个模型\n- 需要在类型校验前处理原始输入\n- 需要在类型校验后做进一步约束\n\n## Contraindications\n\n- 仅需内置字段约束即可满足\n- 校验逻辑与模型无关\n\n## Intervention Moves\n\n- 区分单字段与跨字段/整体模型校验目标\n- 单字段时在 annotated 模式与装饰器模式间选择\n- 跨字段或整体模型时选用模型验证器\n- 确定 before 或 after 校验时机\n- 输出对应代码骨架并说明选择理由\n\n## Workflow Steps\n\n- 识别校验目标：单字段、跨字段还是整体模型。\n- 单字段：优先 annotated 模式；需复用或逻辑复杂时用 @field_validator 装饰器模式。\n- 跨字段或整体模型：使用 @model_validator。\n- 确定 before/after：before 处理原始输入（类型可为 Any，需覆盖所有可能输入形态），after 处理已校验值。\n- 给出选定模式的代码骨架，并说明为何匹配需求。\n\n## Constraints\n\n- before 验证器接收原始输入，类型提示可为 Any，必须自行覆盖所有可能的输入形态（如 tuple 等序列类型）。\n- 无论 before 验证器对原始输入做了什么处理，Pydantic 仍会对目标类型执行校验。\n\n## Cautions\n\n- before 模式灵活性更高，但需承担覆盖所有输入情况的责任。\n- 不要为仅需内置约束的场景引入自定义验证器。\n\n## Output Contract\n\n- 给出选定的验证器模式（annotated / 装饰器 / 模型验证器，含 before 或 after）及对应代码骨架，并简要说明选择理由。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要把传入的单个数字字段统一转成列表后再校验。\n- Therapist/Output: 选择字段验证器 before 模式（annotated 或装饰器），value 类型提示为 Any，处理原始输入后仍由 Pydantic 对 list[int] 执行校验。\n- Notes: before 验证器需覆盖 tuple 等其他序列输入。",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为给定校验需求选择并落地正确的 Pydantic 验证器模式",
+    "domain": "pydantic",
+    "task_family": "自定义校验设计",
+    "method_family": "validator 模式选择",
+    "stage": "校验设计",
+    "applicable_signals": [
+      "校验只涉及单个字段",
+      "校验需要访问多个字段或整个模型",
+      "需要在类型校验前处理原始输入",
+      "需要在类型校验后做进一步约束"
+    ],
+    "contraindications": [
+      "仅需内置字段约束即可满足",
+      "校验逻辑与模型无关"
+    ],
+    "intervention_moves": [
+      "区分单字段与跨字段/整体模型校验目标",
+      "单字段时在 annotated 模式与装饰器模式间选择",
+      "跨字段或整体模型时选用模型验证器",
+      "确定 before 或 after 校验时机",
+      "输出对应代码骨架并说明选择理由"
+    ],
+    "triggers": [
+      "需要为单个字段添加自定义校验",
+      "需要跨字段或整体模型校验",
+      "不确定用 annotated 还是装饰器模式",
+      "需要决定 before 还是 after 校验时机"
+    ],
+    "workflow_steps": [
+      "识别校验目标：单字段、跨字段还是整体模型。",
+      "单字段：优先 annotated 模式；需复用或逻辑复杂时用 @field_validator 装饰器模式。",
+      "跨字段或整体模型：使用 @model_validator。",
+      "确定 before/after：before 处理原始输入（类型可为 Any，需覆盖所有可能输入形态），after 处理已校验值。",
+      "给出选定模式的代码骨架，并说明为何匹配需求。"
+    ],
+    "constraints": [
+      "before 验证器接收原始输入，类型提示可为 Any，必须自行覆盖所有可能的输入形态（如 tuple 等序列类型）。",
+      "无论 before 验证器对原始输入做了什么处理，Pydantic 仍会对目标类型执行校验。"
+    ],
+    "cautions": [
+      "before 模式灵活性更高，但需承担覆盖所有输入情况的责任。",
+      "不要为仅需内置约束的场景引入自定义验证器。"
+    ],
+    "output_contract": [
+      "给出选定的验证器模式（annotated / 装饰器 / 模型验证器，含 before 或 after）及对应代码骨架，并简要说明选择理由。"
+    ],
+    "examples": [
+      {
+        "input": "需要把传入的单个数字字段统一转成列表后再校验。",
+        "output": "选择字段验证器 before 模式（annotated 或装饰器），value 类型提示为 Any，处理原始输入后仍由 Pydantic 对 list[int] 执行校验。",
+        "notes": "before 验证器需覆盖 tuple 等其他序列输入。"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "validator",
+      "field_validator",
+      "model_validator",
+      "annotated"
+    ],
+    "support_ids": [
+      "678d8777-1429-5e1d-8d2d-1a1d2a29228f"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "60391ebd-bef3-5120-9bba-cc68e7e0bb35"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为给定校验需求选择并落地正确的 pydantic 验证器模式|pydantic|自定义校验设计|validator 模式选择|校验设计|pydantic 验证器模式选择",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "parent"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "02fc7c8c-8161-5b5a-9bcd-b6993726c31b",
+    "name": "Plain 验证器完全接管字段校验",
+    "description": "使用 plain 验证器完全接管字段校验：验证器返回后立即终止校验，不再调用后续验证器，且跳过 Pydantic 对字段类型的内部校验。适用于需要跳过内置类型校验、自定义完整校验逻辑的场景。",
+    "skill_body": "当需要完全接管某字段的校验时，使用 plain 验证器模式。编写验证器使其接收原始输入并返回最终字段结果；注意验证器返回后校验立即终止，后续验证器不会被调用，Pydantic 也不会再对该字段执行内置类型校验。若仍需保留内置类型校验，请改用 before/after 验证器。\n\n## Objective\n\n完全接管字段校验并终止后续内部校验\n## Applicable Signals\n\n- 字段需要绕过内置类型校验\n- 字段校验逻辑需由自定义验证器全权决定\n- 希望验证器返回后立即结束校验流程\n\n## Contraindications\n\n- 仍希望保留 Pydantic 内置类型校验\n- 需要多个验证器按顺序链式执行\n\n## Intervention Moves\n\n- 选择 plain 验证器模式声明验证器\n- 在验证器中处理原始输入并返回最终字段结果\n- 确认返回后不再依赖后续验证器或内置类型校验\n\n## Workflow Steps\n\n- 判断字段是否需要完全接管校验（跳过内置类型校验）\n- 使用 plain 验证器模式声明验证器\n- 在验证器中实现完整校验逻辑并返回字段结果\n- 确认验证器返回后校验立即终止，无后续验证器或内部类型校验\n\n## Constraints\n\n- plain 验证器返回后立即终止校验\n- 返回后不再调用后续验证器\n- 返回后 Pydantic 不对字段类型执行内部校验\n\n## Cautions\n\n- 完全接管校验意味着放弃内置类型校验保护，需自行保证返回值类型正确\n- 若误用 plain 验证器，可能遗漏原本由内置校验覆盖的约束\n\n## Output Contract\n\n- 验证器返回值直接作为字段结果，且校验流程在该验证器返回后终止。",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "完全接管字段校验并终止后续内部校验",
+    "domain": "pydantic",
+    "task_family": "字段校验接管",
+    "method_family": "plain 验证器",
+    "stage": "校验中",
+    "applicable_signals": [
+      "字段需要绕过内置类型校验",
+      "字段校验逻辑需由自定义验证器全权决定",
+      "希望验证器返回后立即结束校验流程"
+    ],
+    "contraindications": [
+      "仍希望保留 Pydantic 内置类型校验",
+      "需要多个验证器按顺序链式执行"
+    ],
+    "intervention_moves": [
+      "选择 plain 验证器模式声明验证器",
+      "在验证器中处理原始输入并返回最终字段结果",
+      "确认返回后不再依赖后续验证器或内置类型校验"
+    ],
+    "triggers": [
+      "需要跳过 Pydantic 内置类型校验",
+      "需要自定义完整字段校验逻辑",
+      "需要验证器返回后不再执行后续校验"
+    ],
+    "workflow_steps": [
+      "判断字段是否需要完全接管校验（跳过内置类型校验）",
+      "使用 plain 验证器模式声明验证器",
+      "在验证器中实现完整校验逻辑并返回字段结果",
+      "确认验证器返回后校验立即终止，无后续验证器或内部类型校验"
+    ],
+    "constraints": [
+      "plain 验证器返回后立即终止校验",
+      "返回后不再调用后续验证器",
+      "返回后 Pydantic 不对字段类型执行内部校验"
+    ],
+    "cautions": [
+      "完全接管校验意味着放弃内置类型校验保护，需自行保证返回值类型正确",
+      "若误用 plain 验证器，可能遗漏原本由内置校验覆盖的约束"
+    ],
+    "output_contract": [
+      "验证器返回值直接作为字段结果，且校验流程在该验证器返回后终止。"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "validator",
+      "plain-validator",
+      "字段校验"
+    ],
+    "support_ids": [
+      "976d41af-0e6f-52c4-a711-afdb3392a1cd"
+    ],
+    "metadata": {
+      "risk_class": "medium",
+      "source_draft_ids": [
+        "d5377105-a922-59b2-a03b-45136a7d41c9"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|完全接管字段校验并终止后续内部校验|pydantic|字段校验接管|plain 验证器|校验中|plain 验证器完全接管字段校验",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "dea7f084-0591-5516-8c3b-0cf0a8cf246c",
+    "name": "字段验证器实现",
+    "description": "使用 Annotated 或装饰器模式为单个字段实现自定义验证器，在字段解析前后插入前置或后置校验逻辑；适用于校验逻辑仅作用于单个字段的场景。",
+    "skill_body": "为单个字段实现自定义验证逻辑：先判断校验是否只作用于该字段，若是则选择 Annotated 模式或装饰器模式实现字段验证器；在验证器中可运行前置或后置处理，必要时通过提前返回或抛出错误终止验证。若校验需要跨多个字段协同判断，改用模型级验证器。\n\n## Objective\n\n为单个字段实现自定义校验逻辑\n## Applicable Signals\n\n- 校验逻辑仅作用于单个字段\n- 需要在字段解析前后插入自定义处理\n\n## Contraindications\n\n- 校验需要跨多个字段协同判断时应改用模型级验证器\n\n## Intervention Moves\n\n- 判断校验范围是否限于单字段\n- 选择 Annotated 模式或装饰器模式声明字段验证器\n- 在验证器中执行前置或后置处理逻辑\n- 通过提前返回或抛出错误终止验证\n\n## Workflow Steps\n\n- 确认校验逻辑仅作用于单个字段\n- 选择 Annotated 模式或装饰器模式实现字段验证器\n- 在验证器中编写前置或后置校验逻辑\n- 按需通过提前返回或抛出错误终止验证\n- 验证字段验证器可正常运行\n\n## Constraints\n\n- 保持验证器只处理单个字段的校验逻辑\n- 跨字段校验不得放入字段验证器\n\n## Cautions\n\n- 字段验证器不应承担跨字段协同判断职责\n\n## Output Contract\n\n- 可运行的字段验证器函数或 Annotated 声明",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为单个字段实现自定义校验逻辑",
+    "domain": "pydantic",
+    "task_family": "字段校验",
+    "method_family": "字段验证器",
+    "stage": "实现",
+    "applicable_signals": [
+      "校验逻辑仅作用于单个字段",
+      "需要在字段解析前后插入自定义处理"
+    ],
+    "contraindications": [
+      "校验需要跨多个字段协同判断时应改用模型级验证器"
+    ],
+    "intervention_moves": [
+      "判断校验范围是否限于单字段",
+      "选择 Annotated 模式或装饰器模式声明字段验证器",
+      "在验证器中执行前置或后置处理逻辑",
+      "通过提前返回或抛出错误终止验证"
+    ],
+    "triggers": [
+      "校验逻辑仅作用于单个字段",
+      "需要在字段解析前后插入自定义处理",
+      "需要为某字段添加内置约束之外的自定义校验"
+    ],
+    "workflow_steps": [
+      "确认校验逻辑仅作用于单个字段",
+      "选择 Annotated 模式或装饰器模式实现字段验证器",
+      "在验证器中编写前置或后置校验逻辑",
+      "按需通过提前返回或抛出错误终止验证",
+      "验证字段验证器可正常运行"
+    ],
+    "constraints": [
+      "保持验证器只处理单个字段的校验逻辑",
+      "跨字段校验不得放入字段验证器"
+    ],
+    "cautions": [
+      "字段验证器不应承担跨字段协同判断职责"
+    ],
+    "output_contract": [
+      "可运行的字段验证器函数或 Annotated 声明"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "字段校验",
+      "字段验证器",
+      "annotated",
+      "decorator"
+    ],
+    "support_ids": [
+      "3d0e73d7-16e7-59e5-bc18-f9ee4caa9bca"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "ffe96fd5-3e79-5b37-b270-7aa49313cbe7"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|为单个字段实现自定义校验逻辑|pydantic|字段校验|字段验证器|实现|字段验证器实现",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "54fb46b3-615d-559e-b450-d1e833e287a1",
+    "name": "字段级校验器选择与注解式校验",
+    "description": "根据字段或注解子部分（如列表元素）的校验需求，选择注解式（Annotated）或装饰器式校验器，并明确校验作用范围。用于需要为特定字段或类型局部施加校验时。",
+    "skill_body": "为指定字段或注解子部分选择并应用合适的 Pydantic 校验器模式：\n1. 明确校验目标：是单个字段、还是注解中的子部分（如列表元素）。\n2. 若希望校验逻辑可从字段注解直接看出，优先使用注解式（Annotated）模式，将校验器绑定到类型上。\n3. 若校验仅需作用于字段本身，可使用装饰器式字段校验器。\n4. 当校验应作用于列表元素而非整个列表时，将校验器应用于元素类型（如 list[EvenNumber]），使校验逐项生效。\n5. 确认作用范围：注解式校验器作用于其标注的类型部分，不自动扩展到整个容器。\n6. 若需求涉及跨字段或整模型校验，改用模型校验器，而非本技能。\n\n## Objective\n\n为指定字段或注解子部分选择并应用合适的 Pydantic 校验器模式\n## Applicable Signals\n\n- 需要为单个字段添加自定义校验\n- 需要仅对列表元素而非整个列表施加校验\n- 希望校验逻辑可从字段注解直接看出\n\n## Contraindications\n\n- 需要跨字段或整模型校验时\n- 仅使用内置约束即可满足需求时\n\n## Intervention Moves\n\n- 判断校验目标是字段本身还是注解子部分\n- 选择注解式或装饰器式校验器模式\n- 将校验器绑定到元素类型以实现逐项校验\n- 确认校验作用范围\n\n## Workflow Steps\n\n- 明确校验目标（字段或注解子部分）\n- 选择注解式或装饰器式校验器模式\n- 对列表元素校验时将校验器应用于元素类型\n- 确认校验作用范围符合预期\n\n## Constraints\n\n- 注解式校验器仅作用于其标注的类型部分，不自动扩展到整个容器\n- 跨字段或整模型校验应使用模型校验器\n\n## Cautions\n\n- 注解式校验作用于列表元素时，不会校验整个列表本身\n\n## Output Contract\n\n- 字段注解或装饰器形式的校验器定义，作用范围明确\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要校验列表中的每个元素为偶数，而非整个列表\n- Therapist/Output: list_of_even_numbers: list[EvenNumber]\n- Notes: 校验应用于列表项，而非整个列表",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为指定字段或注解子部分选择并应用合适的 Pydantic 校验器模式",
+    "domain": "pydantic",
+    "task_family": "字段校验",
+    "method_family": "validator_pattern_selection",
+    "stage": "模型定义",
+    "applicable_signals": [
+      "需要为单个字段添加自定义校验",
+      "需要仅对列表元素而非整个列表施加校验",
+      "希望校验逻辑可从字段注解直接看出"
+    ],
+    "contraindications": [
+      "需要跨字段或整模型校验时",
+      "仅使用内置约束即可满足需求时"
+    ],
+    "intervention_moves": [
+      "判断校验目标是字段本身还是注解子部分",
+      "选择注解式或装饰器式校验器模式",
+      "将校验器绑定到元素类型以实现逐项校验",
+      "确认校验作用范围"
+    ],
+    "triggers": [
+      "需要为单个字段添加自定义校验",
+      "需要仅对列表元素而非整个列表施加校验",
+      "希望校验逻辑可从字段注解直接看出"
+    ],
+    "workflow_steps": [
+      "明确校验目标（字段或注解子部分）",
+      "选择注解式或装饰器式校验器模式",
+      "对列表元素校验时将校验器应用于元素类型",
+      "确认校验作用范围符合预期"
+    ],
+    "constraints": [
+      "注解式校验器仅作用于其标注的类型部分，不自动扩展到整个容器",
+      "跨字段或整模型校验应使用模型校验器"
+    ],
+    "cautions": [
+      "注解式校验作用于列表元素时，不会校验整个列表本身"
+    ],
+    "output_contract": [
+      "字段注解或装饰器形式的校验器定义，作用范围明确"
+    ],
+    "examples": [
+      {
+        "input": "需要校验列表中的每个元素为偶数，而非整个列表",
+        "output": "list_of_even_numbers: list[EvenNumber]",
+        "notes": "校验应用于列表项，而非整个列表"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "validator",
+      "annotated",
+      "字段校验"
+    ],
+    "support_ids": [
+      "5decf036-93ce-584c-b598-13518290f59d"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "638b7b45-de3a-50a2-a53c-5a04b0b7ae1c"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|为指定字段或注解子部分选择并应用合适的 pydantic 校验器模式|pydantic|字段校验|validator_pattern_selection|模型定义|字段级校验器选择与注解式校验",
+      "change_action": "create",
+      "llm_reason": "该候选技能聚焦于字段级校验器的模式选择与作用范围（注解式 vs 装饰器式、列表元素逐项校验），与同批其他候选（返回值契约、单字段实现、通配符配置）职责不同，无明显冗余，且有支持证据，保留为新微技能。",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "f0266666-aee7-5ba1-a80f-76062c7bb6d2",
+    "name": "装饰器式字段校验器通配符与字段检查配置",
+    "description": "使用装饰器式字段校验器时，通过传入 '*' 让校验器作用于所有字段（含子类字段），并通过 check_fields=False 在基类上定义校验器时跳过字段存在性检查。适用于需要在基类或跨子类复用字段校验逻辑的场景。",
+    "skill_body": "在定义装饰器式字段校验器时，先判断校验目标范围：若需覆盖所有字段（含子类新增字段），将字段名参数设为 '*'；若校验器定义在基类而目标字段由子类提供，传入 check_fields=False 以跳过类创建时的字段存在性检查。配置后确认校验器作用于预期字段集合且类创建无字段存在性报错。\n\n## Objective\n\n正确配置装饰器式字段校验器的适用范围与字段存在性检查行为\n## Applicable Signals\n\n- 校验器需作用于所有字段包括子类字段\n- 在基类上定义校验器而字段由子类提供\n\n## Contraindications\n\n- 使用 Annotated 模式定义校验器\n- 仅需校验单个已知字段且字段在同类中已定义\n\n## Intervention Moves\n\n- 将字段名参数设为 '*' 以覆盖所有字段（含子类字段）\n- 在基类校验器上传入 check_fields=False 跳过字段存在性检查\n\n## Workflow Steps\n\n- 判断校验器需要覆盖的字段范围\n- 若需覆盖所有字段（含子类字段），将字段名参数设为 '*'\n- 若校验器定义在基类且字段由子类提供，传入 check_fields=False\n- 确认校验器作用于预期字段集合且类创建无字段存在性报错\n\n## Constraints\n\n- 仅在装饰器式字段校验器场景下使用\n- check_fields=False 仅用于字段预期由子类提供的基类校验器\n\n## Cautions\n\n- 通配符 '*' 会扩大校验范围，需确认对所有字段的校验逻辑均适用\n\n## Output Contract\n\n- 校验器按预期作用于目标字段集合，且类创建时无字段存在性报错",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确配置装饰器式字段校验器的适用范围与字段存在性检查行为",
+    "domain": "pydantic",
+    "task_family": "字段校验器配置",
+    "method_family": "装饰器式校验器",
+    "stage": "模型定义",
+    "applicable_signals": [
+      "校验器需作用于所有字段包括子类字段",
+      "在基类上定义校验器而字段由子类提供"
+    ],
+    "contraindications": [
+      "使用 Annotated 模式定义校验器",
+      "仅需校验单个已知字段且字段在同类中已定义"
+    ],
+    "intervention_moves": [
+      "将字段名参数设为 '*' 以覆盖所有字段（含子类字段）",
+      "在基类校验器上传入 check_fields=False 跳过字段存在性检查"
+    ],
+    "triggers": [
+      "校验器需作用于所有字段包括子类字段",
+      "在基类上定义校验器而字段由子类提供"
+    ],
+    "workflow_steps": [
+      "判断校验器需要覆盖的字段范围",
+      "若需覆盖所有字段（含子类字段），将字段名参数设为 '*'",
+      "若校验器定义在基类且字段由子类提供，传入 check_fields=False",
+      "确认校验器作用于预期字段集合且类创建无字段存在性报错"
+    ],
+    "constraints": [
+      "仅在装饰器式字段校验器场景下使用",
+      "check_fields=False 仅用于字段预期由子类提供的基类校验器"
+    ],
+    "cautions": [
+      "通配符 '*' 会扩大校验范围，需确认对所有字段的校验逻辑均适用"
+    ],
+    "output_contract": [
+      "校验器按预期作用于目标字段集合，且类创建时无字段存在性报错"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "field-validator",
+      "decorator",
+      "check_fields",
+      "wildcard"
+    ],
+    "support_ids": [
+      "831ac845-1b38-557c-bfdb-8fa6602f530e"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "4b0fa875-0d3f-5bf2-9dce-2dfa5be61fff"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|正确配置装饰器式字段校验器的适用范围与字段存在性检查行为|pydantic|字段校验器配置|装饰器式校验器|模型定义|装饰器式字段校验器通配符与字段检查配置",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "775864c5-6ef5-5605-b275-b3e9cde38ad5",
+    "name": "Pydantic after 模型级跨字段校验",
+    "description": "使用 @model_validator(mode='after') 在模型实例化后执行跨字段一致性校验，校验失败时抛出 ValueError，成功时返回 self。",
+    "skill_body": "在 Pydantic 模型中实现 after 模式的模型级验证器：\n1. 确认校验需要访问多个已解析字段或完整模型实例，而非单个字段。\n2. 在模型类中定义方法并加 @model_validator(mode='after') 装饰器。\n3. 在方法体内比较字段值，不一致时 raise ValueError 并给出清晰错误信息。\n4. 校验通过时返回 self。\n5. 保持方法只做校验，不修改字段值。\n\n## Objective\n\n实现模型实例化后的跨字段一致性校验\n## Applicable Signals\n\n- 校验逻辑需要同时读取两个及以上字段\n- 校验只能在模型实例构建完成后进行\n- 需要返回模型自身以保持链式语义\n\n## Contraindications\n\n- 校验仅涉及单个字段\n- 需要在实例化前处理原始输入\n- 需要处理任意原始对象而非已解析字段\n\n## Intervention Moves\n\n- 使用 @model_validator(mode='after') 装饰模型方法\n- 在方法内比较已解析字段值\n- 不一致时 raise ValueError\n- 校验通过时 return self\n\n## Workflow Steps\n\n- 判断校验是否依赖完整模型实例\n- 定义带 @model_validator(mode='after') 的方法\n- 编写跨字段比较逻辑\n- 失败时抛出 ValueError 并说明原因\n- 成功时返回 self\n\n## Constraints\n\n- after 验证器只能访问已解析字段\n- 验证器方法应返回 self\n- 校验失败必须抛出 ValueError 而非静默返回\n\n## Cautions\n\n- 不要在 after 验证器中修改字段值\n- 错误信息应明确指出不一致的字段关系\n\n## Output Contract\n\n- 返回 self 的 after 验证器方法，校验失败抛出 ValueError\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 模型含 username、password、password_repeat 字段，需校验两次密码一致\n- Therapist/Output: @model_validator(mode='after')\ndef check_passwords_match(self) -> Self:\n    if self.password != self.password_repeat:\n        raise ValueError('Passwords do not match')\n    return self\n- Notes: 校验通过返回 self，失败抛出 ValueError",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "实现模型实例化后的跨字段一致性校验",
+    "domain": "pydantic",
+    "task_family": "模型级校验",
+    "method_family": "after 验证器",
+    "stage": "实现",
+    "applicable_signals": [
+      "校验逻辑需要同时读取两个及以上字段",
+      "校验只能在模型实例构建完成后进行",
+      "需要返回模型自身以保持链式语义"
+    ],
+    "contraindications": [
+      "校验仅涉及单个字段",
+      "需要在实例化前处理原始输入",
+      "需要处理任意原始对象而非已解析字段"
+    ],
+    "intervention_moves": [
+      "使用 @model_validator(mode='after') 装饰模型方法",
+      "在方法内比较已解析字段值",
+      "不一致时 raise ValueError",
+      "校验通过时 return self"
+    ],
+    "triggers": [
+      "需要比较多个已解析字段（如密码与确认密码）",
+      "校验依赖完整模型实例",
+      "需要在模型实例化后执行跨字段一致性校验"
+    ],
+    "workflow_steps": [
+      "判断校验是否依赖完整模型实例",
+      "定义带 @model_validator(mode='after') 的方法",
+      "编写跨字段比较逻辑",
+      "失败时抛出 ValueError 并说明原因",
+      "成功时返回 self"
+    ],
+    "constraints": [
+      "after 验证器只能访问已解析字段",
+      "验证器方法应返回 self",
+      "校验失败必须抛出 ValueError 而非静默返回"
+    ],
+    "cautions": [
+      "不要在 after 验证器中修改字段值",
+      "错误信息应明确指出不一致的字段关系"
+    ],
+    "output_contract": [
+      "返回 self 的 after 验证器方法，校验失败抛出 ValueError"
+    ],
+    "examples": [
+      {
+        "input": "模型含 username、password、password_repeat 字段，需校验两次密码一致",
+        "output": "@model_validator(mode='after')\ndef check_passwords_match(self) -> Self:\n    if self.password != self.password_repeat:\n        raise ValueError('Passwords do not match')\n    return self",
+        "notes": "校验通过返回 self，失败抛出 ValueError"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "model_validator",
+      "after",
+      "跨字段校验",
+      "micro_skill"
+    ],
+    "support_ids": [
+      "1f715595-d764-555b-a00e-d883f5b53d97"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "e1ed413e-6555-55c2-af86-e111a61c52c7"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|实现模型实例化后的跨字段一致性校验|pydantic|模型级校验|after 验证器|实现|pydantic after 模型级跨字段校验",
+      "change_action": "create",
+      "llm_reason": "候选技能聚焦于 after 模型验证器实现跨字段一致性校验，与同批 before 验证器技能方法不同，且比通用模型级验证器技能更具体；虽与“After 模型验证器实现”有重叠，但该候选强调跨字段比较与失败抛 ValueError 的可执行细节，保留为独立微技能。",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "ec59a0be-3446-50a5-bd70-409d3915add3",
+    "name": "before 验证器安全实现",
+    "description": "在 Pydantic 模型实例化前，用 before 验证器校验或转换原始输入；当校验失败时，避免直接修改输入值，以防变更值经 union 传递给其他验证器。适用于需要预处理任意原始输入的模型级校验。",
+    "skill_body": "实现 before 验证器时，先确认校验对象是模型实例化前的原始输入，而不是已解析的模型字段。在验证器内处理原始输入；若后续可能抛出校验错误，不要直接修改原值，应基于副本或新对象返回结果，避免变更值经 union 传递给其他验证器。\n\n## Objective\n\n安全实现实例化前的原始输入校验\n## Applicable Signals\n\n- 校验逻辑必须在模型实例化前运行\n- 输入可能是任意对象，需要先做类型或结构预处理\n- 使用 union 且担心变更值影响其他验证器\n\n## Contraindications\n\n- 校验依赖已解析的模型字段\n- 无需处理原始输入\n- 校验逻辑更适合放在 after 验证器中\n\n## Intervention Moves\n\n- 确认校验对象为原始输入而非已解析字段\n- 在 before 验证器中完成必要的校验或转换\n- 若后续可能抛出校验错误，避免直接修改原值，改为返回副本或新对象\n\n## Workflow Steps\n\n- 判断校验是否必须在实例化前对原始输入执行\n- 编写 before 验证器，接收并检查原始输入\n- 如需转换，基于副本或新对象生成结果，不直接修改原值\n- 在校验失败时抛出明确的校验错误\n\n## Constraints\n\n- before 验证器运行于模型实例化之前，只能依赖原始输入\n- 避免在校验失败前直接修改输入值\n\n## Cautions\n\n- 使用 union 时，被修改的值可能传递给其他验证器，导致非预期结果\n\n## Output Contract\n\n- 返回一个不直接变更输入值的 before 验证器方法，能在实例化前安全校验或转换原始输入。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要在模型实例化前校验原始输入，且后续可能抛出校验错误\n- Therapist/Output: 实现 before 验证器，基于副本处理原始输入并返回结果，不直接修改原值\n- Notes: 避免变更值经 union 传递给其他验证器",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "安全实现实例化前的原始输入校验",
+    "domain": "pydantic",
+    "task_family": "模型级校验",
+    "method_family": "before 验证器",
+    "stage": "实现",
+    "applicable_signals": [
+      "校验逻辑必须在模型实例化前运行",
+      "输入可能是任意对象，需要先做类型或结构预处理",
+      "使用 union 且担心变更值影响其他验证器"
+    ],
+    "contraindications": [
+      "校验依赖已解析的模型字段",
+      "无需处理原始输入",
+      "校验逻辑更适合放在 after 验证器中"
+    ],
+    "intervention_moves": [
+      "确认校验对象为原始输入而非已解析字段",
+      "在 before 验证器中完成必要的校验或转换",
+      "若后续可能抛出校验错误，避免直接修改原值，改为返回副本或新对象"
+    ],
+    "triggers": [
+      "需要在模型实例化前校验或转换原始输入",
+      "输入可能为任意对象，无法依赖已解析字段",
+      "使用 before 模式实现模型级校验"
+    ],
+    "workflow_steps": [
+      "判断校验是否必须在实例化前对原始输入执行",
+      "编写 before 验证器，接收并检查原始输入",
+      "如需转换，基于副本或新对象生成结果，不直接修改原值",
+      "在校验失败时抛出明确的校验错误"
+    ],
+    "constraints": [
+      "before 验证器运行于模型实例化之前，只能依赖原始输入",
+      "避免在校验失败前直接修改输入值"
+    ],
+    "cautions": [
+      "使用 union 时，被修改的值可能传递给其他验证器，导致非预期结果"
+    ],
+    "output_contract": [
+      "返回一个不直接变更输入值的 before 验证器方法，能在实例化前安全校验或转换原始输入。"
+    ],
+    "examples": [
+      {
+        "input": "需要在模型实例化前校验原始输入，且后续可能抛出校验错误",
+        "output": "实现 before 验证器，基于副本处理原始输入并返回结果，不直接修改原值",
+        "notes": "避免变更值经 union 传递给其他验证器"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "before-validator",
+      "model-validation",
+      "raw-input"
+    ],
+    "support_ids": [
+      "03741f7d-c9ac-5794-89f7-0ac895a15c7e"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "988b10e6-6f5b-5d25-9caa-f0991c7358ee"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|安全实现实例化前的原始输入校验|pydantic|模型级校验|before 验证器|实现|before 验证器安全实现",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "32c608ca-5626-593c-975b-7b777abf7103",
+    "name": "模型 before 验证器实现",
+    "description": "使用 @model_validator(mode='before') 在 Pydantic 处理前对原始输入执行自定义校验，处理非字典输入并提前拒绝非法字段。适用于需要在解析前检查原始输入或拒绝不应出现字段的场景。",
+    "skill_body": "实现一个 @model_validator(mode='before') 的类方法：将 data 参数类型标注为 Any（before 验证器接收原始输入，可能是任意类型）；先判断输入是否为 dict，仅在为 dict 时检查目标字段是否存在，若存在不应出现的字段则抛出 ValueError；最后返回原始 data 以继续后续验证。注意 from_attributes 配置下 data 可能是任意类实例，不要假设一定是字典。\n\n## Objective\n\n在模型验证前对原始输入执行自定义校验\n## Applicable Signals\n\n- 需要在 Pydantic 解析前检查原始输入\n- 需要拒绝不应出现的字段\n\n## Contraindications\n\n- 校验依赖已解析的模型字段值\n\n## Intervention Moves\n\n- 将 data 参数类型标注为 Any\n- 判断输入是否为 dict 后再检查字段\n- 发现非法字段时抛出 ValueError\n- 返回原始 data 以继续验证\n\n## Workflow Steps\n\n- 定义 @model_validator(mode='before') 装饰的 @classmethod\n- 将 data 参数类型标注为 Any\n- 判断 data 是否为 dict，仅在为 dict 时检查目标字段\n- 若存在不应出现的字段则抛出 ValueError\n- 返回原始 data\n\n## Constraints\n\n- before 验证器接收原始输入，类型标注应为 Any\n- 不要假设输入一定是字典（from_attributes 下可能是任意类实例）\n\n## Cautions\n\n- 仅在 isinstance(data, dict) 时检查字段，避免对非字典输入误判\n\n## Output Contract\n\n- 返回原始数据或抛出 ValueError 的 before 验证器方法\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要在模型解析前拒绝包含 'card_number' 字段的输入\n- Therapist/Output: @model_validator(mode='before')\n@classmethod\ndef check_card_number_not_present(cls, data: Any) -> Any:\n    if isinstance(data, dict):\n        if 'card_number' in data:\n            raise ValueError(\"'card_number' should not be included\")\n    return data\n- Notes: data 使用 Any 类型标注，且仅在字典输入时检查字段",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在模型验证前对原始输入执行自定义校验",
+    "domain": "pydantic",
+    "task_family": "模型校验",
+    "method_family": "before 验证器",
+    "stage": "实现",
+    "applicable_signals": [
+      "需要在 Pydantic 解析前检查原始输入",
+      "需要拒绝不应出现的字段"
+    ],
+    "contraindications": [
+      "校验依赖已解析的模型字段值"
+    ],
+    "intervention_moves": [
+      "将 data 参数类型标注为 Any",
+      "判断输入是否为 dict 后再检查字段",
+      "发现非法字段时抛出 ValueError",
+      "返回原始 data 以继续验证"
+    ],
+    "triggers": [
+      "需要在 Pydantic 解析前检查原始输入",
+      "需要拒绝不应出现的字段",
+      "需要在其他验证器处理前提前终止验证"
+    ],
+    "workflow_steps": [
+      "定义 @model_validator(mode='before') 装饰的 @classmethod",
+      "将 data 参数类型标注为 Any",
+      "判断 data 是否为 dict，仅在为 dict 时检查目标字段",
+      "若存在不应出现的字段则抛出 ValueError",
+      "返回原始 data"
+    ],
+    "constraints": [
+      "before 验证器接收原始输入，类型标注应为 Any",
+      "不要假设输入一定是字典（from_attributes 下可能是任意类实例）"
+    ],
+    "cautions": [
+      "仅在 isinstance(data, dict) 时检查字段，避免对非字典输入误判"
+    ],
+    "output_contract": [
+      "返回原始数据或抛出 ValueError 的 before 验证器方法"
+    ],
+    "examples": [
+      {
+        "input": "需要在模型解析前拒绝包含 'card_number' 字段的输入",
+        "output": "@model_validator(mode='before')\n@classmethod\ndef check_card_number_not_present(cls, data: Any) -> Any:\n    if isinstance(data, dict):\n        if 'card_number' in data:\n            raise ValueError(\"'card_number' should not be included\")\n    return data",
+        "notes": "data 使用 Any 类型标注，且仅在字典输入时检查字段"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "model_validator",
+      "before",
+      "校验"
+    ],
+    "support_ids": [
+      "b550e31a-561f-5dfb-9c84-f0c232482826"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "c9cc96b1-1363-5595-9811-671801f1f7b1"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|在模型验证前对原始输入执行自定义校验|pydantic|模型校验|before 验证器|实现|模型 before 验证器实现",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "045e038b-4a1a-5f9c-8e74-84528e6dcb38",
+    "name": "Pydantic 校验器异常抛出规范",
+    "description": "在字段或模型校验器内部，通过抛出 ValueError、AssertionError 或 PydanticCustomError 来触发校验失败，并依据场景选择合适异常类型。适用于需要在校验器中拒绝非法值或自定义错误信息时。",
+    "skill_body": "当在 Pydantic 字段校验器或模型校验器中需要拒绝非法输入时，按以下方式抛出校验错误：\n1. 默认优先使用 ValueError，这是校验器中最常见的异常类型。\n2. 若使用 assert 语句，需注意在 Python 以 -O 优化标志运行时 assert 会被跳过，因此不要依赖 assert 作为唯一校验手段。\n3. 当需要更灵活的错误类型或自定义错误信息时，使用 pydantic_core 的 PydanticCustomError（写法更冗长但更灵活）。\n4. 确保异常在校验器内部抛出，使 Pydantic 将其转换为对应的校验错误。\n仅在校验器上下文中使用本规范，不要在非校验器代码中用它处理业务异常。\n\n## Objective\n\n在校验器内部正确抛出校验错误以拒绝非法输入\n## Applicable Signals\n\n- 校验器需要拒绝非法值\n- 需要自定义错误信息或错误类型\n\n## Contraindications\n\n- 仅需使用内置字段约束即可完成校验\n- 在非校验器代码中处理业务异常\n\n## Intervention Moves\n\n- 优先抛出 ValueError\n- 使用 assert 时注意 -O 优化标志会跳过断言\n- 需要灵活性时使用 PydanticCustomError\n\n## Workflow Steps\n\n- 判断是否需要在校验器中拒绝该输入\n- 默认选择 ValueError 抛出\n- 若使用 assert，确认运行环境未启用 -O 优化标志\n- 若需自定义错误类型或信息，改用 PydanticCustomError\n- 在校验器内部抛出异常以生成对应校验错误\n\n## Constraints\n\n- 异常必须在校验器内部抛出\n- 不要将 assert 作为唯一校验手段\n\n## Cautions\n\n- assert 语句在 Python 以 -O 优化标志运行时会被跳过\n- PydanticCustomError 写法比 ValueError 更冗长\n\n## Output Contract\n\n- 校验器在非法输入时抛出受支持的异常类型（ValueError、AssertionError 或 PydanticCustomError）并产生对应校验错误\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 字段校验器中检测到非法值，需要拒绝\n- Therapist/Output: raise ValueError('invalid value')\n- Notes: ValueError 是最常见的校验器异常类型\n\n### Example 2\n\n- Client/Input: 需要自定义错误类型与信息\n- Therapist/Output: from pydantic_core import PydanticCustomError; raise PydanticCustomError(...)\n- Notes: 更灵活但写法更冗长",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在校验器内部正确抛出校验错误以拒绝非法输入",
+    "domain": "pydantic",
+    "task_family": "validation_error_handling",
+    "method_family": "exception_raising",
+    "stage": "validator_execution",
+    "applicable_signals": [
+      "校验器需要拒绝非法值",
+      "需要自定义错误信息或错误类型"
+    ],
+    "contraindications": [
+      "仅需使用内置字段约束即可完成校验",
+      "在非校验器代码中处理业务异常"
+    ],
+    "intervention_moves": [
+      "优先抛出 ValueError",
+      "使用 assert 时注意 -O 优化标志会跳过断言",
+      "需要灵活性时使用 PydanticCustomError"
+    ],
+    "triggers": [
+      "需要在字段或模型校验器中拒绝非法值",
+      "需要自定义错误信息或错误类型",
+      "在校验器内选择异常抛出方式"
+    ],
+    "workflow_steps": [
+      "判断是否需要在校验器中拒绝该输入",
+      "默认选择 ValueError 抛出",
+      "若使用 assert，确认运行环境未启用 -O 优化标志",
+      "若需自定义错误类型或信息，改用 PydanticCustomError",
+      "在校验器内部抛出异常以生成对应校验错误"
+    ],
+    "constraints": [
+      "异常必须在校验器内部抛出",
+      "不要将 assert 作为唯一校验手段"
+    ],
+    "cautions": [
+      "assert 语句在 Python 以 -O 优化标志运行时会被跳过",
+      "PydanticCustomError 写法比 ValueError 更冗长"
+    ],
+    "output_contract": [
+      "校验器在非法输入时抛出受支持的异常类型（ValueError、AssertionError 或 PydanticCustomError）并产生对应校验错误"
+    ],
+    "examples": [
+      {
+        "input": "字段校验器中检测到非法值，需要拒绝",
+        "output": "raise ValueError('invalid value')",
+        "notes": "ValueError 是最常见的校验器异常类型"
+      },
+      {
+        "input": "需要自定义错误类型与信息",
+        "output": "from pydantic_core import PydanticCustomError; raise PydanticCustomError(...)",
+        "notes": "更灵活但写法更冗长"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "validator",
+      "exception",
+      "validation_error"
+    ],
+    "support_ids": [
+      "61e12ead-f9ca-5913-b8d7-e0e0ef789bfb"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "6998f464-9dcb-5e0c-8058-44a22e45dd29"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|在校验器内部正确抛出校验错误以拒绝非法输入|pydantic|validation_error_handling|exception_raising|validator_execution|pydantic 校验器异常抛出规范",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "e735a621-655c-552c-87bc-b97e0447ac1e",
+    "name": "使用 ValidationInfo 获取校验上下文",
+    "description": "在 Pydantic 字段或模型校验器中声明可选的 ValidationInfo 参数，以读取已校验数据、用户自定义 context、当前校验模式（python/json/strings）及当前字段名。适用于校验逻辑需要依赖上下文信息而非仅当前字段值的场景。",
+    "skill_body": "当校验器需要访问上下文信息时，在字段或模型校验器可调用对象（所有模式）中额外声明一个 ValidationInfo 参数。通过该参数读取所需属性：data（已校验数据，字段校验器可用）、context（用户自定义上下文）、mode（'python'/'json'/'strings'）以及 field_name（字段校验器可用）。仅在校验逻辑确实依赖这些信息时才注入该参数；若仅依赖当前字段值则无需使用。\n\n## Objective\n\n让校验器安全访问校验上下文信息\n## Applicable Signals\n\n- 校验器需要读取已校验的其他字段数据\n- 校验逻辑依赖用户自定义 context\n- 需要区分 python/json/strings 校验模式\n\n## Contraindications\n\n- 校验仅依赖当前字段值即可完成\n- 不需要任何上下文信息\n\n## Intervention Moves\n\n- 在校验器可调用对象签名中声明可选的 ValidationInfo 参数\n- 通过 info.data 读取已校验数据（字段校验器）\n- 通过 info.context 读取用户自定义上下文\n- 通过 info.mode 判断当前校验模式\n- 通过 info.field_name 获取当前字段名（字段校验器）\n\n## Workflow Steps\n\n- 判断校验逻辑是否需要上下文信息（已校验数据、context、mode、field_name）\n- 若需要，在校验器函数签名中额外声明 ValidationInfo 参数\n- 在函数体内通过该参数读取所需属性\n- 确保仅在字段校验器中使用 data 与 field_name 等字段级属性\n\n## Constraints\n\n- ValidationInfo 参数为可选，仅在需要上下文时声明\n- data 与 field_name 属性仅适用于字段校验器\n\n## Cautions\n\n- 不要为仅依赖当前字段值的校验器无谓注入 ValidationInfo\n\n## Output Contract\n\n- 校验器函数签名包含 ValidationInfo 参数并能正确读取所需属性\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 字段校验器需要访问已校验的其他字段数据\n- Therapist/Output: 在校验器签名中声明 ValidationInfo 参数，并通过 info.data 读取已校验数据\n- Notes: 可作为 after 模型校验器示例的替代方案",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "让校验器安全访问校验上下文信息",
+    "domain": "pydantic",
+    "task_family": "validator_context_access",
+    "method_family": "ValidationInfo_injection",
+    "stage": "validator_implementation",
+    "applicable_signals": [
+      "校验器需要读取已校验的其他字段数据",
+      "校验逻辑依赖用户自定义 context",
+      "需要区分 python/json/strings 校验模式"
+    ],
+    "contraindications": [
+      "校验仅依赖当前字段值即可完成",
+      "不需要任何上下文信息"
+    ],
+    "intervention_moves": [
+      "在校验器可调用对象签名中声明可选的 ValidationInfo 参数",
+      "通过 info.data 读取已校验数据（字段校验器）",
+      "通过 info.context 读取用户自定义上下文",
+      "通过 info.mode 判断当前校验模式",
+      "通过 info.field_name 获取当前字段名（字段校验器）"
+    ],
+    "triggers": [
+      "校验器需要读取已校验的其他字段数据",
+      "校验逻辑依赖用户自定义 context",
+      "需要区分 python/json/strings 校验模式",
+      "需要获取当前字段名"
+    ],
+    "workflow_steps": [
+      "判断校验逻辑是否需要上下文信息（已校验数据、context、mode、field_name）",
+      "若需要，在校验器函数签名中额外声明 ValidationInfo 参数",
+      "在函数体内通过该参数读取所需属性",
+      "确保仅在字段校验器中使用 data 与 field_name 等字段级属性"
+    ],
+    "constraints": [
+      "ValidationInfo 参数为可选，仅在需要上下文时声明",
+      "data 与 field_name 属性仅适用于字段校验器"
+    ],
+    "cautions": [
+      "不要为仅依赖当前字段值的校验器无谓注入 ValidationInfo"
+    ],
+    "output_contract": [
+      "校验器函数签名包含 ValidationInfo 参数并能正确读取所需属性"
+    ],
+    "examples": [
+      {
+        "input": "字段校验器需要访问已校验的其他字段数据",
+        "output": "在校验器签名中声明 ValidationInfo 参数，并通过 info.data 读取已校验数据",
+        "notes": "可作为 after 模型校验器示例的替代方案"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "validator",
+      "ValidationInfo",
+      "context"
+    ],
+    "support_ids": [
+      "510d3dc3-7f83-57ec-ab40-5e0b3ca48ac5"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "58eb3811-b077-563a-8161-6dfb55da45ec"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|让校验器安全访问校验上下文信息|pydantic|validator_context_access|validationinfo_injection|validator_implementation|使用 validationinfo 获取校验上下文",
+      "change_action": "create",
+      "llm_reason": "候选技能聚焦于 ValidationInfo 注入以读取校验上下文，与同批候选（均以错误抛出为主、附带上下文读取）在目标与工作流上存在明显差异，具备独立可执行价值，且无冲突证据，故保留。",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "61c28c52-db0b-5e86-ae0f-d3df29beb6bd",
+    "name": "字段校验器读取已校验数据",
+    "description": "在 Pydantic 字段校验器中通过 ValidationInfo.data 访问已校验的其他字段，实现基于先前字段值的字段级跨字段校验，可作为 after 模型校验器的替代方案。",
+    "skill_body": "当字段校验需要引用已校验的其他字段时，在字段校验器函数签名中追加 ValidationInfo 参数，通过 info.data 读取先前已校验字段值并据此完成校验；若校验不涉及其他字段或需要整体模型级后处理，则改用其他方式。\n\n## Objective\n\n在字段校验阶段利用已校验数据完成跨字段校验\n## Applicable Signals\n\n- 字段校验逻辑依赖同一模型中先前已校验的字段值\n- 希望避免编写 after 模型校验器而改用字段级校验\n\n## Contraindications\n\n- 校验不涉及其他字段\n- 需要整体模型级后处理逻辑\n\n## Intervention Moves\n\n- 在字段校验器可调用对象中增加 ValidationInfo 参数\n- 通过 info.data 读取已校验的先前字段值\n- 基于读取到的数据执行校验并返回结果\n\n## Workflow Steps\n\n- 确认当前校验需要引用其他已校验字段\n- 在字段校验器函数签名中加入 ValidationInfo 参数\n- 使用 info.data 属性获取已校验数据\n- 基于该数据完成校验并返回校验结果\n\n## Constraints\n\n- 仅对字段校验器使用 data 属性访问已校验数据\n- data 中仅包含在字段顺序上先于当前字段的已校验数据\n\n## Cautions\n\n- 若校验逻辑需要整体模型后处理，应改用模型校验器而非字段校验器\n\n## Output Contract\n\n- 字段校验器通过 info.data 读取先前字段并返回校验结果",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在字段校验阶段利用已校验数据完成跨字段校验",
+    "domain": "pydantic",
+    "task_family": "cross_field_validation",
+    "method_family": "field_validator_with_data",
+    "stage": "field_validation",
+    "applicable_signals": [
+      "字段校验逻辑依赖同一模型中先前已校验的字段值",
+      "希望避免编写 after 模型校验器而改用字段级校验"
+    ],
+    "contraindications": [
+      "校验不涉及其他字段",
+      "需要整体模型级后处理逻辑"
+    ],
+    "intervention_moves": [
+      "在字段校验器可调用对象中增加 ValidationInfo 参数",
+      "通过 info.data 读取已校验的先前字段值",
+      "基于读取到的数据执行校验并返回结果"
+    ],
+    "triggers": [
+      "字段校验需要引用已校验的其他字段",
+      "希望用字段校验器替代 after 模型校验器"
+    ],
+    "workflow_steps": [
+      "确认当前校验需要引用其他已校验字段",
+      "在字段校验器函数签名中加入 ValidationInfo 参数",
+      "使用 info.data 属性获取已校验数据",
+      "基于该数据完成校验并返回校验结果"
+    ],
+    "constraints": [
+      "仅对字段校验器使用 data 属性访问已校验数据",
+      "data 中仅包含在字段顺序上先于当前字段的已校验数据"
+    ],
+    "cautions": [
+      "若校验逻辑需要整体模型后处理，应改用模型校验器而非字段校验器"
+    ],
+    "output_contract": [
+      "字段校验器通过 info.data 读取先前字段并返回校验结果"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "field_validator",
+      "ValidationInfo",
+      "cross_field_validation"
+    ],
+    "support_ids": [
+      "ed2cd200-e684-551e-ab7e-f9dcb72d40be"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "83c54c75-859e-541e-979b-aea7fcd2c2e4"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|在字段校验阶段利用已校验数据完成跨字段校验|pydantic|cross_field_validation|field_validator_with_data|field_validation|字段校验器读取已校验数据",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "88e89bb0-7344-5981-8538-8dcc09336c40",
+    "name": "Pydantic 特殊类型校验选择",
+    "description": "在需要自定义校验时，选用 Pydantic 提供的特殊工具（如 InstanceOf）来约束值必须是某个类的实例；适用于内置字段约束不足以表达类型/实例要求的场景。",
+    "skill_body": "当内置字段约束无法表达“值必须是某个类的实例”这类要求时，判断是否应使用 Pydantic 的特殊校验工具（如 InstanceOf），并说明所选工具及其用法；若需求只是基础类型/范围约束或跨字段模型级校验，则不要使用本技能。\n\n## Objective\n\n指导在自定义校验场景下选择合适的 Pydantic 特殊校验工具\n## Applicable Signals\n\n- 内置字段约束无法表达实例类型要求\n- 需要校验值是否为指定类的实例\n\n## Contraindications\n\n- 仅需基础类型或范围约束时\n- 需要跨字段模型级校验时\n\n## Intervention Moves\n\n- 确认需求是否为“值必须是某类的实例”\n- 选择 InstanceOf 等特殊校验工具表达该约束\n- 说明所选工具及其用法\n\n## Workflow Steps\n\n- 判断内置字段约束是否足以表达类型/实例要求\n- 若不足且需求为实例类型校验，选用 InstanceOf 等特殊校验工具\n- 说明所选工具及其用法\n\n## Constraints\n\n- 仅在实例类型要求无法由内置字段约束表达时使用\n- 不用于跨字段模型级校验\n\n## Cautions\n\n- 特殊类型工具仅覆盖实例类型校验，不替代字段或模型校验器的其他职责\n\n## Output Contract\n\n- 选定并说明适用的特殊校验工具及其用法",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 1.0,
+    "hierarchy_status": "root",
+    "visible_role": "leaf",
+    "objective": "指导在自定义校验场景下选择合适的 Pydantic 特殊校验工具",
+    "domain": "pydantic",
+    "task_family": "自定义校验",
+    "method_family": "特殊类型工具",
+    "stage": "校验设计",
+    "applicable_signals": [
+      "内置字段约束无法表达实例类型要求",
+      "需要校验值是否为指定类的实例"
+    ],
+    "contraindications": [
+      "仅需基础类型或范围约束时",
+      "需要跨字段模型级校验时"
+    ],
+    "intervention_moves": [
+      "确认需求是否为“值必须是某类的实例”",
+      "选择 InstanceOf 等特殊校验工具表达该约束",
+      "说明所选工具及其用法"
+    ],
+    "triggers": [
+      "内置字段约束无法表达实例类型要求",
+      "需要校验值是否为指定类的实例"
+    ],
+    "workflow_steps": [
+      "判断内置字段约束是否足以表达类型/实例要求",
+      "若不足且需求为实例类型校验，选用 InstanceOf 等特殊校验工具",
+      "说明所选工具及其用法"
+    ],
+    "constraints": [
+      "仅在实例类型要求无法由内置字段约束表达时使用",
+      "不用于跨字段模型级校验"
+    ],
+    "cautions": [
+      "特殊类型工具仅覆盖实例类型校验，不替代字段或模型校验器的其他职责"
+    ],
+    "output_contract": [
+      "选定并说明适用的特殊校验工具及其用法"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "自定义校验",
+      "特殊类型",
+      "InstanceOf"
+    ],
+    "support_ids": [
+      "5de13fd3-7012-59d8-b33e-15656613cbd5"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "233b0f58-c6ba-55de-9a34-03d2d5dd02bc"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.6,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|knowledge_reference|session|knowledge_reference_node|指导在自定义校验场景下选择合适的 pydantic 特殊校验工具|pydantic|自定义校验|特殊类型工具|校验设计|pydantic 特殊类型校验选择",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 1.0,
+      "hierarchy_status": "root",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "151f6f09-2bb1-5668-a83e-69def50458b0",
+    "name": "Pydantic 校验器顺序与特殊类型参考",
+    "description": "参考性说明：帮助理解并控制多个 Pydantic 校验器的执行顺序，并处理 InstanceOf、SkipValidation 等特殊类型与跳过校验的场景。适用于多校验器协作或需要类型实例校验时。",
+    "skill_body": "当需要确定多个校验器的执行顺序，或需要使用实例类型校验、跳过校验等特殊类型能力时，提供参考说明：说明校验器顺序规则、InstanceOf 的实例校验行为与报错形式、SkipValidation 跳过字段校验的用法。仅作参考性说明，不替代具体校验器实现。\n\n## Objective\n\n掌握校验器顺序规则与特殊类型用法\n## Applicable Signals\n\n- 存在多个校验器需确定执行顺序\n- 需要实例类型校验或跳过校验\n\n## Contraindications\n\n- 单一校验器且无特殊类型需求\n\n## Intervention Moves\n\n- 说明校验器执行顺序规则\n- 说明 InstanceOf 用于校验字段值是否为指定类型的实例\n- 说明 SkipValidation 可跳过字段校验\n\n## Workflow Steps\n\n- 确认是否存在多个校验器或特殊类型需求\n- 依据顺序规则说明校验器执行先后\n- 说明 InstanceOf 的实例校验语义与校验失败时的报错形式\n- 说明 SkipValidation 跳过字段校验的用法\n\n## Constraints\n\n- 仅作参考性说明，不替代具体校验器实现\n- 不扩展到本参考范围外的校验器主题\n\n## Cautions\n\n- InstanceOf 校验失败会抛出 ValidationError，错误类型为 is_instance_of\n\n## Output Contract\n\n- 明确校验器顺序与特殊类型用法的参考说明\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 字段类型为 list[InstanceOf[Fruit]]，传入 [Banana(), 'Apple']\n- Therapist/Output: 触发 ValidationError，提示 fruits.1 应为 Fruit 实例（type=is_instance_of）\n- Notes: 展示 InstanceOf 的实例校验与报错形式",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 1.0,
+    "hierarchy_status": "root",
+    "visible_role": "leaf",
+    "objective": "掌握校验器顺序规则与特殊类型用法",
+    "domain": "pydantic",
+    "task_family": "校验器编排",
+    "method_family": "顺序规则与特殊类型",
+    "stage": "校验器编排与特殊类型",
+    "applicable_signals": [
+      "存在多个校验器需确定执行顺序",
+      "需要实例类型校验或跳过校验"
+    ],
+    "contraindications": [
+      "单一校验器且无特殊类型需求"
+    ],
+    "intervention_moves": [
+      "说明校验器执行顺序规则",
+      "说明 InstanceOf 用于校验字段值是否为指定类型的实例",
+      "说明 SkipValidation 可跳过字段校验"
+    ],
+    "triggers": [
+      "存在多个校验器需确定执行顺序",
+      "需要实例类型校验或跳过校验"
+    ],
+    "workflow_steps": [
+      "确认是否存在多个校验器或特殊类型需求",
+      "依据顺序规则说明校验器执行先后",
+      "说明 InstanceOf 的实例校验语义与校验失败时的报错形式",
+      "说明 SkipValidation 跳过字段校验的用法"
+    ],
+    "constraints": [
+      "仅作参考性说明，不替代具体校验器实现",
+      "不扩展到本参考范围外的校验器主题"
+    ],
+    "cautions": [
+      "InstanceOf 校验失败会抛出 ValidationError，错误类型为 is_instance_of"
+    ],
+    "output_contract": [
+      "明确校验器顺序与特殊类型用法的参考说明"
+    ],
+    "examples": [
+      {
+        "input": "字段类型为 list[InstanceOf[Fruit]]，传入 [Banana(), 'Apple']",
+        "output": "触发 ValidationError，提示 fruits.1 应为 Fruit 实例（type=is_instance_of）",
+        "notes": "展示 InstanceOf 的实例校验与报错形式"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "validators",
+      "ordering",
+      "special-types",
+      "InstanceOf",
+      "SkipValidation"
+    ],
+    "support_ids": [
+      "2cdb70be-b7bb-54f5-8fdd-dec64c9b343e"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "2ff952bf-431b-559c-bae7-42e6a116216b"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.65,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|knowledge_reference|session|knowledge_reference_node|掌握校验器顺序规则与特殊类型用法|pydantic|校验器编排|顺序规则与特殊类型|校验器编排与特殊类型|pydantic 校验器顺序与特殊类型参考",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 1.0,
+      "hierarchy_status": "root",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "a2be1c12-0fdc-5aa9-9b2b-755587840f50",
+    "name": "Pydantic 验证错误抛出",
+    "description": "在 Pydantic 自定义验证器中检测到非法值时，通过抛出携带可读错误信息的验证错误来拒绝输入，并向调用方报告结构化校验信息。",
+    "skill_body": "当自定义验证器检测到非法值时，抛出验证错误以拒绝该输入，并携带可读的错误信息。确保校验通过时不抛出任何错误；错误信息应说明失败原因，便于调用方定位问题。\n\n## Objective\n\n在校验失败时正确抛出带信息的验证错误\n## Applicable Signals\n\n- 自定义验证器逻辑判定输入非法\n- 需要向调用方返回结构化校验错误\n\n## Contraindications\n\n- 校验通过无需报错\n- 输入合法时不应抛出错误\n\n## Intervention Moves\n\n- 在验证器内检测非法值\n- 抛出携带错误信息的验证错误\n\n## Workflow Steps\n\n- 在自定义验证器中判断输入是否非法\n- 若非法，抛出携带错误信息的验证错误\n- 若合法，正常返回不做报错\n\n## Constraints\n\n- 仅在检测到非法值时抛出错误\n- 错误信息需说明失败原因\n\n## Cautions\n\n- 校验通过时不得抛出错误\n- 错误信息应可读且便于定位问题\n\n## Output Contract\n\n- 抛出包含错误信息的 ValidationError",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在校验失败时正确抛出带信息的验证错误",
+    "domain": "pydantic",
+    "task_family": "数据校验",
+    "method_family": "错误抛出",
+    "stage": "执行",
+    "applicable_signals": [
+      "自定义验证器逻辑判定输入非法",
+      "需要向调用方返回结构化校验错误"
+    ],
+    "contraindications": [
+      "校验通过无需报错",
+      "输入合法时不应抛出错误"
+    ],
+    "intervention_moves": [
+      "在验证器内检测非法值",
+      "抛出携带错误信息的验证错误"
+    ],
+    "triggers": [
+      "自定义校验检测到非法值",
+      "需要返回结构化校验错误"
+    ],
+    "workflow_steps": [
+      "在自定义验证器中判断输入是否非法",
+      "若非法，抛出携带错误信息的验证错误",
+      "若合法，正常返回不做报错"
+    ],
+    "constraints": [
+      "仅在检测到非法值时抛出错误",
+      "错误信息需说明失败原因"
+    ],
+    "cautions": [
+      "校验通过时不得抛出错误",
+      "错误信息应可读且便于定位问题"
+    ],
+    "output_contract": [
+      "抛出包含错误信息的 ValidationError"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "validation",
+      "error-raising",
+      "micro"
+    ],
+    "support_ids": [
+      "950c009f-a9ea-503a-9f8a-eb97a00a5ce6"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "82aa5b16-7801-54aa-bb13-f0a56a98f462"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|在校验失败时正确抛出带信息的验证错误|pydantic|数据校验|错误抛出|执行|pydantic 验证错误抛出",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "608a40f8-9778-5ee4-b8f1-947cb46f5f95",
+    "name": "Pydantic 验证上下文与信息传递",
+    "description": "在 Pydantic 验证器中通过 ValidationInfo 读取同模型其他字段的已校验值（info.data）及调用方传入的外部上下文（info.context），以完成依赖其他字段值或外部上下文的校验。",
+    "skill_body": "在编写 Pydantic 验证器时，若校验依赖其他字段值或外部上下文，应让验证函数接收 ValidationInfo 参数（如 info），通过 info.data 读取已校验的其他字段值，通过 info.context 读取调用方传入的上下文数据，并据此完成校验；校验失败时抛出相应验证错误。\n\n## Objective\n\n在验证器中正确读取验证信息与上下文\n## Applicable Signals\n\n- 校验逻辑需要访问同模型其他字段的已校验值\n- 校验逻辑需要调用方提供的外部上下文数据\n\n## Contraindications\n\n- 校验仅依赖当前字段自身值\n- 无需访问其他字段或外部上下文\n\n## Intervention Moves\n\n- 在验证函数签名中加入 ValidationInfo 参数\n- 通过 info.data 读取其他字段值\n- 通过 info.context 读取外部上下文数据\n- 基于读取到的信息执行校验并在失败时抛出验证错误\n\n## Workflow Steps\n\n- 判断校验是否依赖其他字段值或外部上下文\n- 在验证器中声明 ValidationInfo 参数\n- 通过 info.data 获取其他字段值、通过 info.context 获取外部上下文\n- 依据获取的信息完成校验，失败时抛出验证错误\n\n## Constraints\n\n- 仅在确实需要其他字段值或外部上下文时引入 ValidationInfo\n- 读取的字段应确保在验证顺序中已可用\n\n## Cautions\n\n- 验证器执行顺序会影响 info.data 中可用的字段值\n- 外部上下文需由调用方显式传入，缺失时应妥善处理\n\n## Output Contract\n\n- 验证器成功读取 info/context 并完成校验",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在验证器中正确读取验证信息与上下文",
+    "domain": "pydantic",
+    "task_family": "数据校验",
+    "method_family": "上下文传递",
+    "stage": "执行",
+    "applicable_signals": [
+      "校验逻辑需要访问同模型其他字段的已校验值",
+      "校验逻辑需要调用方提供的外部上下文数据"
+    ],
+    "contraindications": [
+      "校验仅依赖当前字段自身值",
+      "无需访问其他字段或外部上下文"
+    ],
+    "intervention_moves": [
+      "在验证函数签名中加入 ValidationInfo 参数",
+      "通过 info.data 读取其他字段值",
+      "通过 info.context 读取外部上下文数据",
+      "基于读取到的信息执行校验并在失败时抛出验证错误"
+    ],
+    "triggers": [
+      "校验依赖其他字段值",
+      "校验需要外部上下文数据",
+      "需要在验证器中读取 info.data 或 info.context"
+    ],
+    "workflow_steps": [
+      "判断校验是否依赖其他字段值或外部上下文",
+      "在验证器中声明 ValidationInfo 参数",
+      "通过 info.data 获取其他字段值、通过 info.context 获取外部上下文",
+      "依据获取的信息完成校验，失败时抛出验证错误"
+    ],
+    "constraints": [
+      "仅在确实需要其他字段值或外部上下文时引入 ValidationInfo",
+      "读取的字段应确保在验证顺序中已可用"
+    ],
+    "cautions": [
+      "验证器执行顺序会影响 info.data 中可用的字段值",
+      "外部上下文需由调用方显式传入，缺失时应妥善处理"
+    ],
+    "output_contract": [
+      "验证器成功读取 info/context 并完成校验"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "validator",
+      "validation-info",
+      "validation-context",
+      "上下文传递"
+    ],
+    "support_ids": [
+      "b5b50edb-bf6f-5c91-a6eb-0a1ffc47b20f"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "458ba9c6-6865-5507-ac14-5299f7a9fc38"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.65,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|在验证器中正确读取验证信息与上下文|pydantic|数据校验|上下文传递|执行|pydantic 验证上下文与信息传递",
+      "change_action": "create",
+      "llm_reason": "候选技能聚焦于通过 ValidationInfo 读取 info.data 与 info.context 的上下文传递能力，与同批候选（错误抛出、异常捕获）主题不同，无重复；无冲突证据，保留为独立微技能。",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 0.0,
+      "hierarchy_status": "unresolved",
+      "visible_role": "leaf"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "4d669810-6ec0-5864-aa79-ce4e7f97f4cd",
+    "name": "Pydantic 验证器模式选择",
+    "description": "根据校验需求在字段验证器（annotated 或装饰器写法）与模型验证器（before/after/wrap）之间选择合适的 Pydantic 验证器模式，并给出选择理由与最小代码骨架。用于需要为模型添加自定义校验逻辑、或不确定该用哪种验证器写法时。",
+    "skill_body": "先判断校验范围：若只涉及单个字段，选择字段验证器；若涉及跨字段或整个模型，选择模型验证器。字段验证器优先使用 annotated 写法，需要复用或复杂逻辑时使用装饰器写法。模型验证器在需要访问已实例化模型时用 after，在需要处理原始输入时用 before，在需要包裹式处理或提前终止校验时用 wrap。选定后输出模式名称、选择理由与最小代码骨架。\n\n## Objective\n\n为给定校验需求选择正确的 Pydantic 验证器模式\n## Applicable Signals\n\n- 校验逻辑只作用于一个字段\n- 校验逻辑需要比较多个字段或整个模型状态\n- 需要在模型实例化前处理原始输入\n- 需要在模型实例化后基于已解析字段做校验\n- 需要提前返回数据或立即抛出错误以终止校验\n- 字段需要在类型校验前对原始输入做预处理或转换\n- 字段需要在类型校验后对已校验值做进一步处理\n- 需要跳过 Pydantic 内部类型校验并立即终止验证\n- 需要在 annotated 与 decorator 两种写法间做取舍\n- 校验逻辑仅针对单个字段\n- 校验逻辑需要访问其他字段或整个模型数据\n- 需要在 Pydantic 及其他验证器处理前后运行代码，或需要提前终止校验\n\n## Contraindications\n\n- 仅使用内置字段约束即可满足需求\n- 校验需求尚未明确涉及字段级还是模型级\n- 仅需使用内置字段约束即可满足需求时，不应引入自定义验证器\n- 需要 Pydantic 继续执行字段类型内部校验时，不应使用 plain 验证器\n- 需要的是具体实现代码而非模式选择\n\n## Intervention Moves\n\n- 按校验范围区分字段级与模型级需求\n- 字段级优先采用 annotated 写法，复杂或需复用时采用装饰器写法\n- 模型级在需要已实例化模型时用 after，在需要原始输入时用 before，在需要包裹式处理或提前终止时用 wrap\n- 输出所选模式、理由与最小代码骨架\n- 先确认内置字段约束是否已足够，避免不必要的自定义验证器\n- 若需在类型校验前处理原始输入，选择 before 验证器并覆盖所有可能输入类型\n- 若需在类型校验后处理值，选择 after 验证器\n- 若需返回后立即终止验证且跳过内部类型校验，选择 plain 验证器\n- 在 annotated 与 decorator 写法间按代码组织偏好选择\n- 说明所选模式的执行时机、终止行为与需自行处理的边界情况\n- 按校验作用范围区分字段级与模型级需求\n- 按控制力度区分普通验证器与 wrap 验证器（可前后处理、可提前返回或抛错）\n- 在 Annotated 写法与装饰器写法之间按复用性与风格选择\n\n## Workflow Steps\n\n- 识别校验目标：单字段、跨字段还是整个模型\n- 识别校验时机：输入处理前、处理后或需要包裹式处理\n- 若为单字段，选择字段验证器，并决定 annotated 或装饰器写法\n- 若为跨字段或模型级，选择模型验证器，并决定 before、after 或 wrap\n- 说明选择理由与注意事项\n- 给出对应模式的最小代码骨架\n- 确认内置字段约束是否已能满足需求\n- 确定验证器类型：before（类型校验前处理原始输入）、after（类型校验后处理值）或 plain（返回后立即终止验证并跳过内部类型校验）\n- 确定写法：annotated 模式或 decorator 模式\n- 列出所选模式需自行处理的边界情况（如 before 验证器需覆盖 tuple 等其他序列类型）\n- 输出选定的验证器模式及理由说明\n- 明确校验目标：单字段校验、跨字段/模型级校验，或需要前后处理与提前终止\n- 若为单字段校验，选择字段验证器\n- 若为跨字段或模型整体校验，选择模型验证器\n- 若需在 Pydantic 及其他验证器处理前后运行代码，或需提前返回/抛错终止校验，选择 wrap 验证器\n- 根据复用性与项目风格选择 Annotated 写法或装饰器写法\n- 输出选定的验证器类型与声明方式及简要理由\n\n## Constraints\n\n- before 验证器运行于模型实例化之前，需处理任意原始输入\n- 在 before 验证器中若后续会抛出校验错误，应避免直接修改原值，以免被其他验证器（如 union）看到被修改的值\n- after 验证器可访问已实例化的模型字段\n- 选择须与校验对象和时机一致\n- before 验证器接收原始输入，类型可为 Any，需自行覆盖所有可能的输入类型\n- before 验证器处理后，Pydantic 仍会对结果执行字段类型校验\n- plain 验证器返回后立即终止验证，不再调用后续验证器，也不执行内部类型校验\n- 保持单一目标：只做模式选择，不展开完整实现\n- 选择需与校验作用范围和控制力度一致\n\n## Cautions\n\n- before 验证器面对的是原始输入，类型不确定，需自行防御\n- 直接修改输入值可能影响后续验证器行为\n- 输入数据多数情况下是字典，但在 from_attributes 配置下可能是任意类实例\n- before 验证器灵活性更高，但必须考虑每一种可能的输入情况，否则可能遗漏非预期类型\n- 选择 plain 验证器意味着放弃 Pydantic 的内部类型校验，需确认这是预期行为\n- wrap 验证器最灵活，但会承担更多控制责任，需谨慎使用\n- 内置字段约束已足够时不应引入自定义验证器\n\n## Output Contract\n\n- 输出选定的验证器模式（字段 annotated / 字段装饰器 / 模型 before / 模型 after / 模型 wrap）、选择理由及对应最小代码骨架。\n- 给出选定的验证器模式（before/after/plain）与写法（annotated/decorator），并附理由说明，包括执行时机、终止行为及需自行处理的边界情况。\n- 给出选定的验证器类型（字段/模型/wrap）与声明方式（Annotated 或装饰器），并附简要选择理由。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要校验 password 与 password_repeat 是否一致\n- Therapist/Output: 选择模型验证器 after 模式：在模型实例化后比较两个字段，不一致时抛出 ValueError('Passwords do not match') 并返回 self。\n- Notes: 跨字段校验属于模型级需求\n\n### Example 2\n\n- Client/Input: 需要禁止输入中出现 card_number 字段，且应在 Pydantic 处理前拦截\n- Therapist/Output: 选择模型验证器 before 模式：在原始输入阶段检查并抛出 ValueError，理由是该需求针对整个模型输入且需在处理前终止。\n- Notes: before 验证器接收原始输入，需处理非字典输入的情况\n\n### Example 3\n\n- Client/Input: 需要在字段类型校验前把单个整数转换为列表，并仍希望 Pydantic 校验元素为 int。\n- Therapist/Output: 选择 before 验证器：接收原始输入（Any），将非列表输入包装为列表；需覆盖 tuple 等其他序列类型；Pydantic 仍会对结果执行 int 类型校验。写法可选 annotated 或 decorator。\n- Notes: 体现 before 验证器的预处理定位与内部校验仍生效的特点。",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 1.0,
+    "hierarchy_status": "root",
+    "visible_role": "leaf",
+    "objective": "为给定校验需求选择正确的 Pydantic 验证器模式",
+    "domain": "pydantic",
+    "task_family": "验证器设计",
+    "method_family": "模式选择",
+    "stage": "设计",
+    "applicable_signals": [
+      "校验逻辑只作用于一个字段",
+      "校验逻辑需要比较多个字段或整个模型状态",
+      "需要在模型实例化前处理原始输入",
+      "需要在模型实例化后基于已解析字段做校验",
+      "需要提前返回数据或立即抛出错误以终止校验",
+      "字段需要在类型校验前对原始输入做预处理或转换",
+      "字段需要在类型校验后对已校验值做进一步处理",
+      "需要跳过 Pydantic 内部类型校验并立即终止验证",
+      "需要在 annotated 与 decorator 两种写法间做取舍",
+      "校验逻辑仅针对单个字段",
+      "校验逻辑需要访问其他字段或整个模型数据",
+      "需要在 Pydantic 及其他验证器处理前后运行代码，或需要提前终止校验"
+    ],
+    "contraindications": [
+      "仅使用内置字段约束即可满足需求",
+      "校验需求尚未明确涉及字段级还是模型级",
+      "仅需使用内置字段约束即可满足需求时，不应引入自定义验证器",
+      "需要 Pydantic 继续执行字段类型内部校验时，不应使用 plain 验证器",
+      "需要的是具体实现代码而非模式选择"
+    ],
+    "intervention_moves": [
+      "按校验范围区分字段级与模型级需求",
+      "字段级优先采用 annotated 写法，复杂或需复用时采用装饰器写法",
+      "模型级在需要已实例化模型时用 after，在需要原始输入时用 before，在需要包裹式处理或提前终止时用 wrap",
+      "输出所选模式、理由与最小代码骨架",
+      "先确认内置字段约束是否已足够，避免不必要的自定义验证器",
+      "若需在类型校验前处理原始输入，选择 before 验证器并覆盖所有可能输入类型",
+      "若需在类型校验后处理值，选择 after 验证器",
+      "若需返回后立即终止验证且跳过内部类型校验，选择 plain 验证器",
+      "在 annotated 与 decorator 写法间按代码组织偏好选择",
+      "说明所选模式的执行时机、终止行为与需自行处理的边界情况",
+      "按校验作用范围区分字段级与模型级需求",
+      "按控制力度区分普通验证器与 wrap 验证器（可前后处理、可提前返回或抛错）",
+      "在 Annotated 写法与装饰器写法之间按复用性与风格选择"
+    ],
+    "triggers": [
+      "需要为单个字段添加自定义校验",
+      "需要跨字段或模型级校验",
+      "不确定用 annotated 还是装饰器写法",
+      "需要在 before/after/wrap 之间做取舍",
+      "需要决定用 before 还是 after 验证器",
+      "需要在 annotated 与 decorator 写法间取舍",
+      "需要判断是否应使用 plain 验证器以终止后续校验",
+      "设计字段校验逻辑时确定验证器类型",
+      "需要为字段或模型添加自定义校验",
+      "不确定该用 field validator、model validator 还是 wrap validator",
+      "需要在 Annotated 写法与装饰器写法之间做选择"
+    ],
+    "workflow_steps": [
+      "识别校验目标：单字段、跨字段还是整个模型",
+      "识别校验时机：输入处理前、处理后或需要包裹式处理",
+      "若为单字段，选择字段验证器，并决定 annotated 或装饰器写法",
+      "若为跨字段或模型级，选择模型验证器，并决定 before、after 或 wrap",
+      "说明选择理由与注意事项",
+      "给出对应模式的最小代码骨架",
+      "确认内置字段约束是否已能满足需求",
+      "确定验证器类型：before（类型校验前处理原始输入）、after（类型校验后处理值）或 plain（返回后立即终止验证并跳过内部类型校验）",
+      "确定写法：annotated 模式或 decorator 模式",
+      "列出所选模式需自行处理的边界情况（如 before 验证器需覆盖 tuple 等其他序列类型）",
+      "输出选定的验证器模式及理由说明",
+      "明确校验目标：单字段校验、跨字段/模型级校验，或需要前后处理与提前终止",
+      "若为单字段校验，选择字段验证器",
+      "若为跨字段或模型整体校验，选择模型验证器",
+      "若需在 Pydantic 及其他验证器处理前后运行代码，或需提前返回/抛错终止校验，选择 wrap 验证器",
+      "根据复用性与项目风格选择 Annotated 写法或装饰器写法",
+      "输出选定的验证器类型与声明方式及简要理由"
+    ],
+    "constraints": [
+      "before 验证器运行于模型实例化之前，需处理任意原始输入",
+      "在 before 验证器中若后续会抛出校验错误，应避免直接修改原值，以免被其他验证器（如 union）看到被修改的值",
+      "after 验证器可访问已实例化的模型字段",
+      "选择须与校验对象和时机一致",
+      "before 验证器接收原始输入，类型可为 Any，需自行覆盖所有可能的输入类型",
+      "before 验证器处理后，Pydantic 仍会对结果执行字段类型校验",
+      "plain 验证器返回后立即终止验证，不再调用后续验证器，也不执行内部类型校验",
+      "保持单一目标：只做模式选择，不展开完整实现",
+      "选择需与校验作用范围和控制力度一致"
+    ],
+    "cautions": [
+      "before 验证器面对的是原始输入，类型不确定，需自行防御",
+      "直接修改输入值可能影响后续验证器行为",
+      "输入数据多数情况下是字典，但在 from_attributes 配置下可能是任意类实例",
+      "before 验证器灵活性更高，但必须考虑每一种可能的输入情况，否则可能遗漏非预期类型",
+      "选择 plain 验证器意味着放弃 Pydantic 的内部类型校验，需确认这是预期行为",
+      "wrap 验证器最灵活，但会承担更多控制责任，需谨慎使用",
+      "内置字段约束已足够时不应引入自定义验证器"
+    ],
+    "output_contract": [
+      "输出选定的验证器模式（字段 annotated / 字段装饰器 / 模型 before / 模型 after / 模型 wrap）、选择理由及对应最小代码骨架。",
+      "给出选定的验证器模式（before/after/plain）与写法（annotated/decorator），并附理由说明，包括执行时机、终止行为及需自行处理的边界情况。",
+      "给出选定的验证器类型（字段/模型/wrap）与声明方式（Annotated 或装饰器），并附简要选择理由。"
+    ],
+    "examples": [
+      {
+        "input": "需要校验 password 与 password_repeat 是否一致",
+        "output": "选择模型验证器 after 模式：在模型实例化后比较两个字段，不一致时抛出 ValueError('Passwords do not match') 并返回 self。",
+        "notes": "跨字段校验属于模型级需求"
+      },
+      {
+        "input": "需要禁止输入中出现 card_number 字段，且应在 Pydantic 处理前拦截",
+        "output": "选择模型验证器 before 模式：在原始输入阶段检查并抛出 ValueError，理由是该需求针对整个模型输入且需在处理前终止。",
+        "notes": "before 验证器接收原始输入，需处理非字典输入的情况"
+      },
+      {
+        "input": "需要在字段类型校验前把单个整数转换为列表，并仍希望 Pydantic 校验元素为 int。",
+        "output": "选择 before 验证器：接收原始输入（Any），将非列表输入包装为列表；需覆盖 tuple 等其他序列类型；Pydantic 仍会对结果执行 int 类型校验。写法可选 annotated 或 decorator。",
+        "notes": "体现 before 验证器的预处理定位与内部校验仍生效的特点。"
+      },
+      {
+        "input": "需要完全接管字段校验，返回后不再执行任何后续验证或内部类型校验。",
+        "output": "选择 plain 验证器：返回后立即终止验证，不调用后续验证器，也不执行 Pydantic 内部类型校验。",
+        "notes": "体现 plain 验证器的终止行为。"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "validator",
+      "模式选择",
+      "字段校验",
+      "模型校验",
+      "验证器设计",
+      "设计",
+      "validators"
+    ],
+    "support_ids": [
+      "5f55b900-0b00-5050-9643-14a48c93f5e9",
+      "b333438f-3d50-5b9f-bb0c-eaa76be36ea6",
+      "8afd4f26-09bc-5cee-8b87-738164324a88",
+      "15be4e4d-1090-52ea-92f2-1b3df00c9fab"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "73e250c9-2d1a-5ecc-a09c-703053fdd7a8",
+        "8714d225-ec95-54d6-9487-cc77bd36b88c",
+        "c18a09df-74fc-5f6b-8e4f-1e9d1c2a9bfc",
+        "126681d7-596a-54ab-9429-6ab22ae4bc9e"
+      ],
+      "support_summary": {
+        "support": 4,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "通用技能领域",
+      "domain_root_id": "default",
+      "taxonomy_axis": "",
+      "family_bucket_label": "Family技能",
+      "visible_levels": {
+        "root_label": "总技能",
+        "family_bucket_label": "Family技能",
+        "level_labels": {
+          "1": "一级技能",
+          "2": "二级技能",
+          "3": "微技能"
+        }
+      },
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|knowledge_reference|session|knowledge_reference_node|为给定校验需求选择正确的 pydantic 验证器模式|pydantic|验证器设计|模式选择|设计|pydantic 验证器模式选择",
+      "change_action": "create",
+      "llm_reason": "create",
+      "parent_skill_id": "",
+      "parent_candidate_ids": [],
+      "hierarchy_confidence": 1.0,
+      "hierarchy_status": "root",
+      "visible_role": "leaf",
+      "merged_from_skill_ids": [
+        "7a9aef97-1809-5e97-91f6-dd20d01ebf0f",
+        "83df3413-a8b7-5b3c-bce1-f4ef847c223f"
+      ],
+      "duplicate_consolidation_ids": [
+        "7a9aef97-1809-5e97-91f6-dd20d01ebf0f",
+        "83df3413-a8b7-5b3c-bce1-f4ef847c223f"
+      ]
+    },
+    "version": "0.1.0",
+    "status": "active"
+  }
+]

@@ -1,0 +1,3538 @@
+[
+  {
+    "window_id": "ff8d7d13-867c-5167-928e-732a136696a3",
+    "source_id": "sgb-bc70867938051bc4",
+    "input_sha256": "dad43df16d07e2c3550978ddc3baffafb5721dc23e060fdd58028e4d8a0216b8",
+    "official_span": {
+      "start": 0,
+      "end": 147
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1,
+        "text": "# scrapy.downloadermiddlewares.offsite — Scrapy 2.14.1 documentation"
+      },
+      {
+        "input_line": 3,
+        "text": "- [Module code](../../index.html)"
+      },
+      {
+        "input_line": 4,
+        "text": "- scrapy.downloadermiddlewares.offsite"
+      },
+      {
+        "input_line": 6,
+        "text": "---"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "109bc72b-61ca-5912-af02-e2c43de4cfb3",
+    "source_id": "sgb-bc70867938051bc4",
+    "input_sha256": "dad43df16d07e2c3550978ddc3baffafb5721dc23e060fdd58028e4d8a0216b8",
+    "official_span": {
+      "start": 204,
+      "end": 2592
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 10,
+        "text": "```"
+      },
+      {
+        "input_line": 11,
+        "text": "from __future__ import annotations"
+      },
+      {
+        "input_line": 13,
+        "text": "import logging"
+      },
+      {
+        "input_line": 14,
+        "text": "import re"
+      },
+      {
+        "input_line": 15,
+        "text": "import warnings"
+      },
+      {
+        "input_line": 16,
+        "text": "from typing import TYPE_CHECKING"
+      },
+      {
+        "input_line": 18,
+        "text": "from scrapy import Request, Spider, signals"
+      },
+      {
+        "input_line": 19,
+        "text": "from scrapy.exceptions import IgnoreRequest"
+      },
+      {
+        "input_line": 20,
+        "text": "from scrapy.utils.decorators import _warn_spider_arg"
+      },
+      {
+        "input_line": 21,
+        "text": "from scrapy.utils.httpobj import urlparse_cached"
+      },
+      {
+        "input_line": 23,
+        "text": "if TYPE_CHECKING:"
+      },
+      {
+        "input_line": 24,
+        "text": "    # typing.Self requires Python 3.11"
+      },
+      {
+        "input_line": 25,
+        "text": "    from typing_extensions import Self"
+      },
+      {
+        "input_line": 27,
+        "text": "from scrapy.crawler import Crawler"
+      },
+      {
+        "input_line": 28,
+        "text": "    from scrapy.statscollectors import StatsCollector"
+      },
+      {
+        "input_line": 30,
+        "text": "logger = logging.getLogger(__name__)"
+      },
+      {
+        "input_line": 32,
+        "text": "[docs]"
+      },
+      {
+        "input_line": 33,
+        "text": "class OffsiteMiddleware:"
+      },
+      {
+        "input_line": 34,
+        "text": "    crawler: Crawler"
+      },
+      {
+        "input_line": 36,
+        "text": "def __init__(self, stats: StatsCollector):"
+      },
+      {
+        "input_line": 37,
+        "text": "        self.stats = stats"
+      },
+      {
+        "input_line": 38,
+        "text": "        self.domains_seen: set[str] = set()"
+      },
+      {
+        "input_line": 49,
+        "text": "def spider_opened(self, spider: Spider) -> None:"
+      },
+      {
+        "input_line": 50,
+        "text": "        self.host_regex: re.Pattern[str] = self.get_host_regex(spider)"
+      },
+      {
+        "input_line": 52,
+        "text": "def request_scheduled(self, request: Request, spider: Spider) -> None:"
+      },
+      {
+        "input_line": 53,
+        "text": "        self.process_request(request)"
+      },
+      {
+        "input_line": 76,
+        "text": "def should_follow(self, request: Request, spider: Spider) -> bool:"
+      },
+      {
+        "input_line": 77,
+        "text": "        regex = self.host_regex"
+      },
+      {
+        "input_line": 78,
+        "text": "        # hostname can be None for wrong urls (like javascript links)"
+      },
+      {
+        "input_line": 79,
+        "text": "        host = urlparse_cached(request).hostname or \"\""
+      },
+      {
+        "input_line": 80,
+        "text": "        return bool(regex.search(host))"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "f0e89236-2de9-569d-9e95-7b4ca3e1f768",
+    "source_id": "sgb-db8ff4e788d28693",
+    "input_sha256": "491f737b9d4743ec7b0e943f5be719969f0bb390aac55f25d9ada1d37060b10c",
+    "official_span": {
+      "start": 0,
+      "end": 186
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1,
+        "text": "# Downloader Middleware — Scrapy 2.14.1 documentation"
+      },
+      {
+        "input_line": 3,
+        "text": "- Downloader Middleware"
+      },
+      {
+        "input_line": 4,
+        "text": "- [Edit on GitHub](https://github.com/scrapy/scrapy/blob/master/docs/topics/downloader-middleware.rst)"
+      },
+      {
+        "input_line": 6,
+        "text": "---"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "8c512d7b-0371-5faa-b9a3-0469cf293c3c",
+    "source_id": "sgb-db8ff4e788d28693",
+    "input_sha256": "491f737b9d4743ec7b0e943f5be719969f0bb390aac55f25d9ada1d37060b10c",
+    "official_span": {
+      "start": 212,
+      "end": 4646
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 10,
+        "text": "The downloader middleware is a framework of hooks into Scrapy’s"
+      },
+      {
+        "input_line": 11,
+        "text": "request/response processing. It’s a light, low-level system for globally"
+      },
+      {
+        "input_line": 12,
+        "text": "altering Scrapy’s requests and responses."
+      },
+      {
+        "input_line": 16,
+        "text": "To activate a downloader middleware component, add it to the"
+      },
+      {
+        "input_line": 17,
+        "text": "[`DOWNLOADER_MIDDLEWARES`](settings.html#std-setting-DOWNLOADER_MIDDLEWARES) setting, which is a dict whose keys are the"
+      },
+      {
+        "input_line": 18,
+        "text": "middleware class paths and their values are the middleware orders."
+      },
+      {
+        "input_line": 20,
+        "text": "Here’s an example:"
+      },
+      {
+        "input_line": 22,
+        "text": "```"
+      },
+      {
+        "input_line": 23,
+        "text": "DOWNLOADER_MIDDLEWARES = {"
+      },
+      {
+        "input_line": 24,
+        "text": "    \"myproject.middlewares.CustomDownloaderMiddleware\": 543,"
+      },
+      {
+        "input_line": 25,
+        "text": "}"
+      },
+      {
+        "input_line": 26,
+        "text": "```"
+      },
+      {
+        "input_line": 49,
+        "text": "```"
+      },
+      {
+        "input_line": 50,
+        "text": "DOWNLOADER_MIDDLEWARES = {"
+      },
+      {
+        "input_line": 51,
+        "text": "    \"myproject.middlewares.CustomDownloaderMiddleware\": 543,"
+      },
+      {
+        "input_line": 52,
+        "text": "    \"scrapy.downloadermiddlewares.useragent.UserAgentMiddleware\": None,"
+      },
+      {
+        "input_line": 53,
+        "text": "}"
+      },
+      {
+        "input_line": 54,
+        "text": "```"
+      },
+      {
+        "input_line": 56,
+        "text": "Finally, keep in mind that some middlewares may need to be enabled through a"
+      },
+      {
+        "input_line": 57,
+        "text": "particular setting. See each middleware documentation for more info."
+      },
+      {
+        "input_line": 61,
+        "text": "Each downloader middleware is a [component](components.html#topics-components) that"
+      },
+      {
+        "input_line": 62,
+        "text": "defines one or more of these methods:"
+      },
+      {
+        "input_line": 64,
+        "text": "***class*scrapy.downloadermiddlewares.DownloaderMiddleware**"
+      },
+      {
+        "input_line": 66,
+        "text": "Any of the downloader middleware methods may be defined as a"
+      },
+      {
+        "input_line": 67,
+        "text": "coroutine function (`async def`)."
+      },
+      {
+        "input_line": 69,
+        "text": "**process_request(*request*)**"
+      },
+      {
+        "input_line": 71,
+        "text": "This method is called for each request that goes through the download"
+      },
+      {
+        "input_line": 72,
+        "text": "middleware."
+      },
+      {
+        "input_line": 74,
+        "text": "`process_request()` should either: return `None`, return a"
+      },
+      {
+        "input_line": 75,
+        "text": "[`Response`](request-response.html#scrapy.http.Response) object, return a [`Request`](request-response.html#scrapy.Request)"
+      },
+      {
+        "input_line": 76,
+        "text": "object, or raise [`IgnoreRequest`](exceptions.html#scrapy.exceptions.IgnoreRequest)."
+      },
+      {
+        "input_line": 78,
+        "text": "If it returns `None`, Scrapy will continue processing this request, executing all"
+      },
+      {
+        "input_line": 79,
+        "text": "other middlewares until, finally, the appropriate downloader handler is called"
+      },
+      {
+        "input_line": 80,
+        "text": "the request performed (and its response downloaded)."
+      },
+      {
+        "input_line": 87,
+        "text": "If it returns a [`Request`](request-response.html#scrapy.Request) object, Scrapy will stop calling"
+      },
+      {
+        "input_line": 88,
+        "text": "`process_request()` methods and reschedule the returned request. Once the newly returned"
+      },
+      {
+        "input_line": 89,
+        "text": "request is performed, the appropriate middleware chain will be called on"
+      },
+      {
+        "input_line": 90,
+        "text": "the downloaded response."
+      },
+      {
+        "input_line": 98,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 100,
+        "text": "**request** ([`Request`](request-response.html#scrapy.Request) object) – the request being processed"
+      },
+      {
+        "input_line": 102,
+        "text": "**process_response(*request*, *response*)**"
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "Activating a downloader middleware",
+      "Writing your own downloader middleware"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "f0cc1ba8-2021-5477-87db-85538f0336c4",
+    "source_id": "sgb-db8ff4e788d28693",
+    "input_sha256": "491f737b9d4743ec7b0e943f5be719969f0bb390aac55f25d9ada1d37060b10c",
+    "official_span": {
+      "start": 4648,
+      "end": 6896
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 104,
+        "text": "`process_response()` should either: return a [`Response`](request-response.html#scrapy.http.Response)"
+      },
+      {
+        "input_line": 105,
+        "text": "object, return a [`Request`](request-response.html#scrapy.Request) object or"
+      },
+      {
+        "input_line": 106,
+        "text": "raise a [`IgnoreRequest`](exceptions.html#scrapy.exceptions.IgnoreRequest) exception."
+      },
+      {
+        "input_line": 108,
+        "text": "If it returns a [`Response`](request-response.html#scrapy.http.Response) (it could be the same given"
+      },
+      {
+        "input_line": 109,
+        "text": "response, or a brand-new one), that response will continue to be processed"
+      },
+      {
+        "input_line": 110,
+        "text": "with the `process_response()` of the next middleware in the chain."
+      },
+      {
+        "input_line": 112,
+        "text": "If it returns a [`Request`](request-response.html#scrapy.Request) object, the middleware chain is"
+      },
+      {
+        "input_line": 113,
+        "text": "halted and the returned request is rescheduled to be downloaded in the future."
+      },
+      {
+        "input_line": 114,
+        "text": "This is the same behavior as if a request is returned from `process_request()`."
+      },
+      {
+        "input_line": 116,
+        "text": "If it raises an [`IgnoreRequest`](exceptions.html#scrapy.exceptions.IgnoreRequest) exception, the errback"
+      },
+      {
+        "input_line": 117,
+        "text": "function of the request (`Request.errback`) is called. If no code handles the raised"
+      },
+      {
+        "input_line": 118,
+        "text": "exception, it is ignored and not logged (unlike other exceptions)."
+      },
+      {
+        "input_line": 120,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 122,
+        "text": "- **request** (is a [`Request`](request-response.html#scrapy.Request) object) – the request that originated the response"
+      },
+      {
+        "input_line": 123,
+        "text": "- **response** ([`Response`](request-response.html#scrapy.http.Response) object) – the response being processed"
+      },
+      {
+        "input_line": 125,
+        "text": "**process_exception(*request*, *exception*)**"
+      },
+      {
+        "input_line": 127,
+        "text": "Scrapy calls `process_exception()` when a [download handler](download-handlers.html#topics-download-handlers) or a `process_request()` (from a"
+      },
+      {
+        "input_line": 128,
+        "text": "downloader middleware) raises an exception (including an"
+      },
+      {
+        "input_line": 129,
+        "text": "[`IgnoreRequest`](exceptions.html#scrapy.exceptions.IgnoreRequest) exception)."
+      },
+      {
+        "input_line": 131,
+        "text": "`process_exception()` should return: either `None`,"
+      },
+      {
+        "input_line": 132,
+        "text": "a [`Response`](request-response.html#scrapy.http.Response) object, or a [`Request`](request-response.html#scrapy.Request) object."
+      },
+      {
+        "input_line": 134,
+        "text": "If it returns `None`, Scrapy will continue processing this exception,"
+      },
+      {
+        "input_line": 135,
+        "text": "executing any other `process_exception()` methods of installed middleware,"
+      },
+      {
+        "input_line": 136,
+        "text": "until no middleware is left and the default exception handling kicks in."
+      },
+      {
+        "input_line": 138,
+        "text": "If it returns a [`Response`](request-response.html#scrapy.http.Response) object, the `process_response()`"
+      },
+      {
+        "input_line": 139,
+        "text": "method chain of installed middleware is started, and Scrapy won’t bother calling"
+      },
+      {
+        "input_line": 140,
+        "text": "any other `process_exception()` methods of middleware."
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "5566c334-65c3-53d5-9bb3-67d0020a28e3",
+    "source_id": "sgb-db8ff4e788d28693",
+    "input_sha256": "491f737b9d4743ec7b0e943f5be719969f0bb390aac55f25d9ada1d37060b10c",
+    "official_span": {
+      "start": 6898,
+      "end": 7357
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 142,
+        "text": "If it returns a [`Request`](request-response.html#scrapy.Request) object, the returned request is"
+      },
+      {
+        "input_line": 143,
+        "text": "rescheduled to be downloaded in the future. This stops the execution of"
+      },
+      {
+        "input_line": 144,
+        "text": "`process_exception()` methods of the middleware the same as returning a"
+      },
+      {
+        "input_line": 145,
+        "text": "response would."
+      },
+      {
+        "input_line": 147,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 149,
+        "text": "- **request** (is a [`Request`](request-response.html#scrapy.Request) object) – the request that generated the exception"
+      },
+      {
+        "input_line": 150,
+        "text": "- **exception** (an `Exception` object) – the raised exception"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "20ade9fc-2bc1-54d8-ae19-72e6cb4cf7a2",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 0,
+      "end": 183
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1,
+        "text": "# Requests and Responses — Scrapy 2.14.1 documentation"
+      },
+      {
+        "input_line": 3,
+        "text": "- Requests and Responses"
+      },
+      {
+        "input_line": 4,
+        "text": "- [Edit on GitHub](https://github.com/scrapy/scrapy/blob/master/docs/topics/request-response.rst)"
+      },
+      {
+        "input_line": 6,
+        "text": "---"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "16fe6c6c-4448-5bf6-9893-240819bc930a",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 962,
+      "end": 2379
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 30,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 32,
+        "text": "- **url** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) –"
+      },
+      {
+        "input_line": 34,
+        "text": "the URL of this request"
+      },
+      {
+        "input_line": 36,
+        "text": "If the URL is invalid, a [`ValueError`](https://docs.python.org/3/library/exceptions.html#ValueError) exception is raised."
+      },
+      {
+        "input_line": 37,
+        "text": "- **callback** (*Callable**[**Concatenate**[**Response**,**...**]**,**Any**]**|**None*) – sets `callback`, defaults to `None`."
+      },
+      {
+        "input_line": 38,
+        "text": "- **method** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – the HTTP method of this request. Defaults to `'GET'`."
+      },
+      {
+        "input_line": 39,
+        "text": "- **meta** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) – the initial values for the `Request.meta` attribute. If"
+      },
+      {
+        "input_line": 40,
+        "text": "given, the dict passed in this parameter will be shallow copied."
+      },
+      {
+        "input_line": 41,
+        "text": "- **body** ([*bytes*](https://docs.python.org/3/library/stdtypes.html#bytes)*or*[*str*](https://docs.python.org/3/library/stdtypes.html#str)) – the request body. If a string is passed, then it’s encoded as"
+      },
+      {
+        "input_line": 42,
+        "text": "bytes using the `encoding` passed (which defaults to `utf-8`). If"
+      },
+      {
+        "input_line": 43,
+        "text": "`body` is not given, an empty bytes object is stored. Regardless of the"
+      },
+      {
+        "input_line": 44,
+        "text": "type of this argument, the final value stored will be a bytes object"
+      },
+      {
+        "input_line": 45,
+        "text": "(never a string or `None`)."
+      },
+      {
+        "input_line": 46,
+        "text": "- **headers** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) –"
+      },
+      {
+        "input_line": 48,
+        "text": "the headers of this request. The dict values can be strings"
+      },
+      {
+        "input_line": 49,
+        "text": "(for single valued headers) or lists (for multi-valued headers). If"
+      },
+      {
+        "input_line": 50,
+        "text": "`None` is passed as value, the HTTP header will not be sent at all."
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "add4785d-dbfa-52bf-8486-f041e4672e09",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 2184,
+      "end": 2833
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 48,
+        "text": "the headers of this request. The dict values can be strings"
+      },
+      {
+        "input_line": 49,
+        "text": "(for single valued headers) or lists (for multi-valued headers). If"
+      },
+      {
+        "input_line": 50,
+        "text": "`None` is passed as value, the HTTP header will not be sent at all."
+      },
+      {
+        "input_line": 52,
+        "text": "Cookies set via the `Cookie` header are not considered by the"
+      },
+      {
+        "input_line": 53,
+        "text": "[CookiesMiddleware](downloader-middleware.html#cookies-mw). If you need to set cookies for a request, use the"
+      },
+      {
+        "input_line": 54,
+        "text": "`cookies` argument. This is a known current limitation that is being"
+      },
+      {
+        "input_line": 55,
+        "text": "worked on."
+      },
+      {
+        "input_line": 56,
+        "text": "- **cookies** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)*or*[*list*](https://docs.python.org/3/library/stdtypes.html#list)) –"
+      },
+      {
+        "input_line": 58,
+        "text": "the request cookies. These can be sent in two forms."
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "93cb92ed-2cfd-5557-b794-a3e1205878f1",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 3704,
+      "end": 5024
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 94,
+        "text": "For more info see [CookiesMiddleware](downloader-middleware.html#cookies-mw)."
+      },
+      {
+        "input_line": 96,
+        "text": "Cookies set via the `Cookie` header are not considered by the"
+      },
+      {
+        "input_line": 97,
+        "text": "[CookiesMiddleware](downloader-middleware.html#cookies-mw). If you need to set cookies for a request, use the"
+      },
+      {
+        "input_line": 98,
+        "text": "`scrapy.Request.cookies` parameter. This is a known"
+      },
+      {
+        "input_line": 99,
+        "text": "current limitation that is being worked on."
+      },
+      {
+        "input_line": 100,
+        "text": "  1. Using a dict:"
+      },
+      {
+        "input_line": 101,
+        "text": "  1. Using a list of dicts:"
+      },
+      {
+        "input_line": 102,
+        "text": "- **encoding** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – the encoding of this request (defaults to `'utf-8'`)."
+      },
+      {
+        "input_line": 103,
+        "text": "This encoding will be used to percent-encode the URL and to convert the"
+      },
+      {
+        "input_line": 104,
+        "text": "body to bytes (if given as a string)."
+      },
+      {
+        "input_line": 105,
+        "text": "- **priority** ([*int*](https://docs.python.org/3/library/functions.html#int)) – sets `priority`, defaults to `0`."
+      },
+      {
+        "input_line": 106,
+        "text": "- **dont_filter** ([*bool*](https://docs.python.org/3/library/functions.html#bool)) – sets `dont_filter`, defaults to `False`."
+      },
+      {
+        "input_line": 107,
+        "text": "- **errback** (*Callable**[**[**Failure**]**,**Any**]**|**None*) – sets `errback`, defaults to `None`."
+      },
+      {
+        "input_line": 108,
+        "text": "- **flags** ([*list*](https://docs.python.org/3/library/stdtypes.html#list)) – Flags sent to the request, can be used for logging or similar purposes."
+      },
+      {
+        "input_line": 109,
+        "text": "- **cb_kwargs** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) – A dict with arbitrary data that will be passed as keyword arguments to the Request’s callback."
+      },
+      {
+        "input_line": 111,
+        "text": "**url**"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "52196b2b-100d-55b6-843c-0418ea6f6f1f",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 6016,
+      "end": 6791
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 146,
+        "text": "In addition to an arbitrary callable, the following values are also"
+      },
+      {
+        "input_line": 147,
+        "text": "supported:"
+      },
+      {
+        "input_line": 149,
+        "text": "- `None` (default), which indicates that the"
+      },
+      {
+        "input_line": 150,
+        "text": "[`parse()`](spiders.html#scrapy.Spider.parse) method of the spider must be used."
+      },
+      {
+        "input_line": 151,
+        "text": "- `NO_CALLBACK()`."
+      },
+      {
+        "input_line": 157,
+        "text": "[`HttpErrorMiddleware`](spider-middleware.html#scrapy.spidermiddlewares.httperror.HttpErrorMiddleware)"
+      },
+      {
+        "input_line": 158,
+        "text": "raises exceptions for non-2xx responses by default, sending them"
+      },
+      {
+        "input_line": 159,
+        "text": "to the `errback` instead."
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "ecaaee51-b5b0-550f-88d8-3cf66202e9f7",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 10351,
+      "end": 12510
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 257,
+        "text": "**dont_filter*: [bool](https://docs.python.org/3/library/functions.html#bool)***"
+      },
+      {
+        "input_line": 259,
+        "text": "Whether this request may be filtered out by [components](components.html#topics-components) that support filtering out requests (`False`,"
+      },
+      {
+        "input_line": 260,
+        "text": "default), or those components should not filter out this request"
+      },
+      {
+        "input_line": 261,
+        "text": "(`True`)."
+      },
+      {
+        "input_line": 263,
+        "text": "This attribute is commonly set to `True` to prevent duplicate"
+      },
+      {
+        "input_line": 264,
+        "text": "requests from being filtered out."
+      },
+      {
+        "input_line": 266,
+        "text": "When defining the start URLs of a spider through"
+      },
+      {
+        "input_line": 267,
+        "text": "[`start_urls`](spiders.html#scrapy.Spider.start_urls), this attribute is enabled by"
+      },
+      {
+        "input_line": 268,
+        "text": "default. See [`start()`](spiders.html#scrapy.Spider.start)."
+      },
+      {
+        "input_line": 270,
+        "text": "**attributes*: [tuple](https://docs.python.org/3/library/stdtypes.html#tuple)[[str](https://docs.python.org/3/library/stdtypes.html#str), ...]**= ('url', 'callback', 'method', 'headers', 'body', 'cookies', 'meta', 'encoding', 'priority', 'dont_filter', 'errback', 'flags', 'cb_kwargs')***"
+      },
+      {
+        "input_line": 272,
+        "text": "A tuple of [`str`](https://docs.python.org/3/library/stdtypes.html#str) objects containing the name of all public"
+      },
+      {
+        "input_line": 273,
+        "text": "attributes of the class that are also keyword parameters of the"
+      },
+      {
+        "input_line": 274,
+        "text": "`__init__()` method."
+      },
+      {
+        "input_line": 276,
+        "text": "Currently used by `Request.replace()`, `Request.to_dict()` and"
+      },
+      {
+        "input_line": 277,
+        "text": "`request_from_dict()`."
+      },
+      {
+        "input_line": 279,
+        "text": "**copy()[[source]](../_modules/scrapy/http/request.html#Request.copy)**"
+      },
+      {
+        "input_line": 281,
+        "text": "Return a new Request which is a copy of this Request. See also:"
+      },
+      {
+        "input_line": 282,
+        "text": "Passing additional data to callback functions."
+      },
+      {
+        "input_line": 284,
+        "text": "**replace([*url*, *method*, *headers*, *body*, *cookies*, *meta*, *flags*, *encoding*, *priority*, *dont_filter*, *callback*, *errback*, *cb_kwargs*])[[source]](../_modules/scrapy/http/request.html#Request.replace)**"
+      },
+      {
+        "input_line": 286,
+        "text": "Return a Request object with the same members, except for those members"
+      },
+      {
+        "input_line": 287,
+        "text": "given new values by whichever keyword arguments are specified. The"
+      },
+      {
+        "input_line": 288,
+        "text": "`cb_kwargs` and `meta` attributes are shallow"
+      },
+      {
+        "input_line": 289,
+        "text": "copied by default (unless new values are given as arguments). See also"
+      },
+      {
+        "input_line": 290,
+        "text": "Passing additional data to callback functions."
+      },
+      {
+        "input_line": 292,
+        "text": "***classmethod*from_curl(*curl_command: [str](https://docs.python.org/3/library/stdtypes.html#str)*, *ignore_unknown_options: [bool](https://docs.python.org/3/library/functions.html#bool) = True*, ***kwargs: Any*) → Self[[source]](../_modules/scrapy/http/request.html#Request.from_curl)**"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "96f6716d-3466-5950-b024-4d9137657487",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 12512,
+      "end": 17112
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 294,
+        "text": "Create a Request object from a string containing a [cURL](https://curl.se/) command. It populates the HTTP method, the"
+      },
+      {
+        "input_line": 295,
+        "text": "URL, the headers, the cookies and the body. It accepts the same"
+      },
+      {
+        "input_line": 296,
+        "text": "arguments as the `Request` class, taking preference and"
+      },
+      {
+        "input_line": 297,
+        "text": "overriding the values of the same arguments contained in the cURL"
+      },
+      {
+        "input_line": 298,
+        "text": "command."
+      },
+      {
+        "input_line": 300,
+        "text": "Unrecognized options are ignored by default. To raise an error when"
+      },
+      {
+        "input_line": 301,
+        "text": "finding unknown options call this method by passing"
+      },
+      {
+        "input_line": 302,
+        "text": "`ignore_unknown_options=False`."
+      },
+      {
+        "input_line": 317,
+        "text": "To translate a cURL command into a Scrapy request,"
+      },
+      {
+        "input_line": 318,
+        "text": "you may use [curl2scrapy](https://michael-shub.github.io/curl2scrapy/)."
+      },
+      {
+        "input_line": 322,
+        "text": "Return a dictionary containing the Request’s data."
+      },
+      {
+        "input_line": 324,
+        "text": "Use `request_from_dict()` to convert back into a `Request` object."
+      },
+      {
+        "input_line": 326,
+        "text": "If a spider is given, this method will try to find out the name of the spider methods used as callback"
+      },
+      {
+        "input_line": 327,
+        "text": "and errback and include them in the output dict, raising an exception if they cannot be found."
+      },
+      {
+        "input_line": 333,
+        "text": "When assigned to the `callback` parameter of"
+      },
+      {
+        "input_line": 334,
+        "text": "`Request`, it indicates that the request is not meant"
+      },
+      {
+        "input_line": 335,
+        "text": "to have a spider callback at all."
+      },
+      {
+        "input_line": 337,
+        "text": "For example:"
+      },
+      {
+        "input_line": 339,
+        "text": "```"
+      },
+      {
+        "input_line": 340,
+        "text": "Request(\"https://example.com\", callback=NO_CALLBACK)"
+      },
+      {
+        "input_line": 341,
+        "text": "```"
+      },
+      {
+        "input_line": 351,
+        "text": "Create a `Request` object from a dict."
+      },
+      {
+        "input_line": 353,
+        "text": "If a spider is given, it will try to resolve the callbacks looking at the"
+      },
+      {
+        "input_line": 354,
+        "text": "spider for methods with the same name."
+      },
+      {
+        "input_line": 358,
+        "text": "The callback of a request is a function that will be called when the response"
+      },
+      {
+        "input_line": 359,
+        "text": "of that request is downloaded. The callback function will be called with the"
+      },
+      {
+        "input_line": 360,
+        "text": "downloaded `Response` object as its first argument."
+      },
+      {
+        "input_line": 362,
+        "text": "Example:"
+      },
+      {
+        "input_line": 364,
+        "text": "```"
+      },
+      {
+        "input_line": 365,
+        "text": "def parse_page1(self, response):"
+      },
+      {
+        "input_line": 366,
+        "text": "    return scrapy.Request("
+      },
+      {
+        "input_line": 367,
+        "text": "        \"http://www.example.com/some_page.html\", callback=self.parse_page2"
+      },
+      {
+        "input_line": 368,
+        "text": "    )"
+      },
+      {
+        "input_line": 370,
+        "text": "def parse_page2(self, response):"
+      },
+      {
+        "input_line": 371,
+        "text": "    # this would log http://www.example.com/some_page.html"
+      },
+      {
+        "input_line": 372,
+        "text": "    self.logger.info(\"Visited %s\", response.url)"
+      },
+      {
+        "input_line": 373,
+        "text": "```"
+      },
+      {
+        "input_line": 375,
+        "text": "In some cases you may be interested in passing arguments to those callback"
+      },
+      {
+        "input_line": 376,
+        "text": "functions so you can receive the arguments later, in the second callback."
+      },
+      {
+        "input_line": 377,
+        "text": "The following example shows how to achieve this by using the"
+      },
+      {
+        "input_line": 378,
+        "text": "`Request.cb_kwargs` attribute:"
+      },
+      {
+        "input_line": 380,
+        "text": "```"
+      },
+      {
+        "input_line": 381,
+        "text": "def parse(self, response):"
+      },
+      {
+        "input_line": 382,
+        "text": "    request = scrapy.Request("
+      },
+      {
+        "input_line": 383,
+        "text": "        \"http://www.example.com/index.html\","
+      },
+      {
+        "input_line": 384,
+        "text": "        callback=self.parse_page2,"
+      },
+      {
+        "input_line": 385,
+        "text": "        cb_kwargs=dict(main_url=response.url),"
+      },
+      {
+        "input_line": 386,
+        "text": "    )"
+      },
+      {
+        "input_line": 387,
+        "text": "    request.cb_kwargs[\"foo\"] = \"bar\"  # add more arguments for the callback"
+      },
+      {
+        "input_line": 388,
+        "text": "    yield request"
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "Passing additional data to callback functions"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "da5cb824-6e44-5af1-b7ff-84bb193a0be7",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 17114,
+      "end": 18236
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 390,
+        "text": "def parse_page2(self, response, main_url, foo):"
+      },
+      {
+        "input_line": 391,
+        "text": "    yield dict("
+      },
+      {
+        "input_line": 392,
+        "text": "        main_url=main_url,"
+      },
+      {
+        "input_line": 393,
+        "text": "        other_url=response.url,"
+      },
+      {
+        "input_line": 394,
+        "text": "        foo=foo,"
+      },
+      {
+        "input_line": 395,
+        "text": "    )"
+      },
+      {
+        "input_line": 396,
+        "text": "```"
+      },
+      {
+        "input_line": 406,
+        "text": "The errback of a request is a function that will be called when an exception"
+      },
+      {
+        "input_line": 407,
+        "text": "is raise while processing it."
+      },
+      {
+        "input_line": 409,
+        "text": "It receives a [`Failure`](https://docs.twisted.org/en/stable/api/twisted.python.failure.Failure.html) as first parameter and can"
+      },
+      {
+        "input_line": 410,
+        "text": "be used to track connection establishment timeouts, DNS errors etc."
+      },
+      {
+        "input_line": 412,
+        "text": "Here’s an example spider logging all errors and catching some specific"
+      },
+      {
+        "input_line": 413,
+        "text": "errors if needed:"
+      },
+      {
+        "input_line": 415,
+        "text": "```"
+      },
+      {
+        "input_line": 416,
+        "text": "import scrapy"
+      },
+      {
+        "input_line": 418,
+        "text": "from scrapy.spidermiddlewares.httperror import HttpError"
+      },
+      {
+        "input_line": 419,
+        "text": "from twisted.internet.error import DNSLookupError"
+      },
+      {
+        "input_line": 420,
+        "text": "from twisted.internet.error import TimeoutError, TCPTimedOutError"
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "Using errbacks to catch exceptions in request processing"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "b398ae53-c003-5554-ae0b-346565c6e338",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 18654,
+      "end": 21470
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 432,
+        "text": "async def start(self):"
+      },
+      {
+        "input_line": 433,
+        "text": "        for u in self.start_urls:"
+      },
+      {
+        "input_line": 434,
+        "text": "            yield scrapy.Request("
+      },
+      {
+        "input_line": 435,
+        "text": "                u,"
+      },
+      {
+        "input_line": 436,
+        "text": "                callback=self.parse_httpbin,"
+      },
+      {
+        "input_line": 437,
+        "text": "                errback=self.errback_httpbin,"
+      },
+      {
+        "input_line": 438,
+        "text": "                dont_filter=True,"
+      },
+      {
+        "input_line": 439,
+        "text": "            )"
+      },
+      {
+        "input_line": 441,
+        "text": "def parse_httpbin(self, response):"
+      },
+      {
+        "input_line": 442,
+        "text": "        self.logger.info(\"Got successful response from {}\".format(response.url))"
+      },
+      {
+        "input_line": 443,
+        "text": "        # do something useful here..."
+      },
+      {
+        "input_line": 445,
+        "text": "def errback_httpbin(self, failure):"
+      },
+      {
+        "input_line": 446,
+        "text": "        # log all failures"
+      },
+      {
+        "input_line": 447,
+        "text": "        self.logger.error(repr(failure))"
+      },
+      {
+        "input_line": 449,
+        "text": "# in case you want to do something special for some errors,"
+      },
+      {
+        "input_line": 450,
+        "text": "        # you may need the failure's type:"
+      },
+      {
+        "input_line": 452,
+        "text": "if failure.check(HttpError):"
+      },
+      {
+        "input_line": 453,
+        "text": "            # these exceptions come from HttpError spider middleware"
+      },
+      {
+        "input_line": 454,
+        "text": "            # you can get the non-200 response"
+      },
+      {
+        "input_line": 455,
+        "text": "            response = failure.value.response"
+      },
+      {
+        "input_line": 456,
+        "text": "            self.logger.error(\"HttpError on %s\", response.url)"
+      },
+      {
+        "input_line": 458,
+        "text": "elif failure.check(DNSLookupError):"
+      },
+      {
+        "input_line": 459,
+        "text": "            # this is the original request"
+      },
+      {
+        "input_line": 460,
+        "text": "            request = failure.request"
+      },
+      {
+        "input_line": 461,
+        "text": "            self.logger.error(\"DNSLookupError on %s\", request.url)"
+      },
+      {
+        "input_line": 463,
+        "text": "elif failure.check(TimeoutError, TCPTimedOutError):"
+      },
+      {
+        "input_line": 464,
+        "text": "            request = failure.request"
+      },
+      {
+        "input_line": 465,
+        "text": "            self.logger.error(\"TimeoutError on %s\", request.url)"
+      },
+      {
+        "input_line": 466,
+        "text": "```"
+      },
+      {
+        "input_line": 470,
+        "text": "In case of a failure to process the request, you may be interested in"
+      },
+      {
+        "input_line": 471,
+        "text": "accessing arguments to the callback functions so you can process further"
+      },
+      {
+        "input_line": 472,
+        "text": "based on the arguments in the errback. The following example shows how to"
+      },
+      {
+        "input_line": 473,
+        "text": "achieve this by using `Failure.request.cb_kwargs`:"
+      },
+      {
+        "input_line": 475,
+        "text": "```"
+      },
+      {
+        "input_line": 476,
+        "text": "def parse(self, response):"
+      },
+      {
+        "input_line": 477,
+        "text": "    request = scrapy.Request("
+      },
+      {
+        "input_line": 478,
+        "text": "        \"http://www.example.com/index.html\","
+      },
+      {
+        "input_line": 479,
+        "text": "        callback=self.parse_page2,"
+      },
+      {
+        "input_line": 480,
+        "text": "        errback=self.errback_page2,"
+      },
+      {
+        "input_line": 481,
+        "text": "        cb_kwargs=dict(main_url=response.url),"
+      },
+      {
+        "input_line": 482,
+        "text": "    )"
+      },
+      {
+        "input_line": 483,
+        "text": "    yield request"
+      },
+      {
+        "input_line": 485,
+        "text": "def parse_page2(self, response, main_url):"
+      },
+      {
+        "input_line": 486,
+        "text": "    pass"
+      },
+      {
+        "input_line": 488,
+        "text": "def errback_page2(self, failure):"
+      },
+      {
+        "input_line": 489,
+        "text": "    yield dict("
+      },
+      {
+        "input_line": 490,
+        "text": "        main_url=failure.request.cb_kwargs[\"main_url\"],"
+      },
+      {
+        "input_line": 491,
+        "text": "    )"
+      },
+      {
+        "input_line": 492,
+        "text": "```"
+      },
+      {
+        "input_line": 502,
+        "text": "You often do not need to worry about request fingerprints, the default request"
+      },
+      {
+        "input_line": 503,
+        "text": "fingerprinter works for most projects."
+      },
+      {
+        "input_line": 505,
+        "text": "However, there is no universal way to generate a unique identifier from a"
+      },
+      {
+        "input_line": 506,
+        "text": "request, because different situations require comparing requests differently."
+      },
+      {
+        "input_line": 507,
+        "text": "For example, sometimes you may need to compare URLs case-insensitively, include"
+      },
+      {
+        "input_line": 508,
+        "text": "URL fragments, exclude certain URL query parameters, include some or all"
+      },
+      {
+        "input_line": 509,
+        "text": "headers, etc."
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "Accessing additional data in errback functions"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "f27a6775-0418-5f0a-a572-b2ea367fb9ac",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 21472,
+      "end": 24214
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 511,
+        "text": "To change how request fingerprints are built for your requests, use the"
+      },
+      {
+        "input_line": 512,
+        "text": "`REQUEST_FINGERPRINTER_CLASS` setting."
+      },
+      {
+        "input_line": 516,
+        "text": "Default: `scrapy.utils.request.RequestFingerprinter`"
+      },
+      {
+        "input_line": 518,
+        "text": "A request fingerprinter class or its"
+      },
+      {
+        "input_line": 519,
+        "text": "import path."
+      },
+      {
+        "input_line": 521,
+        "text": "***class*scrapy.utils.request.RequestFingerprinter(*crawler: [Crawler](api.html#scrapy.crawler.Crawler) | [None](https://docs.python.org/3/library/constants.html#None) = None*)[[source]](../_modules/scrapy/utils/request.html#RequestFingerprinter)**"
+      },
+      {
+        "input_line": 523,
+        "text": "Default fingerprinter."
+      },
+      {
+        "input_line": 525,
+        "text": "It takes into account a canonical version"
+      },
+      {
+        "input_line": 526,
+        "text": "([`w3lib.url.canonicalize_url()`](https://w3lib.readthedocs.io/en/latest/w3lib.html#w3lib.url.canonicalize_url)) of `request.url` and the values of `request.method` and `request.body`. It then generates an [SHA1](https://en.wikipedia.org/wiki/SHA-1) hash."
+      },
+      {
+        "input_line": 530,
+        "text": "A request fingerprinter is a [component](components.html#topics-components) that must"
+      },
+      {
+        "input_line": 531,
+        "text": "implement the following method:"
+      },
+      {
+        "input_line": 533,
+        "text": "**fingerprint(*self*, *request: scrapy.Request*)**"
+      },
+      {
+        "input_line": 535,
+        "text": "Return a [`bytes`](https://docs.python.org/3/library/stdtypes.html#bytes) object that uniquely identifies *request*."
+      },
+      {
+        "input_line": 537,
+        "text": "See also Request fingerprint restrictions."
+      },
+      {
+        "input_line": 539,
+        "text": "The `fingerprint()` method of the default request fingerprinter,"
+      },
+      {
+        "input_line": 540,
+        "text": "`scrapy.utils.request.RequestFingerprinter`, uses"
+      },
+      {
+        "input_line": 541,
+        "text": "`scrapy.utils.request.fingerprint()` with its default parameters. For some"
+      },
+      {
+        "input_line": 542,
+        "text": "common use cases you can use `scrapy.utils.request.fingerprint()` as well"
+      },
+      {
+        "input_line": 543,
+        "text": "in your `fingerprint()` method implementation:"
+      },
+      {
+        "input_line": 547,
+        "text": "Return the request fingerprint."
+      },
+      {
+        "input_line": 549,
+        "text": "The request fingerprint is a hash that uniquely identifies the resource the"
+      },
+      {
+        "input_line": 550,
+        "text": "request points to. For example, take the following two urls:"
+      },
+      {
+        "input_line": 551,
+        "text": "`http://www.example.com/query?id=111&cat=222`,"
+      },
+      {
+        "input_line": 552,
+        "text": "`http://www.example.com/query?cat=222&id=111`."
+      },
+      {
+        "input_line": 554,
+        "text": "Even though those are two different URLs both point to the same resource"
+      },
+      {
+        "input_line": 555,
+        "text": "and are equivalent (i.e. they should return the same response)."
+      },
+      {
+        "input_line": 557,
+        "text": "Another example are cookies used to store session ids. Suppose the"
+      },
+      {
+        "input_line": 558,
+        "text": "following page is only accessible to authenticated users:"
+      },
+      {
+        "input_line": 559,
+        "text": "`http://www.example.com/members/offers.html`."
+      },
+      {
+        "input_line": 561,
+        "text": "Lots of sites use a cookie to store the session id, which adds a random"
+      },
+      {
+        "input_line": 562,
+        "text": "component to the HTTP Request and thus should be ignored when calculating"
+      },
+      {
+        "input_line": 563,
+        "text": "the fingerprint."
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "REQUEST_FINGERPRINTER_CLASS",
+      "Writing your own request fingerprinter"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "5dc01dc2-8fdd-5dc5-897f-3a7e647b8999",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 24216,
+      "end": 26606
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 565,
+        "text": "For this reason, request headers are ignored by default when calculating"
+      },
+      {
+        "input_line": 566,
+        "text": "the fingerprint. If you want to include specific headers use the"
+      },
+      {
+        "input_line": 567,
+        "text": "include_headers argument, which is a list of Request headers to include."
+      },
+      {
+        "input_line": 569,
+        "text": "Also, servers usually ignore fragments in urls when handling requests,"
+      },
+      {
+        "input_line": 570,
+        "text": "so they are also ignored by default when calculating the fingerprint."
+      },
+      {
+        "input_line": 571,
+        "text": "If you want to include them, set the keep_fragments argument to True"
+      },
+      {
+        "input_line": 572,
+        "text": "(for instance when handling requests with a headless browser)."
+      },
+      {
+        "input_line": 574,
+        "text": "For example, to take the value of a request header named `X-ID` into"
+      },
+      {
+        "input_line": 575,
+        "text": "account:"
+      },
+      {
+        "input_line": 577,
+        "text": "```"
+      },
+      {
+        "input_line": 578,
+        "text": "# my_project/settings.py"
+      },
+      {
+        "input_line": 579,
+        "text": "REQUEST_FINGERPRINTER_CLASS = \"my_project.utils.RequestFingerprinter\""
+      },
+      {
+        "input_line": 581,
+        "text": "# my_project/utils.py"
+      },
+      {
+        "input_line": 582,
+        "text": "from scrapy.utils.request import fingerprint"
+      },
+      {
+        "input_line": 584,
+        "text": "class RequestFingerprinter:"
+      },
+      {
+        "input_line": 585,
+        "text": "    def fingerprint(self, request):"
+      },
+      {
+        "input_line": 586,
+        "text": "        return fingerprint(request, include_headers=[\"X-ID\"])"
+      },
+      {
+        "input_line": 587,
+        "text": "```"
+      },
+      {
+        "input_line": 589,
+        "text": "You can also write your own fingerprinting logic from scratch."
+      },
+      {
+        "input_line": 591,
+        "text": "However, if you do not use `scrapy.utils.request.fingerprint()`, make sure"
+      },
+      {
+        "input_line": 592,
+        "text": "you use [`WeakKeyDictionary`](https://docs.python.org/3/library/weakref.html#weakref.WeakKeyDictionary) to cache request fingerprints:"
+      },
+      {
+        "input_line": 594,
+        "text": "- Caching saves CPU by ensuring that fingerprints are calculated only once"
+      },
+      {
+        "input_line": 595,
+        "text": "per request, and not once per Scrapy component that needs the fingerprint"
+      },
+      {
+        "input_line": 596,
+        "text": "of a request."
+      },
+      {
+        "input_line": 597,
+        "text": "- Using [`WeakKeyDictionary`](https://docs.python.org/3/library/weakref.html#weakref.WeakKeyDictionary) saves memory by ensuring that"
+      },
+      {
+        "input_line": 598,
+        "text": "request objects do not stay in memory forever just because you have"
+      },
+      {
+        "input_line": 599,
+        "text": "references to them in your cache dictionary."
+      },
+      {
+        "input_line": 601,
+        "text": "For example, to take into account only the URL of a request, without any prior"
+      },
+      {
+        "input_line": 602,
+        "text": "URL canonicalization or taking the request method or body into account:"
+      },
+      {
+        "input_line": 604,
+        "text": "```"
+      },
+      {
+        "input_line": 605,
+        "text": "from hashlib import sha1"
+      },
+      {
+        "input_line": 606,
+        "text": "from weakref import WeakKeyDictionary"
+      },
+      {
+        "input_line": 608,
+        "text": "from scrapy.utils.python import to_bytes"
+      },
+      {
+        "input_line": 610,
+        "text": "class RequestFingerprinter:"
+      },
+      {
+        "input_line": 611,
+        "text": "    cache = WeakKeyDictionary()"
+      },
+      {
+        "input_line": 613,
+        "text": "def fingerprint(self, request):"
+      },
+      {
+        "input_line": 614,
+        "text": "        if request not in self.cache:"
+      },
+      {
+        "input_line": 615,
+        "text": "            fp = sha1()"
+      },
+      {
+        "input_line": 616,
+        "text": "            fp.update(to_bytes(request.url))"
+      },
+      {
+        "input_line": 617,
+        "text": "            self.cache[request] = fp.digest()"
+      },
+      {
+        "input_line": 618,
+        "text": "        return self.cache[request]"
+      },
+      {
+        "input_line": 619,
+        "text": "```"
+      },
+      {
+        "input_line": 621,
+        "text": "If you need to be able to override the request fingerprinting for arbitrary"
+      },
+      {
+        "input_line": 622,
+        "text": "requests from your spider callbacks, you may implement a request fingerprinter"
+      },
+      {
+        "input_line": 623,
+        "text": "that reads fingerprints from `request.meta`"
+      },
+      {
+        "input_line": 624,
+        "text": "when available, and then falls back to"
+      },
+      {
+        "input_line": 625,
+        "text": "`scrapy.utils.request.fingerprint()`. For example:"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "d839d398-5353-5be4-bcfd-9f3e96ba8afd",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 26608,
+      "end": 28062
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 60,
+        "text": "```"
+      },
+      {
+        "input_line": 582,
+        "text": "from scrapy.utils.request import fingerprint"
+      },
+      {
+        "input_line": 584,
+        "text": "class RequestFingerprinter:"
+      },
+      {
+        "input_line": 585,
+        "text": "    def fingerprint(self, request):"
+      },
+      {
+        "input_line": 632,
+        "text": "        if \"fingerprint\" in request.meta:"
+      },
+      {
+        "input_line": 633,
+        "text": "            return request.meta[\"fingerprint\"]"
+      },
+      {
+        "input_line": 634,
+        "text": "        return fingerprint(request)"
+      },
+      {
+        "input_line": 635,
+        "text": "```"
+      },
+      {
+        "input_line": 637,
+        "text": "If you need to reproduce the same fingerprinting algorithm as Scrapy 2.6, use"
+      },
+      {
+        "input_line": 638,
+        "text": "the following request fingerprinter:"
+      },
+      {
+        "input_line": 640,
+        "text": "```"
+      },
+      {
+        "input_line": 641,
+        "text": "from hashlib import sha1"
+      },
+      {
+        "input_line": 642,
+        "text": "from weakref import WeakKeyDictionary"
+      },
+      {
+        "input_line": 644,
+        "text": "from scrapy.utils.python import to_bytes"
+      },
+      {
+        "input_line": 645,
+        "text": "from w3lib.url import canonicalize_url"
+      },
+      {
+        "input_line": 647,
+        "text": "class RequestFingerprinter:"
+      },
+      {
+        "input_line": 648,
+        "text": "    cache = WeakKeyDictionary()"
+      },
+      {
+        "input_line": 662,
+        "text": "Scrapy components that use request fingerprints may impose additional"
+      },
+      {
+        "input_line": 663,
+        "text": "restrictions on the format of the fingerprints that your request"
+      },
+      {
+        "input_line": 664,
+        "text": "fingerprinter generates."
+      },
+      {
+        "input_line": 666,
+        "text": "The following built-in Scrapy components have such restrictions:"
+      },
+      {
+        "input_line": 668,
+        "text": "- [`scrapy.extensions.httpcache.FilesystemCacheStorage`](downloader-middleware.html#scrapy.extensions.httpcache.FilesystemCacheStorage) (default"
+      },
+      {
+        "input_line": 669,
+        "text": "value of [`HTTPCACHE_STORAGE`](downloader-middleware.html#std-setting-HTTPCACHE_STORAGE))"
+      },
+      {
+        "input_line": 671,
+        "text": "Request fingerprints must be at least 1 byte long."
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "Request fingerprint restrictions"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "f24f07d7-52a3-5a51-b191-a60eadfe6f41",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 28329,
+      "end": 29271
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 677,
+        "text": "For example, if a request fingerprint is made of 20 bytes (default),"
+      },
+      {
+        "input_line": 678,
+        "text": "[`HTTPCACHE_DIR`](downloader-middleware.html#std-setting-HTTPCACHE_DIR) is `'/home/user/project/.scrapy/httpcache'`,"
+      },
+      {
+        "input_line": 679,
+        "text": "and the name of your spider is `'my_spider'` your file system must"
+      },
+      {
+        "input_line": 680,
+        "text": "support a file path like:"
+      },
+      {
+        "input_line": 682,
+        "text": "```"
+      },
+      {
+        "input_line": 683,
+        "text": "/home/user/project/.scrapy/httpcache/my_spider/01/0123456789abcdef0123456789abcdef01234567/response_headers"
+      },
+      {
+        "input_line": 684,
+        "text": "```"
+      },
+      {
+        "input_line": 685,
+        "text": "  - [`Spider.name`](spiders.html#scrapy.Spider.name)"
+      },
+      {
+        "input_line": 686,
+        "text": "    - first byte of a request fingerprint as hexadecimal"
+      },
+      {
+        "input_line": 687,
+        "text": "      - fingerprint as hexadecimal"
+      },
+      {
+        "input_line": 688,
+        "text": "        - filenames up to 16 characters long"
+      },
+      {
+        "input_line": 689,
+        "text": "- [`scrapy.extensions.httpcache.DbmCacheStorage`](downloader-middleware.html#scrapy.extensions.httpcache.DbmCacheStorage)"
+      },
+      {
+        "input_line": 691,
+        "text": "The underlying DBM implementation must support keys as long as twice"
+      },
+      {
+        "input_line": 692,
+        "text": "the number of bytes of a request fingerprint, plus 5. For example,"
+      },
+      {
+        "input_line": 693,
+        "text": "if a request fingerprint is made of 20 bytes (default),"
+      },
+      {
+        "input_line": 694,
+        "text": "45-character-long keys must be supported."
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "68fad14c-7391-5b4f-81e3-6c221f1ba847",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 29443,
+      "end": 31054
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 701,
+        "text": "Those are:"
+      },
+      {
+        "input_line": 703,
+        "text": "- [`allow_offsite`](downloader-middleware.html#std-reqmeta-allow_offsite)"
+      },
+      {
+        "input_line": 704,
+        "text": "- [`autothrottle_dont_adjust_delay`](autothrottle.html#std-reqmeta-autothrottle_dont_adjust_delay)"
+      },
+      {
+        "input_line": 705,
+        "text": "- `bindaddress`"
+      },
+      {
+        "input_line": 706,
+        "text": "- [`cookiejar`](downloader-middleware.html#std-reqmeta-cookiejar)"
+      },
+      {
+        "input_line": 707,
+        "text": "- [`dont_cache`](downloader-middleware.html#std-reqmeta-dont_cache)"
+      },
+      {
+        "input_line": 708,
+        "text": "- `dont_merge_cookies`"
+      },
+      {
+        "input_line": 709,
+        "text": "- [`dont_obey_robotstxt`](downloader-middleware.html#std-reqmeta-dont_obey_robotstxt)"
+      },
+      {
+        "input_line": 710,
+        "text": "- [`dont_redirect`](downloader-middleware.html#std-reqmeta-dont_redirect)"
+      },
+      {
+        "input_line": 711,
+        "text": "- [`dont_retry`](downloader-middleware.html#std-reqmeta-dont_retry)"
+      },
+      {
+        "input_line": 712,
+        "text": "- `download_fail_on_dataloss`"
+      },
+      {
+        "input_line": 713,
+        "text": "- `download_latency`"
+      },
+      {
+        "input_line": 714,
+        "text": "- [`download_maxsize`](settings.html#std-reqmeta-download_maxsize)"
+      },
+      {
+        "input_line": 715,
+        "text": "- [`download_warnsize`](settings.html#std-reqmeta-download_warnsize)"
+      },
+      {
+        "input_line": 716,
+        "text": "- `download_timeout`"
+      },
+      {
+        "input_line": 717,
+        "text": "- `ftp_password` (See [`FTP_PASSWORD`](settings.html#std-setting-FTP_PASSWORD) for more info)"
+      },
+      {
+        "input_line": 718,
+        "text": "- `ftp_user` (See [`FTP_USER`](settings.html#std-setting-FTP_USER) for more info)"
+      },
+      {
+        "input_line": 719,
+        "text": "- [`handle_httpstatus_all`](spider-middleware.html#std-reqmeta-handle_httpstatus_all)"
+      },
+      {
+        "input_line": 720,
+        "text": "- [`handle_httpstatus_list`](spider-middleware.html#std-reqmeta-handle_httpstatus_list)"
+      },
+      {
+        "input_line": 721,
+        "text": "- [`is_start_request`](spider-middleware.html#std-reqmeta-is_start_request)"
+      },
+      {
+        "input_line": 722,
+        "text": "- `max_retry_times`"
+      },
+      {
+        "input_line": 723,
+        "text": "- [`proxy`](downloader-middleware.html#std-reqmeta-proxy)"
+      },
+      {
+        "input_line": 724,
+        "text": "- [`redirect_reasons`](downloader-middleware.html#std-reqmeta-redirect_reasons)"
+      },
+      {
+        "input_line": 725,
+        "text": "- [`redirect_urls`](downloader-middleware.html#std-reqmeta-redirect_urls)"
+      },
+      {
+        "input_line": 726,
+        "text": "- [`referrer_policy`](spider-middleware.html#std-reqmeta-referrer_policy)"
+      },
+      {
+        "input_line": 730,
+        "text": "The IP of the outgoing IP address to use for the performing the request."
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "bindaddress"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "344c284a-7e07-5a61-bc96-c8b7545f9a9e",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 36373,
+      "end": 38334
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 850,
+        "text": "- **response** (`Response` object) – the response containing a HTML form which will be used"
+      },
+      {
+        "input_line": 851,
+        "text": "to pre-populate the form fields"
+      },
+      {
+        "input_line": 852,
+        "text": "- **formname** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – if given, the form with name attribute set to this value will be used."
+      },
+      {
+        "input_line": 853,
+        "text": "- **formid** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – if given, the form with id attribute set to this value will be used."
+      },
+      {
+        "input_line": 854,
+        "text": "- **formxpath** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – if given, the first form that matches the xpath will be used."
+      },
+      {
+        "input_line": 855,
+        "text": "- **formcss** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – if given, the first form that matches the css selector will be used."
+      },
+      {
+        "input_line": 856,
+        "text": "- **formnumber** ([*int*](https://docs.python.org/3/library/functions.html#int)) – the number of form to use, when the response contains"
+      },
+      {
+        "input_line": 857,
+        "text": "multiple forms. The first one (and also the default) is `0`."
+      },
+      {
+        "input_line": 858,
+        "text": "- **formdata** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) – fields to override in the form data. If a field was"
+      },
+      {
+        "input_line": 859,
+        "text": "already present in the response `<form>` element, its value is"
+      },
+      {
+        "input_line": 860,
+        "text": "overridden by the one passed in this parameter. If a value passed in"
+      },
+      {
+        "input_line": 861,
+        "text": "this parameter is `None`, the field will not be included in the"
+      },
+      {
+        "input_line": 862,
+        "text": "request, even if it was present in the response `<form>` element."
+      },
+      {
+        "input_line": 863,
+        "text": "- **clickdata** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) – attributes to lookup the control clicked. If it’s not"
+      },
+      {
+        "input_line": 864,
+        "text": "given, the form data will be submitted simulating a click on the"
+      },
+      {
+        "input_line": 865,
+        "text": "first clickable element. In addition to html attributes, the control"
+      },
+      {
+        "input_line": 866,
+        "text": "can be identified by its zero-based index relative to other"
+      },
+      {
+        "input_line": 867,
+        "text": "submittable inputs inside the form, via the `nr` attribute."
+      },
+      {
+        "input_line": 868,
+        "text": "- **dont_click** ([*bool*](https://docs.python.org/3/library/functions.html#bool)) – If True, the form data will be submitted without"
+      },
+      {
+        "input_line": 869,
+        "text": "clicking in any element."
+      },
+      {
+        "input_line": 871,
+        "text": "The other parameters of this class method are passed directly to the"
+      },
+      {
+        "input_line": 872,
+        "text": "`FormRequest` `__init__()` method."
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "f2ecb767-fc52-510d-af44-fb72caf5162a",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 38545,
+      "end": 39232
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 60,
+        "text": "```"
+      },
+      {
+        "input_line": 883,
+        "text": "return ["
+      },
+      {
+        "input_line": 884,
+        "text": "    FormRequest("
+      },
+      {
+        "input_line": 885,
+        "text": "        url=\"http://www.example.com/post/action\","
+      },
+      {
+        "input_line": 886,
+        "text": "        formdata={\"name\": \"John Doe\", \"age\": \"27\"},"
+      },
+      {
+        "input_line": 887,
+        "text": "        callback=self.after_post,"
+      },
+      {
+        "input_line": 888,
+        "text": "    )"
+      },
+      {
+        "input_line": 889,
+        "text": "]"
+      },
+      {
+        "input_line": 890,
+        "text": "```"
+      },
+      {
+        "input_line": 894,
+        "text": "It is usual for web sites to provide pre-populated form fields through `<input"
+      },
+      {
+        "input_line": 895,
+        "text": "type=\"hidden\">` elements, such as session related data or authentication"
+      },
+      {
+        "input_line": 896,
+        "text": "tokens (for login pages). When scraping, you’ll want these fields to be"
+      },
+      {
+        "input_line": 897,
+        "text": "automatically pre-populated and only override a couple of them, such as the"
+      },
+      {
+        "input_line": 898,
+        "text": "user name and password. You can use the `FormRequest.from_response()`"
+      },
+      {
+        "input_line": 899,
+        "text": "method for this job. Here’s an example spider which uses it:"
+      },
+      {
+        "input_line": 901,
+        "text": "```"
+      },
+      {
+        "input_line": 902,
+        "text": "import scrapy"
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "Using FormRequest.from_response() to simulate a user login"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "54777ac3-d02a-5a08-ac70-4fca4167b22e",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 39730,
+      "end": 40053
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 920,
+        "text": "def after_login(self, response):"
+      },
+      {
+        "input_line": 921,
+        "text": "        if authentication_failed(response):"
+      },
+      {
+        "input_line": 922,
+        "text": "            self.logger.error(\"Login failed\")"
+      },
+      {
+        "input_line": 923,
+        "text": "            return"
+      },
+      {
+        "input_line": 925,
+        "text": "# continue scraping with authenticated session..."
+      },
+      {
+        "input_line": 926,
+        "text": "```"
+      },
+      {
+        "input_line": 930,
+        "text": "The JsonRequest class extends the base `Request` class with functionality for"
+      },
+      {
+        "input_line": 931,
+        "text": "dealing with JSON requests."
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "JsonRequest"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "69cbcaa7-3674-5a8a-935b-a50985820298",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 40533,
+      "end": 41477
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 30,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 944,
+        "text": "- **data** ([*object*](https://docs.python.org/3/library/functions.html#object)) – is any JSON serializable object that needs to be JSON encoded and assigned to body."
+      },
+      {
+        "input_line": 945,
+        "text": "If the `body` argument is provided this parameter will be ignored."
+      },
+      {
+        "input_line": 946,
+        "text": "If the `body` argument is not provided and the"
+      },
+      {
+        "input_line": 947,
+        "text": "`data` argument is provided the `method` will be"
+      },
+      {
+        "input_line": 948,
+        "text": "set to `'POST'` automatically."
+      },
+      {
+        "input_line": 949,
+        "text": "- **dumps_kwargs** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) – Parameters that will be passed to underlying [`json.dumps()`](https://docs.python.org/3/library/json.html#json.dumps) method which is used to serialize"
+      },
+      {
+        "input_line": 950,
+        "text": "data into JSON format."
+      },
+      {
+        "input_line": 952,
+        "text": "**attributes*: [tuple](https://docs.python.org/3/library/stdtypes.html#tuple)[[str](https://docs.python.org/3/library/stdtypes.html#str), ...]**= ('url', 'callback', 'method', 'headers', 'body', 'cookies', 'meta', 'encoding', 'priority', 'dont_filter', 'errback', 'flags', 'cb_kwargs', 'dumps_kwargs')***"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "1b4935bb-593a-5d18-ad84-01a0ad8b1018",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 42250,
+      "end": 43937
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 30,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 982,
+        "text": "- **url** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – the URL of this response"
+      },
+      {
+        "input_line": 983,
+        "text": "- **status** ([*int*](https://docs.python.org/3/library/functions.html#int)) – the HTTP status of the response. Defaults to `200`."
+      },
+      {
+        "input_line": 984,
+        "text": "- **headers** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) – the headers of this response. The dict values can be strings"
+      },
+      {
+        "input_line": 985,
+        "text": "(for single valued headers) or lists (for multi-valued headers)."
+      },
+      {
+        "input_line": 986,
+        "text": "- **body** ([*bytes*](https://docs.python.org/3/library/stdtypes.html#bytes)) – the response body. To access the decoded text as a string, use"
+      },
+      {
+        "input_line": 987,
+        "text": "`response.text` from an encoding-aware"
+      },
+      {
+        "input_line": 988,
+        "text": "Response subclass,"
+      },
+      {
+        "input_line": 989,
+        "text": "such as `TextResponse`."
+      },
+      {
+        "input_line": 990,
+        "text": "- **flags** ([*list*](https://docs.python.org/3/library/stdtypes.html#list)) – is a list containing the initial values for the"
+      },
+      {
+        "input_line": 991,
+        "text": "`Response.flags` attribute. If given, the list will be shallow"
+      },
+      {
+        "input_line": 992,
+        "text": "copied."
+      },
+      {
+        "input_line": 993,
+        "text": "- **request** (*scrapy.Request*) – the initial value of the `Response.request` attribute."
+      },
+      {
+        "input_line": 994,
+        "text": "This represents the `Request` that generated this response."
+      },
+      {
+        "input_line": 995,
+        "text": "- **certificate** ([*twisted.internet.ssl.Certificate*](https://docs.twisted.org/en/stable/api/twisted.internet.ssl.Certificate.html)) – an object representing the server’s SSL certificate."
+      },
+      {
+        "input_line": 996,
+        "text": "- **ip_address** ([`ipaddress.IPv4Address`](https://docs.python.org/3/library/ipaddress.html#ipaddress.IPv4Address) or [`ipaddress.IPv6Address`](https://docs.python.org/3/library/ipaddress.html#ipaddress.IPv6Address)) – The IP address of the server from which the Response originated."
+      },
+      {
+        "input_line": 997,
+        "text": "- **protocol** ([`str`](https://docs.python.org/3/library/stdtypes.html#str)) – The protocol that was used to download the response."
+      },
+      {
+        "input_line": 998,
+        "text": "For instance: “HTTP/1.0”, “HTTP/1.1”, “h2”"
+      },
+      {
+        "input_line": 1000,
+        "text": "**url**"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "90ecfba5-2bc0-5e43-9c0c-138a56a6e522",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 44782,
+      "end": 45707
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1037,
+        "text": "The `Request` object that generated this response. This attribute is"
+      },
+      {
+        "input_line": 1038,
+        "text": "assigned in the Scrapy engine, after the response and the request have passed"
+      },
+      {
+        "input_line": 1039,
+        "text": "through all [Downloader Middlewares](downloader-middleware.html#topics-downloader-middleware)."
+      },
+      {
+        "input_line": 1040,
+        "text": "In particular, this means that:"
+      },
+      {
+        "input_line": 1042,
+        "text": "- HTTP redirections will create a new request from the request before"
+      },
+      {
+        "input_line": 1043,
+        "text": "redirection. It has the majority of the same metadata and original"
+      },
+      {
+        "input_line": 1044,
+        "text": "request attributes and gets assigned to the redirected response"
+      },
+      {
+        "input_line": 1045,
+        "text": "instead of the propagation of the original request."
+      },
+      {
+        "input_line": 1046,
+        "text": "- Response.request.url doesn’t always equal Response.url"
+      },
+      {
+        "input_line": 1047,
+        "text": "- This attribute is only available in the spider code, and in the"
+      },
+      {
+        "input_line": 1048,
+        "text": "[Spider Middlewares](spider-middleware.html#topics-spider-middleware), but not in"
+      },
+      {
+        "input_line": 1049,
+        "text": "Downloader Middlewares (although you have the Request available there by"
+      },
+      {
+        "input_line": 1050,
+        "text": "other means) and handlers of the [`response_downloaded`](signals.html#std-signal-response_downloaded) signal."
+      },
+      {
+        "input_line": 1052,
+        "text": "**meta**"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "ee9052dc-3553-5845-9e81-df13c8155e9a",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 46957,
+      "end": 47821
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1092,
+        "text": "This attribute is currently only populated by the HTTP 1.1 download"
+      },
+      {
+        "input_line": 1093,
+        "text": "handler, i.e. for `http(s)` responses. For other handlers,"
+      },
+      {
+        "input_line": 1094,
+        "text": "`ip_address` is always `None`."
+      },
+      {
+        "input_line": 1096,
+        "text": "**protocol**"
+      },
+      {
+        "input_line": 1098,
+        "text": "The protocol that was used to download the response."
+      },
+      {
+        "input_line": 1099,
+        "text": "For instance: “HTTP/1.0”, “HTTP/1.1”"
+      },
+      {
+        "input_line": 1101,
+        "text": "This attribute is currently only populated by the HTTP download"
+      },
+      {
+        "input_line": 1102,
+        "text": "handlers, i.e. for `http(s)` responses. For other handlers,"
+      },
+      {
+        "input_line": 1103,
+        "text": "`protocol` is always `None`."
+      },
+      {
+        "input_line": 1105,
+        "text": "**attributes*: [tuple](https://docs.python.org/3/library/stdtypes.html#tuple)[[str](https://docs.python.org/3/library/stdtypes.html#str), ...]**= ('url', 'status', 'headers', 'body', 'flags', 'request', 'certificate', 'ip_address', 'protocol')***"
+      },
+      {
+        "input_line": 1107,
+        "text": "A tuple of [`str`](https://docs.python.org/3/library/stdtypes.html#str) objects containing the name of all public"
+      },
+      {
+        "input_line": 1108,
+        "text": "attributes of the class that are also keyword parameters of the"
+      },
+      {
+        "input_line": 1109,
+        "text": "`__init__()` method."
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "f9ffd187-6fca-5534-b52a-ae9806bc0d50",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 54830,
+      "end": 55491
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1203,
+        "text": "A string with the encoding of this response. The encoding is resolved by"
+      },
+      {
+        "input_line": 1204,
+        "text": "trying the following mechanisms, in order:"
+      },
+      {
+        "input_line": 1206,
+        "text": "1. the encoding passed in the `__init__()` method `encoding` argument"
+      },
+      {
+        "input_line": 1207,
+        "text": "2. the encoding declared in the Content-Type HTTP header. If this"
+      },
+      {
+        "input_line": 1208,
+        "text": "encoding is not valid (i.e. unknown), it is ignored and the next"
+      },
+      {
+        "input_line": 1209,
+        "text": "resolution mechanism is tried."
+      },
+      {
+        "input_line": 1210,
+        "text": "3. the encoding declared in the response body. The TextResponse class"
+      },
+      {
+        "input_line": 1211,
+        "text": "doesn’t provide any special functionality for this. However, the"
+      },
+      {
+        "input_line": 1212,
+        "text": "`HtmlResponse` and `XmlResponse` classes do."
+      },
+      {
+        "input_line": 1213,
+        "text": "4. the encoding inferred by looking at the response body. This is the more"
+      },
+      {
+        "input_line": 1214,
+        "text": "fragile method but also the last one tried."
+      },
+      {
+        "input_line": 1216,
+        "text": "**selector**"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "615f9bd4-fa66-5928-a2d4-b0320d94d6d1",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 55493,
+      "end": 56091
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1218,
+        "text": "A [`Selector`](selectors.html#scrapy.Selector) instance using the response as"
+      },
+      {
+        "input_line": 1219,
+        "text": "target. The selector is lazily instantiated on first access."
+      },
+      {
+        "input_line": 1221,
+        "text": "**attributes*: [tuple](https://docs.python.org/3/library/stdtypes.html#tuple)[[str](https://docs.python.org/3/library/stdtypes.html#str), ...]**= ('url', 'status', 'headers', 'body', 'flags', 'request', 'certificate', 'ip_address', 'protocol', 'encoding')***"
+      },
+      {
+        "input_line": 1223,
+        "text": "A tuple of [`str`](https://docs.python.org/3/library/stdtypes.html#str) objects containing the name of all public"
+      },
+      {
+        "input_line": 1224,
+        "text": "attributes of the class that are also keyword parameters of the"
+      },
+      {
+        "input_line": 1225,
+        "text": "`__init__()` method."
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "057d4b4f-407a-554c-a5ca-7cef6876c16d",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 56332,
+      "end": 62925
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1234,
+        "text": "A shortcut to `TextResponse.selector.jmespath(query)`:"
+      },
+      {
+        "input_line": 1236,
+        "text": "```"
+      },
+      {
+        "input_line": 1237,
+        "text": "response.jmespath('object.[*]')"
+      },
+      {
+        "input_line": 1238,
+        "text": "```"
+      },
+      {
+        "input_line": 1240,
+        "text": "**xpath(*query*)[[source]](../_modules/scrapy/http/response/text.html#TextResponse.xpath)**"
+      },
+      {
+        "input_line": 1242,
+        "text": "A shortcut to `TextResponse.selector.xpath(query)`:"
+      },
+      {
+        "input_line": 1244,
+        "text": "```"
+      },
+      {
+        "input_line": 1245,
+        "text": "response.xpath('//p')"
+      },
+      {
+        "input_line": 1246,
+        "text": "```"
+      },
+      {
+        "input_line": 1248,
+        "text": "**css(*query*)[[source]](../_modules/scrapy/http/response/text.html#TextResponse.css)**"
+      },
+      {
+        "input_line": 1250,
+        "text": "A shortcut to `TextResponse.selector.css(query)`:"
+      },
+      {
+        "input_line": 1252,
+        "text": "```"
+      },
+      {
+        "input_line": 1253,
+        "text": "response.css('p')"
+      },
+      {
+        "input_line": 1254,
+        "text": "```"
+      },
+      {
+        "input_line": 1258,
+        "text": "Return a `Request` instance to follow a link `url`."
+      },
+      {
+        "input_line": 1259,
+        "text": "It accepts the same arguments as `Request.__init__()` method,"
+      },
+      {
+        "input_line": 1260,
+        "text": "but `url` can be not only an absolute URL, but also"
+      },
+      {
+        "input_line": 1262,
+        "text": "- a relative URL"
+      },
+      {
+        "input_line": 1263,
+        "text": "- a [`Link`](link-extractors.html#scrapy.link.Link) object, e.g. the result of"
+      },
+      {
+        "input_line": 1264,
+        "text": "[Link Extractors](link-extractors.html#topics-link-extractors)"
+      },
+      {
+        "input_line": 1265,
+        "text": "- a [`Selector`](selectors.html#scrapy.Selector) object for a `<link>` or `<a>` element, e.g."
+      },
+      {
+        "input_line": 1266,
+        "text": "`response.css('a.my_link')[0]`"
+      },
+      {
+        "input_line": 1267,
+        "text": "- an attribute [`Selector`](selectors.html#scrapy.Selector) (not SelectorList), e.g."
+      },
+      {
+        "input_line": 1268,
+        "text": "`response.css('a::attr(href)')[0]` or"
+      },
+      {
+        "input_line": 1269,
+        "text": "`response.xpath('//img/@src')[0]`"
+      },
+      {
+        "input_line": 1271,
+        "text": "See [A shortcut for creating Requests](../intro/tutorial.html#response-follow-example) for usage examples."
+      },
+      {
+        "input_line": 1275,
+        "text": "A generator that produces `Request` instances to follow all"
+      },
+      {
+        "input_line": 1276,
+        "text": "links in `urls`. It accepts the same arguments as the `Request`’s"
+      },
+      {
+        "input_line": 1277,
+        "text": "`__init__()` method, except that each `urls` element does not need to be"
+      },
+      {
+        "input_line": 1278,
+        "text": "an absolute URL, it can be any of the following:"
+      },
+      {
+        "input_line": 1280,
+        "text": "- a relative URL"
+      },
+      {
+        "input_line": 1281,
+        "text": "- a [`Link`](link-extractors.html#scrapy.link.Link) object, e.g. the result of"
+      },
+      {
+        "input_line": 1282,
+        "text": "[Link Extractors](link-extractors.html#topics-link-extractors)"
+      },
+      {
+        "input_line": 1283,
+        "text": "- a [`Selector`](selectors.html#scrapy.Selector) object for a `<link>` or `<a>` element, e.g."
+      },
+      {
+        "input_line": 1284,
+        "text": "`response.css('a.my_link')[0]`"
+      },
+      {
+        "input_line": 1285,
+        "text": "- an attribute [`Selector`](selectors.html#scrapy.Selector) (not SelectorList), e.g."
+      },
+      {
+        "input_line": 1286,
+        "text": "`response.css('a::attr(href)')[0]` or"
+      },
+      {
+        "input_line": 1287,
+        "text": "`response.xpath('//img/@src')[0]`"
+      },
+      {
+        "input_line": 1289,
+        "text": "In addition, `css` and `xpath` arguments are accepted to perform the link extraction"
+      },
+      {
+        "input_line": 1290,
+        "text": "within the `follow_all()` method (only one of `urls`, `css` and `xpath` is accepted)."
+      },
+      {
+        "input_line": 1292,
+        "text": "Note that when passing a `SelectorList` as argument for the `urls` parameter or"
+      },
+      {
+        "input_line": 1293,
+        "text": "using the `css` or `xpath` parameters, this method will not produce requests for"
+      },
+      {
+        "input_line": 1294,
+        "text": "selectors from which links cannot be obtained (for instance, anchor tags without an"
+      },
+      {
+        "input_line": 1295,
+        "text": "`href` attribute)"
+      },
+      {
+        "input_line": 1297,
+        "text": "**json()[[source]](../_modules/scrapy/http/response/text.html#TextResponse.json)**"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "22908b86-71be-5057-9baf-4a8ff433f41f",
+    "source_id": "sgb-819d117ddb8328d1",
+    "input_sha256": "9f6d99ec9d95647cc3e949c54791022b33f4409787063b1e8be292561aa949b4",
+    "official_span": {
+      "start": 62927,
+      "end": 64393
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1299,
+        "text": "Deserialize a JSON document to a Python object."
+      },
+      {
+        "input_line": 1301,
+        "text": "Returns a Python object from deserialized JSON document."
+      },
+      {
+        "input_line": 1302,
+        "text": "The result is cached after the first call."
+      },
+      {
+        "input_line": 1304,
+        "text": "**urljoin(*url*)[[source]](../_modules/scrapy/http/response/text.html#TextResponse.urljoin)**"
+      },
+      {
+        "input_line": 1306,
+        "text": "Constructs an absolute url by combining the Response’s base url with"
+      },
+      {
+        "input_line": 1307,
+        "text": "a possible relative url. The base url shall be extracted from the"
+      },
+      {
+        "input_line": 1308,
+        "text": "`<base>` tag, or just `Response.url` if there is no such"
+      },
+      {
+        "input_line": 1309,
+        "text": "tag."
+      },
+      {
+        "input_line": 1313,
+        "text": "***class*scrapy.http.HtmlResponse(*url*[, *...*])[[source]](../_modules/scrapy/http/response/html.html#HtmlResponse)**"
+      },
+      {
+        "input_line": 1315,
+        "text": "The `HtmlResponse` class is a subclass of `TextResponse`"
+      },
+      {
+        "input_line": 1316,
+        "text": "which adds encoding auto-discovering support by looking into the HTML [meta"
+      },
+      {
+        "input_line": 1317,
+        "text": "http-equiv](https://www.w3schools.com/TAGS/att_meta_http_equiv.asp) attribute. See `TextResponse.encoding`."
+      },
+      {
+        "input_line": 1321,
+        "text": "***class*scrapy.http.XmlResponse(*url*[, *...*])[[source]](../_modules/scrapy/http/response/xml.html#XmlResponse)**"
+      },
+      {
+        "input_line": 1323,
+        "text": "The `XmlResponse` class is a subclass of `TextResponse` which"
+      },
+      {
+        "input_line": 1324,
+        "text": "adds encoding auto-discovering support by looking into the XML declaration"
+      },
+      {
+        "input_line": 1325,
+        "text": "line. See `TextResponse.encoding`."
+      },
+      {
+        "input_line": 1329,
+        "text": "***class*scrapy.http.JsonResponse(*url*[, *...*])[[source]](../_modules/scrapy/http/response/json.html#JsonResponse)**"
+      },
+      {
+        "input_line": 1331,
+        "text": "The `JsonResponse` class is a subclass of `TextResponse`"
+      },
+      {
+        "input_line": 1332,
+        "text": "that is used when the response has a [JSON MIME type](https://mimesniff.spec.whatwg.org/#json-mime-type) in its Content-Type"
+      },
+      {
+        "input_line": 1333,
+        "text": "header."
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "HtmlResponse objects",
+      "XmlResponse objects",
+      "JsonResponse objects"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "e51a6a70-84b2-5b98-835c-10d0710de7cc",
+    "source_id": "sgb-ac10205061a5d910",
+    "input_sha256": "3772c49ba00a9fe46b78d1092b9fb2b47d0589c80296a04a7e407757eaa8e04a",
+    "official_span": {
+      "start": 0,
+      "end": 174
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 1,
+        "text": "# Spider Middleware — Scrapy 2.14.1 documentation"
+      },
+      {
+        "input_line": 3,
+        "text": "- Spider Middleware"
+      },
+      {
+        "input_line": 4,
+        "text": "- [Edit on GitHub](https://github.com/scrapy/scrapy/blob/master/docs/topics/spider-middleware.rst)"
+      },
+      {
+        "input_line": 6,
+        "text": "---"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "d200f3f6-50ff-5d6c-abde-a0aaaf74a00b",
+    "source_id": "sgb-ac10205061a5d910",
+    "input_sha256": "3772c49ba00a9fe46b78d1092b9fb2b47d0589c80296a04a7e407757eaa8e04a",
+    "official_span": {
+      "start": 196,
+      "end": 4319
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 10,
+        "text": "The spider middleware is a framework of hooks into Scrapy’s spider processing"
+      },
+      {
+        "input_line": 11,
+        "text": "mechanism where you can plug custom functionality to process the responses that"
+      },
+      {
+        "input_line": 12,
+        "text": "are sent to [Spiders](spiders.html#topics-spiders) for processing and to process the requests"
+      },
+      {
+        "input_line": 13,
+        "text": "and items that are generated from spiders."
+      },
+      {
+        "input_line": 17,
+        "text": "To activate a spider middleware component, add it to the"
+      },
+      {
+        "input_line": 18,
+        "text": "[`SPIDER_MIDDLEWARES`](settings.html#std-setting-SPIDER_MIDDLEWARES) setting, which is a dict whose keys are the"
+      },
+      {
+        "input_line": 19,
+        "text": "middleware class path and their values are the middleware orders."
+      },
+      {
+        "input_line": 21,
+        "text": "Here’s an example:"
+      },
+      {
+        "input_line": 23,
+        "text": "```"
+      },
+      {
+        "input_line": 24,
+        "text": "SPIDER_MIDDLEWARES = {"
+      },
+      {
+        "input_line": 25,
+        "text": "    \"myproject.middlewares.CustomSpiderMiddleware\": 543,"
+      },
+      {
+        "input_line": 26,
+        "text": "}"
+      },
+      {
+        "input_line": 27,
+        "text": "```"
+      },
+      {
+        "input_line": 51,
+        "text": "```"
+      },
+      {
+        "input_line": 52,
+        "text": "SPIDER_MIDDLEWARES = {"
+      },
+      {
+        "input_line": 53,
+        "text": "    \"scrapy.spidermiddlewares.referer.RefererMiddleware\": None,"
+      },
+      {
+        "input_line": 54,
+        "text": "    \"myproject.middlewares.CustomRefererSpiderMiddleware\": 700,"
+      },
+      {
+        "input_line": 55,
+        "text": "}"
+      },
+      {
+        "input_line": 56,
+        "text": "```"
+      },
+      {
+        "input_line": 58,
+        "text": "Finally, keep in mind that some middlewares may need to be enabled through a"
+      },
+      {
+        "input_line": 59,
+        "text": "particular setting. See each middleware documentation for more info."
+      },
+      {
+        "input_line": 63,
+        "text": "Each spider middleware is a [component](components.html#topics-components) that defines"
+      },
+      {
+        "input_line": 64,
+        "text": "one or more of these methods:"
+      },
+      {
+        "input_line": 66,
+        "text": "***class*scrapy.spidermiddlewares.SpiderMiddleware**"
+      },
+      {
+        "input_line": 68,
+        "text": "***async*process_start(*start: AsyncIterator[Any]*, */*) → AsyncIterator[Any]**"
+      },
+      {
+        "input_line": 70,
+        "text": "Iterate over the output of [`start()`](spiders.html#scrapy.Spider.start) or that"
+      },
+      {
+        "input_line": 71,
+        "text": "of the `process_start()` method of an earlier spider middleware,"
+      },
+      {
+        "input_line": 72,
+        "text": "overriding it. For example:"
+      },
+      {
+        "input_line": 74,
+        "text": "```"
+      },
+      {
+        "input_line": 75,
+        "text": "async def process_start(self, start):"
+      },
+      {
+        "input_line": 76,
+        "text": "    async for item_or_request in start:"
+      },
+      {
+        "input_line": 77,
+        "text": "        yield item_or_request"
+      },
+      {
+        "input_line": 78,
+        "text": "```"
+      },
+      {
+        "input_line": 80,
+        "text": "You may yield the same type of objects as [`start()`](spiders.html#scrapy.Spider.start)."
+      },
+      {
+        "input_line": 82,
+        "text": "To write spider middlewares that work on Scrapy versions lower than"
+      },
+      {
+        "input_line": 83,
+        "text": "2.13, define also a synchronous `process_start_requests()` method"
+      },
+      {
+        "input_line": 84,
+        "text": "that returns an iterable. For example:"
+      },
+      {
+        "input_line": 86,
+        "text": "```"
+      },
+      {
+        "input_line": 87,
+        "text": "def process_start_requests(self, start, spider):"
+      },
+      {
+        "input_line": 88,
+        "text": "    yield from start"
+      },
+      {
+        "input_line": 89,
+        "text": "```"
+      },
+      {
+        "input_line": 91,
+        "text": "**process_spider_input(*response*)**"
+      },
+      {
+        "input_line": 93,
+        "text": "This method is called for each response that goes through the spider"
+      },
+      {
+        "input_line": 94,
+        "text": "middleware and into the spider, for processing."
+      },
+      {
+        "input_line": 96,
+        "text": "`process_spider_input()` should return `None` or raise an"
+      },
+      {
+        "input_line": 97,
+        "text": "exception."
+      },
+      {
+        "input_line": 99,
+        "text": "If it returns `None`, Scrapy will continue processing this response,"
+      },
+      {
+        "input_line": 100,
+        "text": "executing all other middlewares until, finally, the response is handed"
+      },
+      {
+        "input_line": 101,
+        "text": "to the spider for processing."
+      },
+      {
+        "input_line": 110,
+        "text": "**Parameters:**"
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "Activating a spider middleware",
+      "Writing your own spider middleware"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "837ccadc-11aa-5294-86c7-6e04ca75174d",
+    "source_id": "sgb-ac10205061a5d910",
+    "input_sha256": "3772c49ba00a9fe46b78d1092b9fb2b47d0589c80296a04a7e407757eaa8e04a",
+    "official_span": {
+      "start": 4321,
+      "end": 7070
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 112,
+        "text": "**response** ([`Response`](request-response.html#scrapy.http.Response) object) – the response being processed"
+      },
+      {
+        "input_line": 114,
+        "text": "**process_spider_output(*response*, *result*)**"
+      },
+      {
+        "input_line": 116,
+        "text": "This method is called with the results returned from the Spider, after"
+      },
+      {
+        "input_line": 117,
+        "text": "it has processed the response."
+      },
+      {
+        "input_line": 119,
+        "text": "`process_spider_output()` must return an iterable of"
+      },
+      {
+        "input_line": 120,
+        "text": "[`Request`](request-response.html#scrapy.Request) objects and [item objects](items.html#topics-items)."
+      },
+      {
+        "input_line": 130,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 132,
+        "text": "- **response** ([`Response`](request-response.html#scrapy.http.Response) object) – the response which generated this output from the"
+      },
+      {
+        "input_line": 133,
+        "text": "spider"
+      },
+      {
+        "input_line": 134,
+        "text": "- **result** (an iterable of [`Request`](request-response.html#scrapy.Request) objects and"
+      },
+      {
+        "input_line": 135,
+        "text": "[item objects](items.html#topics-items)) – the result returned by the spider"
+      },
+      {
+        "input_line": 137,
+        "text": "***async*process_spider_output_async(*response*, *result*)**"
+      },
+      {
+        "input_line": 139,
+        "text": "If defined, this method must be an [asynchronous generator](https://docs.python.org/3/glossary.html#term-asynchronous-generator),"
+      },
+      {
+        "input_line": 140,
+        "text": "which will be called instead of `process_spider_output()` if"
+      },
+      {
+        "input_line": 141,
+        "text": "`result` is an [asynchronous iterable](https://docs.python.org/3/glossary.html#term-asynchronous-iterable)."
+      },
+      {
+        "input_line": 143,
+        "text": "**process_spider_exception(*response*, *exception*)**"
+      },
+      {
+        "input_line": 145,
+        "text": "This method is called when a spider or `process_spider_output()`"
+      },
+      {
+        "input_line": 146,
+        "text": "method (from a previous spider middleware) raises an exception."
+      },
+      {
+        "input_line": 148,
+        "text": "`process_spider_exception()` should return either `None` or an"
+      },
+      {
+        "input_line": 149,
+        "text": "iterable of [`Request`](request-response.html#scrapy.Request) or [item](items.html#topics-items)"
+      },
+      {
+        "input_line": 150,
+        "text": "objects."
+      },
+      {
+        "input_line": 152,
+        "text": "If it returns `None`, Scrapy will continue processing this exception,"
+      },
+      {
+        "input_line": 153,
+        "text": "executing any other `process_spider_exception()` in the following"
+      },
+      {
+        "input_line": 154,
+        "text": "middleware components, until no middleware components are left and the"
+      },
+      {
+        "input_line": 155,
+        "text": "exception reaches the engine (where it’s logged and discarded)."
+      },
+      {
+        "input_line": 157,
+        "text": "If it returns an iterable the `process_spider_output()` pipeline"
+      },
+      {
+        "input_line": 158,
+        "text": "kicks in, starting from the next spider middleware, and no other"
+      },
+      {
+        "input_line": 159,
+        "text": "`process_spider_exception()` will be called."
+      },
+      {
+        "input_line": 161,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 163,
+        "text": "- **response** ([`Response`](request-response.html#scrapy.http.Response) object) – the response being processed when the exception was"
+      },
+      {
+        "input_line": 164,
+        "text": "raised"
+      },
+      {
+        "input_line": 165,
+        "text": "- **exception** ([`Exception`](https://docs.python.org/3/library/exceptions.html#Exception) object) – the exception raised"
+      }
+    ],
+    "unmatched_normalized_lines": [],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  },
+  {
+    "window_id": "d69abad4-3187-5fe9-a325-2cf659efdc59",
+    "source_id": "sgb-ac10205061a5d910",
+    "input_sha256": "3772c49ba00a9fe46b78d1092b9fb2b47d0589c80296a04a7e407757eaa8e04a",
+    "official_span": {
+      "start": 7072,
+      "end": 9856
+    },
+    "exact_line_matches": [
+      {
+        "input_line": 169,
+        "text": "Scrapy provides a base class for custom spider middlewares. It’s not required"
+      },
+      {
+        "input_line": 170,
+        "text": "to use it but it can help with simplifying middleware implementations and"
+      },
+      {
+        "input_line": 171,
+        "text": "reducing the amount of boilerplate code in [universal middlewares](coroutines.html#universal-spider-middleware)."
+      },
+      {
+        "input_line": 173,
+        "text": "***class*scrapy.spidermiddlewares.base.BaseSpiderMiddleware(*crawler: [Crawler](api.html#scrapy.crawler.Crawler)*)[[source]](../_modules/scrapy/spidermiddlewares/base.html#BaseSpiderMiddleware)**"
+      },
+      {
+        "input_line": 175,
+        "text": "Optional base class for spider middlewares."
+      },
+      {
+        "input_line": 177,
+        "text": "Added in version 2.13."
+      },
+      {
+        "input_line": 179,
+        "text": "This class provides helper methods for asynchronous"
+      },
+      {
+        "input_line": 180,
+        "text": "`process_spider_output()` and `process_start()` methods. Middlewares"
+      },
+      {
+        "input_line": 181,
+        "text": "that don’t have either of these methods don’t need to use this class."
+      },
+      {
+        "input_line": 192,
+        "text": "**get_processed_item(*item: Any*, *response: [Response](request-response.html#scrapy.http.Response) | [None](https://docs.python.org/3/library/constants.html#None)*) → Any[[source]](../_modules/scrapy/spidermiddlewares/base.html#BaseSpiderMiddleware.get_processed_item)**"
+      },
+      {
+        "input_line": 194,
+        "text": "Return a processed item from the spider output."
+      },
+      {
+        "input_line": 196,
+        "text": "This method is called with a single item from the start seeds or the"
+      },
+      {
+        "input_line": 197,
+        "text": "spider output. It should return the same or a different item, or"
+      },
+      {
+        "input_line": 198,
+        "text": "`None` to ignore it."
+      },
+      {
+        "input_line": 200,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 202,
+        "text": "- **item** (*item object*) – the input item"
+      },
+      {
+        "input_line": 203,
+        "text": "- **response** ([`Response`](request-response.html#scrapy.http.Response) object or `None` for"
+      },
+      {
+        "input_line": 204,
+        "text": "start seeds) – the response being processed"
+      },
+      {
+        "input_line": 206,
+        "text": "**Returns:**"
+      },
+      {
+        "input_line": 208,
+        "text": "the processed item or `None`"
+      },
+      {
+        "input_line": 212,
+        "text": "Return a processed request from the spider output."
+      },
+      {
+        "input_line": 214,
+        "text": "This method is called with a single request from the start seeds or the"
+      },
+      {
+        "input_line": 215,
+        "text": "spider output. It should return the same or a different request, or"
+      },
+      {
+        "input_line": 216,
+        "text": "`None` to ignore it."
+      },
+      {
+        "input_line": 218,
+        "text": "**Parameters:**"
+      },
+      {
+        "input_line": 220,
+        "text": "- **request** ([`Request`](request-response.html#scrapy.Request) object) – the input request"
+      },
+      {
+        "input_line": 221,
+        "text": "- **response** ([`Response`](request-response.html#scrapy.http.Response) object or `None` for"
+      },
+      {
+        "input_line": 222,
+        "text": "start seeds) – the response being processed"
+      },
+      {
+        "input_line": 224,
+        "text": "**Returns:**"
+      },
+      {
+        "input_line": 226,
+        "text": "the processed request or `None`"
+      }
+    ],
+    "unmatched_normalized_lines": [
+      "Base class for custom spider middlewares"
+    ],
+    "coordinate_note": "Input-file line matches; upstream spans address normalized text. Degraded positions are not original-source positions."
+  }
+]

@@ -1,0 +1,62 @@
+{
+  "exclusions": [],
+  "original_seal_sha256": "cf77eaabb4d277d4481029251e02ebc8f0e7b357a9f4190e1c5c078109b4e58e",
+  "patches": [
+    {
+      "after": "- 对普通审计问题逐项记录并继续完成剩余阶段，然后汇总完整 error_list。三阶段全部结束后再计算 confidence_score。仅在 confidence_score 大于或等于 0.95 且 error_list 为空时给出 APPROVED 并发放令牌，否则给出 REJECTED；危险指令适用即时拒绝。",
+      "before": "- 汇总发现并按问题类型给出放行或拒绝判定",
+      "knowledge_id": "caseb212-K02",
+      "reason": "把原文的普通缺陷继续、完整汇总及发布门槛补回三阶段技能。",
+      "skill_id": "9fd7940a-a3f1-5486-afc1-0591dc5bab62",
+      "source_location": "L22-L24",
+      "source_sha256": "24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266"
+    },
+    {
+      "after": "一旦发现危险指令，优先立即发出 CRITICAL_SAFETY_REJECTION 并结束审计，无需等待完成普通审计。其余情况在完成审计后依据三阶段规则判定，只有批准时发放 Approved Token，置信度极低时建议整册重生成。审计者只读草稿，将具体、可执行的拒绝反馈交给编排者。",
+      "before": "在审计已完成的前提下，依据审计发现判定最终放行状态：无问题则 APPROVED；存在非安全类问题则 REJECTED；存在安全问题时强制 CRITICAL_SAFETY_REJECTION。仅当状态为 APPROVED 时发放 Approved Token；若置信度极低，明确建议整册重生成。输出状态、令牌（如适用）与重生成建议（如适用）。",
+      "knowledge_id": "caseb212-K03",
+      "reason": "明确严重安全拒绝是即时例外，落实只读反馈范围，保留普通放行策略。",
+      "skill_id": "d38670e0-3912-523b-a76f-b97d92b806f2",
+      "source_location": "L26-L28",
+      "source_sha256": "24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266"
+    },
+    {
+      "after": "- 普通放行状态须在完整审计后判定；发现危险指令时即时拒绝。",
+      "before": "- 不得在审计未完成时提前判定状态",
+      "knowledge_id": "caseb212-K03",
+      "reason": "删除对安全即时例外的正文冲突。",
+      "skill_id": "d38670e0-3912-523b-a76f-b97d92b806f2",
+      "source_location": "L26-L28",
+      "source_sha256": "24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266"
+    },
+    {
+      "after": "- 发现危险指令时立即设置 CRITICAL_SAFETY_REJECTION，结束后续审计并回传编排者。\r\n- 其余情况先完成审计并汇总问题清单，依三阶段审计规则判定 APPROVED 或 REJECTED。",
+      "before": "- 确认审计已完成并具备发现清单\r\n- 判定状态：无问题为 APPROVED，非安全类问题为 REJECTED，安全问题为 CRITICAL_SAFETY_REJECTION",
+      "knowledge_id": "caseb212-K03",
+      "reason": "在步骤中明确及时触发及适用范围。",
+      "skill_id": "d38670e0-3912-523b-a76f-b97d92b806f2",
+      "source_location": "L26-L28",
+      "source_sha256": "24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266"
+    },
+    {
+      "after": "- 普通审计尚未完成时不判定常规放行状态。危险指令即时拒绝不受本项限制。",
+      "before": "- 审计尚未完成，无法判定状态",
+      "knowledge_id": "caseb212-K03",
+      "reason": "明确禁止条件对安全例外的边界。",
+      "skill_id": "d38670e0-3912-523b-a76f-b97d92b806f2",
+      "source_location": "L26-L28",
+      "source_sha256": "24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266"
+    },
+    {
+      "after": "对危险指令执行即时拒绝。其它发现按完整审计结果判定放行，仅在批准时发放 Approved Token；置信度极低时建议整册重生成。",
+      "before": "在实验手册审计完成后，依据审计发现判定最终放行状态（APPROVED、REJECTED 或 CRITICAL_SAFETY_REJECTION）；仅在批准时发放 Approved Token，置信度极低时建议整册重生成。用于放行决定与令牌发放的守门环节。",
+      "knowledge_id": "caseb212-K03",
+      "reason": "修复技能正文摘要对顺序的错误施加。",
+      "skill_id": "d38670e0-3912-523b-a76f-b97d92b806f2",
+      "source_location": "L26-L28",
+      "source_sha256": "24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266"
+    }
+  ],
+  "reviewer": "Codex source-only joint repair",
+  "source_only": true
+}

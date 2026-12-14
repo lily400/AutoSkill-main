@@ -1,0 +1,2803 @@
+[
+  {
+    "support_id": "3207a877-9d4c-5f9a-9c25-353ef64ae019",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 51,
+      "end": 7502
+    },
+    "excerpt": "Bases: `Generic[T]`\n\n[`TypeAdapter`](../../concepts/type_adapter/)\n\nType adapters provide a flexible way to perform validation and serialization based on a Python type.\n\nA `TypeAdapter` instance exposes some of the functionality from `BaseModel` instance methods\nfor types that do not have such methods (such as dataclasses, primitive types, and more).\n\n**Note:** `TypeAdapter` instances are not types, and cannot be used as type annotations for fields.\n\nParameters:\n\nAttributes:\n\nCompatibility with `mypy`\n\nDepending on the type used, `mypy` might raise an error when instantiating a `TypeAdapter`. As a workaround, you can explicitly\nannotate your variable:\n\n```\nfrom typing import Union\n\nfrom pydantic import TypeAdapter\n\nta: TypeAdapter[Union[str, int]] = TypeAdapter(Union[str, int])  # type: ignore[arg-type]\n```\n\nNamespace management nuances and implementation details\n\nHere, we collect some notes on namespace management, and subtle differences from `BaseModel`:\n\nIt is expected that the `ns_resolver` passed to this function will have the correct\nnamespace for the type we're adapting. See the source code for `TypeAdapter.__init__`\nand `TypeAdapter.rebuild` for various ways to construct this namespace.\n\nThis works for the case where this function is called in a module that\nhas the target of forward references in its scope, but\ndoes not always work for more complex cases.\n\nFor example, take the following:\n\na.py\n```\nIntList = list[int]\nOuterDict = dict[str, 'IntList']\n```\n\nb.py\n```\nfrom a import OuterDict\n\nfrom pydantic import TypeAdapter\n\nIntList = int  # replaces the symbol the forward reference is looking for\nv = TypeAdapter(OuterDict)\nv({'x': 1})  # should fail but doesn't\n```\n\nIf `OuterDict` were a `BaseModel`, this would work because it would resolve\nthe forward reference within the `a.py` namespace.\nBut `TypeAdapter(OuterDict)` can't determine what module `OuterDict` came from.\n\nBut at the very least this behavior is *subtly* different from `BaseModel`'s.\n\nSource code in `pydantic/type_adapter.py`\n\n## rebuild\n```\nrebuild(\n    *,\n    force: bool = False,\n    raise_errors: bool = True,\n    _parent_namespace_depth: int = 2,\n    _types_namespace: MappingNamespace | None = None\n) -> bool | None\n```\n\nTry to rebuild the pydantic-core schema for the adapter's type.",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter 通用类型验证与序列化",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "为任意 Python 类型提供统一的验证与序列化入口",
+      "task_family": "类型验证与序列化",
+      "method_family": "TypeAdapter",
+      "stage": "验证/序列化执行",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "9cd5a239-3560-56ae-8295-1a39a85ae22d",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 0,
+      "paragraph_end": 30,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:32:33+00:00"
+  },
+  {
+    "support_id": "e5b27391-104a-5b12-ad83-6bdce14964bb",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 51,
+      "end": 7502
+    },
+    "excerpt": "Bases: `Generic[T]`\n\n[`TypeAdapter`](../../concepts/type_adapter/)\n\nType adapters provide a flexible way to perform validation and serialization based on a Python type.\n\nA `TypeAdapter` instance exposes some of the functionality from `BaseModel` instance methods\nfor types that do not have such methods (such as dataclasses, primitive types, and more).\n\n**Note:** `TypeAdapter` instances are not types, and cannot be used as type annotations for fields.\n\nParameters:\n\nAttributes:\n\nCompatibility with `mypy`\n\nDepending on the type used, `mypy` might raise an error when instantiating a `TypeAdapter`. As a workaround, you can explicitly\nannotate your variable:\n\n```\nfrom typing import Union\n\nfrom pydantic import TypeAdapter\n\nta: TypeAdapter[Union[str, int]] = TypeAdapter(Union[str, int])  # type: ignore[arg-type]\n```\n\nNamespace management nuances and implementation details\n\nHere, we collect some notes on namespace management, and subtle differences from `BaseModel`:\n\nIt is expected that the `ns_resolver` passed to this function will have the correct\nnamespace for the type we're adapting. See the source code for `TypeAdapter.__init__`\nand `TypeAdapter.rebuild` for various ways to construct this namespace.\n\nThis works for the case where this function is called in a module that\nhas the target of forward references in its scope, but\ndoes not always work for more complex cases.\n\nFor example, take the following:\n\na.py\n```\nIntList = list[int]\nOuterDict = dict[str, 'IntList']\n```\n\nb.py\n```\nfrom a import OuterDict\n\nfrom pydantic import TypeAdapter\n\nIntList = int  # replaces the symbol the forward reference is looking for\nv = TypeAdapter(OuterDict)\nv({'x': 1})  # should fail but doesn't\n```\n\nIf `OuterDict` were a `BaseModel`, this would work because it would resolve\nthe forward reference within the `a.py` namespace.\nBut `TypeAdapter(OuterDict)` can't determine what module `OuterDict` came from.\n\nBut at the very least this behavior is *subtly* different from `BaseModel`'s.\n\nSource code in `pydantic/type_adapter.py`\n\n## rebuild\n```\nrebuild(\n    *,\n    force: bool = False,\n    raise_errors: bool = True,\n    _parent_namespace_depth: int = 2,\n    _types_namespace: MappingNamespace | None = None\n) -> bool | None\n```\n\nTry to rebuild the pydantic-core schema for the adapter's type.",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter 命名空间与前向引用处理",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "确保前向引用在正确命名空间下被解析",
+      "task_family": "前向引用解析",
+      "method_family": "ns_resolver 命名空间管理",
+      "stage": "适配器构造",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "9cd5a239-3560-56ae-8295-1a39a85ae22d",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 0,
+      "paragraph_end": 30,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:32:33+00:00"
+  },
+  {
+    "support_id": "f073daaa-a578-56ac-8635-2a448694fa9f",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 51,
+      "end": 7502
+    },
+    "excerpt": "Bases: `Generic[T]`\n\n[`TypeAdapter`](../../concepts/type_adapter/)\n\nType adapters provide a flexible way to perform validation and serialization based on a Python type.\n\nA `TypeAdapter` instance exposes some of the functionality from `BaseModel` instance methods\nfor types that do not have such methods (such as dataclasses, primitive types, and more).\n\n**Note:** `TypeAdapter` instances are not types, and cannot be used as type annotations for fields.\n\nParameters:\n\nAttributes:\n\nCompatibility with `mypy`\n\nDepending on the type used, `mypy` might raise an error when instantiating a `TypeAdapter`. As a workaround, you can explicitly\nannotate your variable:\n\n```\nfrom typing import Union\n\nfrom pydantic import TypeAdapter\n\nta: TypeAdapter[Union[str, int]] = TypeAdapter(Union[str, int])  # type: ignore[arg-type]\n```\n\nNamespace management nuances and implementation details\n\nHere, we collect some notes on namespace management, and subtle differences from `BaseModel`:\n\nIt is expected that the `ns_resolver` passed to this function will have the correct\nnamespace for the type we're adapting. See the source code for `TypeAdapter.__init__`\nand `TypeAdapter.rebuild` for various ways to construct this namespace.\n\nThis works for the case where this function is called in a module that\nhas the target of forward references in its scope, but\ndoes not always work for more complex cases.\n\nFor example, take the following:\n\na.py\n```\nIntList = list[int]\nOuterDict = dict[str, 'IntList']\n```\n\nb.py\n```\nfrom a import OuterDict\n\nfrom pydantic import TypeAdapter\n\nIntList = int  # replaces the symbol the forward reference is looking for\nv = TypeAdapter(OuterDict)\nv({'x': 1})  # should fail but doesn't\n```\n\nIf `OuterDict` were a `BaseModel`, this would work because it would resolve\nthe forward reference within the `a.py` namespace.\nBut `TypeAdapter(OuterDict)` can't determine what module `OuterDict` came from.\n\nBut at the very least this behavior is *subtly* different from `BaseModel`'s.\n\nSource code in `pydantic/type_adapter.py`\n\n## rebuild\n```\nrebuild(\n    *,\n    force: bool = False,\n    raise_errors: bool = True,\n    _parent_namespace_depth: int = 2,\n    _types_namespace: MappingNamespace | None = None\n) -> bool | None\n```\n\nTry to rebuild the pydantic-core schema for the adapter's type.",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter.rebuild 重建 schema",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "在类型或命名空间变化后重建适配器 schema",
+      "task_family": "schema 重建",
+      "method_family": "TypeAdapter.rebuild",
+      "stage": "schema 维护",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "9cd5a239-3560-56ae-8295-1a39a85ae22d",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 0,
+      "paragraph_end": 30,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:32:33+00:00"
+  },
+  {
+    "support_id": "cf7f4eec-dbc8-573e-8d94-34a4be7ba48f",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 51,
+      "end": 7502
+    },
+    "excerpt": "Bases: `Generic[T]`\n\n[`TypeAdapter`](../../concepts/type_adapter/)\n\nType adapters provide a flexible way to perform validation and serialization based on a Python type.\n\nA `TypeAdapter` instance exposes some of the functionality from `BaseModel` instance methods\nfor types that do not have such methods (such as dataclasses, primitive types, and more).\n\n**Note:** `TypeAdapter` instances are not types, and cannot be used as type annotations for fields.\n\nParameters:\n\nAttributes:\n\nCompatibility with `mypy`\n\nDepending on the type used, `mypy` might raise an error when instantiating a `TypeAdapter`. As a workaround, you can explicitly\nannotate your variable:\n\n```\nfrom typing import Union\n\nfrom pydantic import TypeAdapter\n\nta: TypeAdapter[Union[str, int]] = TypeAdapter(Union[str, int])  # type: ignore[arg-type]\n```\n\nNamespace management nuances and implementation details\n\nHere, we collect some notes on namespace management, and subtle differences from `BaseModel`:\n\nIt is expected that the `ns_resolver` passed to this function will have the correct\nnamespace for the type we're adapting. See the source code for `TypeAdapter.__init__`\nand `TypeAdapter.rebuild` for various ways to construct this namespace.\n\nThis works for the case where this function is called in a module that\nhas the target of forward references in its scope, but\ndoes not always work for more complex cases.\n\nFor example, take the following:\n\na.py\n```\nIntList = list[int]\nOuterDict = dict[str, 'IntList']\n```\n\nb.py\n```\nfrom a import OuterDict\n\nfrom pydantic import TypeAdapter\n\nIntList = int  # replaces the symbol the forward reference is looking for\nv = TypeAdapter(OuterDict)\nv({'x': 1})  # should fail but doesn't\n```\n\nIf `OuterDict` were a `BaseModel`, this would work because it would resolve\nthe forward reference within the `a.py` namespace.\nBut `TypeAdapter(OuterDict)` can't determine what module `OuterDict` came from.\n\nBut at the very least this behavior is *subtly* different from `BaseModel`'s.\n\nSource code in `pydantic/type_adapter.py`\n\n## rebuild\n```\nrebuild(\n    *,\n    force: bool = False,\n    raise_errors: bool = True,\n    _parent_namespace_depth: int = 2,\n    _types_namespace: MappingNamespace | None = None\n) -> bool | None\n```\n\nTry to rebuild the pydantic-core schema for the adapter's type.",
+    "relation_type": "support",
+    "confidence": 0.75,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter 与 mypy 类型标注兼容",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "解决 mypy 对 TypeAdapter 实例化的类型报错",
+      "task_family": "静态类型兼容",
+      "method_family": "显式类型标注",
+      "stage": "类型检查",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 4,
+      "window_id": "9cd5a239-3560-56ae-8295-1a39a85ae22d",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 0,
+      "paragraph_end": 30,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:32:33+00:00"
+  },
+  {
+    "support_id": "e2dafbe3-24f0-5993-873a-cd229cbc9a01",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 7504,
+      "end": 8804
+    },
+    "excerpt": "This may be necessary when one of the annotations is a ForwardRef which could not be resolved during\nthe initial attempt to build the schema, and automatic rebuilding fails.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `bool \\| None` | Returns `None` if the schema is already \"complete\" and rebuilding was not required. |\n| `bool \\| None` | If rebuilding *was* required, returns `True` if rebuilding was successful, otherwise `False`. |\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "support",
+    "confidence": 0.82,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter 模式重建与状态判定",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "重建 TypeAdapter 的 schema 并返回重建状态（None/True/False）",
+      "task_family": "schema 构建与解析",
+      "method_family": "TypeAdapter.rebuild",
+      "stage": "schema 重建",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "0ce0a5d4-9c3b-50d6-b7d1-7d742aa11490",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 31,
+      "paragraph_end": 36,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:33:00+00:00"
+  },
+  {
+    "support_id": "9644ae78-6450-5af8-b14d-72d5495eef16",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 11256,
+      "end": 17512
+    },
+    "excerpt": "## validate_python\n\nValidate a Python object against the model.\n\nParameters:\n\nWhen using `TypeAdapter` with a Pydantic `dataclass`, the use of the `from_attributes`\nargument is not supported.\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`\n\n## validate_json\n\n[JSON Parsing](../../concepts/json/#json-parsing)\n\nValidate a JSON string or bytes against the model.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter Python 对象验证",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "对内存中的 Python 对象执行类型验证并返回验证后的对象",
+      "task_family": "数据验证",
+      "method_family": "TypeAdapter 验证",
+      "stage": "验证执行",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "4ce05933-4465-592a-ad8f-0a9f788a89c7",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 19,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:33:14+00:00"
+  },
+  {
+    "support_id": "9c44bd63-e3b1-50d4-901f-cec6157a77ae",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 11256,
+      "end": 17512
+    },
+    "excerpt": "## validate_python\n\nValidate a Python object against the model.\n\nParameters:\n\nWhen using `TypeAdapter` with a Pydantic `dataclass`, the use of the `from_attributes`\nargument is not supported.\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`\n\n## validate_json\n\n[JSON Parsing](../../concepts/json/#json-parsing)\n\nValidate a JSON string or bytes against the model.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter JSON 验证",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "对 JSON 字符串或字节执行解析与类型验证并返回验证后的对象",
+      "task_family": "数据验证",
+      "method_family": "TypeAdapter 验证",
+      "stage": "验证执行",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "4ce05933-4465-592a-ad8f-0a9f788a89c7",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 19,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:33:14+00:00"
+  },
+  {
+    "support_id": "155581a1-918a-5b67-8fee-6ccb720ba275",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 11256,
+      "end": 17512
+    },
+    "excerpt": "## validate_python\n\nValidate a Python object against the model.\n\nParameters:\n\nWhen using `TypeAdapter` with a Pydantic `dataclass`, the use of the `from_attributes`\nargument is not supported.\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`\n\n## validate_json\n\n[JSON Parsing](../../concepts/json/#json-parsing)\n\nValidate a JSON string or bytes against the model.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "constraint",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter dataclass from_attributes 限制",
+      "asset_type": "safety_rule",
+      "granularity": "micro",
+      "asset_node_id": "safety_rule_node",
+      "asset_path": "family_root/safety_module/safety_rule_node",
+      "asset_level": 2,
+      "visible_role": "leaf",
+      "objective": "防止在 dataclass 场景误用 from_attributes 导致验证失败",
+      "task_family": "调用约束",
+      "method_family": "参数使用约束",
+      "stage": "调用前检查",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "4ce05933-4465-592a-ad8f-0a9f788a89c7",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 19,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:33:14+00:00"
+  },
+  {
+    "support_id": "45a27cbe-3509-5e74-ad91-ee49ff1666db",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 19768,
+      "end": 27331
+    },
+    "excerpt": "## validate_strings\n\nValidate object contains string data against the model.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`\n\n## get_default_value\n\n```\nget_default_value(\n    *,\n    strict: bool | None = None,\n    context: Any | None = None\n) -> Some[T] | None\n```\n\nGet the default value for the wrapped type.\n\nParameters:\n\n| Name | Type | Description | Default |\n| --- | --- | --- | --- |\n| `strict` | `bool \\| None` | Whether to strictly check types. | `None` |\n| `context` | `Any \\| None` | Additional context to pass to the validator. | `None` |\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `Some[T] \\| None` | The default value wrapped in a `Some` if there is one or None if not. |\n\nSource code in `pydantic/type_adapter.py`\n\n## dump_python\n\nDump an instance of the adapted type to a Python object.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `Any` | The serialized object. |\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter 类型验证与序列化工作流",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "对任意类型完成验证、默认值获取与 Python 对象序列化的统一流程",
+      "task_family": "类型适配与校验",
+      "method_family": "TypeAdapter",
+      "stage": "验证与序列化",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "22fc627c-fa85-5efe-b4d7-6d34e539a804",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 26,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:33:36+00:00"
+  },
+  {
+    "support_id": "1dd68308-638b-5768-9fbd-494188109741",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 19768,
+      "end": 27331
+    },
+    "excerpt": "## validate_strings\n\nValidate object contains string data against the model.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`\n\n## get_default_value\n\n```\nget_default_value(\n    *,\n    strict: bool | None = None,\n    context: Any | None = None\n) -> Some[T] | None\n```\n\nGet the default value for the wrapped type.\n\nParameters:\n\n| Name | Type | Description | Default |\n| --- | --- | --- | --- |\n| `strict` | `bool \\| None` | Whether to strictly check types. | `None` |\n| `context` | `Any \\| None` | Additional context to pass to the validator. | `None` |\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `Some[T] \\| None` | The default value wrapped in a `Some` if there is one or None if not. |\n\nSource code in `pydantic/type_adapter.py`\n\n## dump_python\n\nDump an instance of the adapted type to a Python object.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `Any` | The serialized object. |\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "support",
+    "confidence": 0.65,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "validate_strings 字符串数据校验",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "校验对象中的字符串数据并返回类型化对象",
+      "task_family": "字符串输入校验",
+      "method_family": "validate_strings",
+      "stage": "验证",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "22fc627c-fa85-5efe-b4d7-6d34e539a804",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 26,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:33:36+00:00"
+  },
+  {
+    "support_id": "5ba91538-e73a-5a65-b385-3916abd2ffaa",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 19768,
+      "end": 27331
+    },
+    "excerpt": "## validate_strings\n\nValidate object contains string data against the model.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`\n\n## get_default_value\n\n```\nget_default_value(\n    *,\n    strict: bool | None = None,\n    context: Any | None = None\n) -> Some[T] | None\n```\n\nGet the default value for the wrapped type.\n\nParameters:\n\n| Name | Type | Description | Default |\n| --- | --- | --- | --- |\n| `strict` | `bool \\| None` | Whether to strictly check types. | `None` |\n| `context` | `Any \\| None` | Additional context to pass to the validator. | `None` |\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `Some[T] \\| None` | The default value wrapped in a `Some` if there is one or None if not. |\n\nSource code in `pydantic/type_adapter.py`\n\n## dump_python\n\nDump an instance of the adapted type to a Python object.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `Any` | The serialized object. |\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "support",
+    "confidence": 0.65,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "get_default_value 默认值获取",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "返回被包装类型的默认值（Some 包装或 None）",
+      "task_family": "默认值解析",
+      "method_family": "get_default_value",
+      "stage": "配置解析",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "22fc627c-fa85-5efe-b4d7-6d34e539a804",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 26,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:33:36+00:00"
+  },
+  {
+    "support_id": "368d3f44-cb93-59e8-b377-6e20d5e0b272",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 19768,
+      "end": 27331
+    },
+    "excerpt": "## validate_strings\n\nValidate object contains string data against the model.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `T` | The validated object. |\n\nSource code in `pydantic/type_adapter.py`\n\n## get_default_value\n\n```\nget_default_value(\n    *,\n    strict: bool | None = None,\n    context: Any | None = None\n) -> Some[T] | None\n```\n\nGet the default value for the wrapped type.\n\nParameters:\n\n| Name | Type | Description | Default |\n| --- | --- | --- | --- |\n| `strict` | `bool \\| None` | Whether to strictly check types. | `None` |\n| `context` | `Any \\| None` | Additional context to pass to the validator. | `None` |\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `Some[T] \\| None` | The default value wrapped in a `Some` if there is one or None if not. |\n\nSource code in `pydantic/type_adapter.py`\n\n## dump_python\n\nDump an instance of the adapted type to a Python object.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `Any` | The serialized object. |\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "support",
+    "confidence": 0.65,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "dump_python 序列化为 Python 对象",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "将适配类型实例序列化为 Python 对象",
+      "task_family": "序列化",
+      "method_family": "dump_python",
+      "stage": "序列化",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 4,
+      "window_id": "22fc627c-fa85-5efe-b4d7-6d34e539a804",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 26,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:33:36+00:00"
+  },
+  {
+    "support_id": "e8c624f0-1c19-5eec-87fc-486e8febcedb",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 30165,
+      "end": 36602
+    },
+    "excerpt": "## dump_json\n\n[JSON Serialization](../../concepts/json/#json-serialization)\n\nSerialize an instance of the adapted type to JSON.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `bytes` | The JSON representation of the given instance as bytes. |\n\nSource code in `pydantic/type_adapter.py`\n\n## json_schema\n\nGenerate a JSON schema for the adapted type.\n\nParameters:",
+    "relation_type": "support",
+    "confidence": 0.82,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter JSON 序列化",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "将适配类型的实例序列化为 JSON bytes",
+      "task_family": "序列化",
+      "method_family": "TypeAdapter.dump_json",
+      "stage": "序列化输出",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "e8f5ac4d-8dcf-5710-8452-3cf1d3dbcf72",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 14,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:34:07+00:00"
+  },
+  {
+    "support_id": "5272bcfb-8a50-5eb8-bb83-44ea39f069d5",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 30165,
+      "end": 36602
+    },
+    "excerpt": "## dump_json\n\n[JSON Serialization](../../concepts/json/#json-serialization)\n\nSerialize an instance of the adapted type to JSON.\n\nParameters:\n\nReturns:\n\n| Type | Description |\n| --- | --- |\n| `bytes` | The JSON representation of the given instance as bytes. |\n\nSource code in `pydantic/type_adapter.py`\n\n## json_schema\n\nGenerate a JSON schema for the adapted type.\n\nParameters:",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter JSON Schema 生成",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "为适配类型生成 JSON schema",
+      "task_family": "schema 生成",
+      "method_family": "TypeAdapter.json_schema",
+      "stage": "schema 输出",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "e8f5ac4d-8dcf-5710-8452-3cf1d3dbcf72",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 14,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:34:07+00:00"
+  },
+  {
+    "support_id": "b1db74ac-8ed1-52dd-aea5-d9645fc2cf2f",
+    "doc_id": "1480ddac-4fa9-5ef0-8f28-cb063270a14f",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input001\\type_adapter.md",
+    "section": "# TypeAdapter",
+    "span": {
+      "start": 38018,
+      "end": 43207
+    },
+    "excerpt": "Returns:\n\n| Type | Description |\n| --- | --- |\n| `dict[str, Any]` | The JSON schema for the model as a dictionary. |\n\nSource code in `pydantic/type_adapter.py`\n\n## json_schemas\n\n`staticmethod`\n\nGenerate a JSON schema including definitions from multiple type adapters.\n\nParameters:\n\nReturns:\n\nSource code in `pydantic/type_adapter.py`",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input001\\type_adapter.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "多类型适配器合并生成 JSON Schema",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "为多个类型适配器生成合并的 JSON Schema 字典",
+      "task_family": "schema_generation",
+      "method_family": "type_adapter_json_schema",
+      "stage": "schema_export",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "7a569986-fc9d-5bbd-93d5-e7790898e2df",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 13,
+      "heading_path": [
+        "# TypeAdapter"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input001\\type_adapter.md"
+      ],
+      "subsection_headings": [
+        "## rebuild"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Bases: `Generic[T]`"
+    },
+    "created_at": "2026-10-29T12:34:13+00:00"
+  },
+  {
+    "support_id": "77d34e71-cff0-5411-ae46-b0f9b69e4aa9",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 219,
+      "end": 501
+    },
+    "excerpt": "This leads to some nuance around how to validate unions:\n\n- which member(s) of the union should you validate data against, and in which order?\n- which errors to raise when validation fails?\n\nValidating unions feels like adding another orthogonal dimension to the validation process.",
+    "relation_type": "support",
+    "confidence": 0.75,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合类型验证策略选择",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "为给定 Union 字段选定并落地合适的验证模式与顺序",
+      "task_family": "union_validation",
+      "method_family": "validation_mode_selection",
+      "stage": "schema_design",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "ee7f2d0c-24ca-56b0-8d20-df2271f2e72e",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 3,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:35:00+00:00"
+  },
+  {
+    "support_id": "5fbe051c-f043-5831-a470-19b3066e62fd",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 219,
+      "end": 501
+    },
+    "excerpt": "This leads to some nuance around how to validate unions:\n\n- which member(s) of the union should you validate data against, and in which order?\n- which errors to raise when validation fails?\n\nValidating unions feels like adding another orthogonal dimension to the validation process.",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "可辨识联合构造",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "通过判别字段将联合输入确定性映射到单一成员模型",
+      "task_family": "union_validation",
+      "method_family": "discriminated_union",
+      "stage": "schema_design",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "ee7f2d0c-24ca-56b0-8d20-df2271f2e72e",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 3,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:35:00+00:00"
+  },
+  {
+    "support_id": "f743b0ed-b607-57d4-b9c9-514137ec21c4",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 219,
+      "end": 501
+    },
+    "excerpt": "This leads to some nuance around how to validate unions:\n\n- which member(s) of the union should you validate data against, and in which order?\n- which errors to raise when validation fails?\n\nValidating unions feels like adding another orthogonal dimension to the validation process.",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合验证错误处理",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "在联合校验失败时产出可诊断的成员级错误汇总",
+      "task_family": "union_validation",
+      "method_family": "error_reporting",
+      "stage": "validation_debugging",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "ee7f2d0c-24ca-56b0-8d20-df2271f2e72e",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 3,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:35:00+00:00"
+  },
+  {
+    "support_id": "d0c06fe2-9590-55af-ab8d-851a0eaad670",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 503,
+      "end": 1228
+    },
+    "excerpt": "To solve these problems, Pydantic supports three fundamental approaches to validating unions:\n\n1. left to right mode - the simplest approach, each member of the union is tried in order and the first match is returned\n2. smart mode - similar to \"left to right mode\" members are tried in order; however, validation will proceed past the first match to attempt to find a better match, this is the default mode for most union validation\n3. discriminated unions - only one member of the union is tried, based on a discriminator\n\nIn general, we recommend using discriminated unions. They are both more performant and more predictable than untagged unions, as they allow you to control which member of the union to validate against.",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Pydantic 联合类型验证模式选择",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "为给定 Union 字段选择并落地最合适的验证模式",
+      "task_family": "union_validation",
+      "method_family": "validation_mode_selection",
+      "stage": "model_design",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "351aa98d-44a1-57e6-a3ee-cc5eca782a08",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 4,
+      "paragraph_end": 6,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:35:13+00:00"
+  },
+  {
+    "support_id": "6c2fad0c-9e40-5052-ba92-740efde6ca97",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 503,
+      "end": 1228
+    },
+    "excerpt": "To solve these problems, Pydantic supports three fundamental approaches to validating unions:\n\n1. left to right mode - the simplest approach, each member of the union is tried in order and the first match is returned\n2. smart mode - similar to \"left to right mode\" members are tried in order; however, validation will proceed past the first match to attempt to find a better match, this is the default mode for most union validation\n3. discriminated unions - only one member of the union is tried, based on a discriminator\n\nIn general, we recommend using discriminated unions. They are both more performant and more predictable than untagged unions, as they allow you to control which member of the union to validate against.",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "判别式联合类型建模",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "用判别器将 Union 收敛为单一成员验证",
+      "task_family": "union_validation",
+      "method_family": "discriminated_union",
+      "stage": "model_design",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "351aa98d-44a1-57e6-a3ee-cc5eca782a08",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 4,
+      "paragraph_end": 6,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:35:13+00:00"
+  },
+  {
+    "support_id": "5049d22a-6fe9-5db7-8251-12737823bd5c",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 3637,
+      "end": 4111
+    },
+    "excerpt": "print(User(id=123))  # (1)\n#> id=123\nprint(User(id='456'))  # (2)\n#> id=456\n```\n\n1. As expected the input is validated against the `int` member and the result is as expected.\n2. We're in lax mode and the numeric string `'123'` is valid as input to the first member of the union, `int`.\n Since that is tried first, we get the surprising result of `id` being an `int` instead of a `str`.\n\nUnion with left to right - unexpected results\n```\nfrom pydantic import BaseModel, Field",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合类型验证模式选择",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "为 Union 字段选定合适的验证模式并预测成员匹配结果",
+      "task_family": "union_validation",
+      "method_family": "validation_mode_selection",
+      "stage": "model_design",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "db1e3ff1-fed5-53fa-90a9-e1edf70a70b1",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 28,
+      "paragraph_end": 30,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:35:45+00:00"
+  },
+  {
+    "support_id": "a3944860-ad68-580f-9663-319dfeb7ddc9",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 3637,
+      "end": 4111
+    },
+    "excerpt": "print(User(id=123))  # (1)\n#> id=123\nprint(User(id='456'))  # (2)\n#> id=456\n```\n\n1. As expected the input is validated against the `int` member and the result is as expected.\n2. We're in lax mode and the numeric string `'123'` is valid as input to the first member of the union, `int`.\n Since that is tried first, we get the surprising result of `id` being an `int` instead of a `str`.\n\nUnion with left to right - unexpected results\n```\nfrom pydantic import BaseModel, Field",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "判别式联合配置",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "为联合类型配置判别器以实现确定性成员分派",
+      "task_family": "union_validation",
+      "method_family": "discriminated_union",
+      "stage": "model_design",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "db1e3ff1-fed5-53fa-90a9-e1edf70a70b1",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 28,
+      "paragraph_end": 30,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:35:45+00:00"
+  },
+  {
+    "support_id": "aaacb172-5eff-5d35-96ca-47b1658e4d0d",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 3637,
+      "end": 4111
+    },
+    "excerpt": "print(User(id=123))  # (1)\n#> id=123\nprint(User(id='456'))  # (2)\n#> id=456\n```\n\n1. As expected the input is validated against the `int` member and the result is as expected.\n2. We're in lax mode and the numeric string `'123'` is valid as input to the first member of the union, `int`.\n Since that is tried first, we get the surprising result of `id` being an `int` instead of a `str`.\n\nUnion with left to right - unexpected results\n```\nfrom pydantic import BaseModel, Field",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合验证错误诊断",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "从联合验证错误中定位成员失败原因",
+      "task_family": "union_validation",
+      "method_family": "error_diagnosis",
+      "stage": "debugging",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "db1e3ff1-fed5-53fa-90a9-e1edf70a70b1",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 28,
+      "paragraph_end": 30,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:35:45+00:00"
+  },
+  {
+    "support_id": "72955325-1557-5cac-9edb-386070dfd652",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 4191,
+      "end": 4748
+    },
+    "excerpt": "print(User(id=123))  # (1)\n#> id=123\nprint(User(id='456'))  # (2)\n#> id=456\n```\n\n1. As expected the input is validated against the `int` member and the result is as expected.\n2. We're in lax mode and the numeric string `'123'` is valid as input to the first member of the union, `int`.\n Since that is tried first, we get the surprising result of `id` being an `int` instead of a `str`.\n\nSmart Mode\nBecause of the potentially surprising results of `union_mode='left_to_right'`, in Pydantic >=2 the default mode for `Union` validation is `union_mode='smart'`.",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Union 验证模式选择",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "为 Union 字段选定并应用正确的验证模式，确保成员匹配结果符合预期",
+      "task_family": "union_validation",
+      "method_family": "validation_mode_configuration",
+      "stage": "model_definition",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "3581fe52-4599-5413-b10f-edc03300160f",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 32,
+      "paragraph_end": 34,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:37:26+00:00"
+  },
+  {
+    "support_id": "681acd89-d26c-54f3-bee3-59a24fd27852",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 4191,
+      "end": 4748
+    },
+    "excerpt": "print(User(id=123))  # (1)\n#> id=123\nprint(User(id='456'))  # (2)\n#> id=456\n```\n\n1. As expected the input is validated against the `int` member and the result is as expected.\n2. We're in lax mode and the numeric string `'123'` is valid as input to the first member of the union, `int`.\n Since that is tried first, we get the surprising result of `id` being an `int` instead of a `str`.\n\nSmart Mode\nBecause of the potentially surprising results of `union_mode='left_to_right'`, in Pydantic >=2 the default mode for `Union` validation is `union_mode='smart'`.",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "判别式联合建模",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "通过判别字段或 callable 判别器实现 Union 成员的确定性分派",
+      "task_family": "union_validation",
+      "method_family": "discriminated_union",
+      "stage": "model_definition",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "3581fe52-4599-5413-b10f-edc03300160f",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 32,
+      "paragraph_end": 34,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:37:26+00:00"
+  },
+  {
+    "support_id": "913df078-6dbf-5625-ab4d-6058ad2d837c",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 4191,
+      "end": 4748
+    },
+    "excerpt": "print(User(id=123))  # (1)\n#> id=123\nprint(User(id='456'))  # (2)\n#> id=456\n```\n\n1. As expected the input is validated against the `int` member and the result is as expected.\n2. We're in lax mode and the numeric string `'123'` is valid as input to the first member of the union, `int`.\n Since that is tried first, we get the surprising result of `id` being an `int` instead of a `str`.\n\nSmart Mode\nBecause of the potentially surprising results of `union_mode='left_to_right'`, in Pydantic >=2 the default mode for `Union` validation is `union_mode='smart'`.",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合验证错误诊断",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "从 Union 验证失败中提取并呈现各成员的具体错误信息",
+      "task_family": "union_validation",
+      "method_family": "error_diagnosis",
+      "stage": "validation_feedback",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "3581fe52-4599-5413-b10f-edc03300160f",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 32,
+      "paragraph_end": 34,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:37:26+00:00"
+  },
+  {
+    "support_id": "ddb5a859-8a37-5a07-ba37-e5711632559d",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 5220,
+      "end": 5479
+    },
+    "excerpt": "The smart mode algorithm uses two metrics to determine the best match for the input:\n\n1. The number of valid fields set (relevant for models, dataclasses, and typed dicts)\n2. The exactness of the match (relevant for all types)\n\n#### Number of valid fields set",
+    "relation_type": "support",
+    "confidence": 0.75,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Union 智能模式最佳匹配选择",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "为 Union 输入选出最佳匹配成员类型",
+      "task_family": "union_validation",
+      "method_family": "smart_mode_matching",
+      "stage": "validation",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "ba367efa-4d02-5717-9f0d-a3c389737578",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 38,
+      "paragraph_end": 40,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:38:01+00:00"
+  },
+  {
+    "support_id": "9de25644-c9e0-528e-b28b-f7a080217f8e",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 5220,
+      "end": 5479
+    },
+    "excerpt": "The smart mode algorithm uses two metrics to determine the best match for the input:\n\n1. The number of valid fields set (relevant for models, dataclasses, and typed dicts)\n2. The exactness of the match (relevant for all types)\n\n#### Number of valid fields set",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Union 有效字段数量评分",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "按有效字段数量为 Union 候选成员打分",
+      "task_family": "union_validation",
+      "method_family": "smart_mode_matching",
+      "stage": "validation",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "ba367efa-4d02-5717-9f0d-a3c389737578",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 38,
+      "paragraph_end": 40,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:38:01+00:00"
+  },
+  {
+    "support_id": "defed657-14f2-5c00-a89d-2894788f377e",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 5220,
+      "end": 5479
+    },
+    "excerpt": "The smart mode algorithm uses two metrics to determine the best match for the input:\n\n1. The number of valid fields set (relevant for models, dataclasses, and typed dicts)\n2. The exactness of the match (relevant for all types)\n\n#### Number of valid fields set",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Union 匹配精确度评分",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "按匹配精确度为 Union 候选成员打分",
+      "task_family": "union_validation",
+      "method_family": "smart_mode_matching",
+      "stage": "validation",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "ba367efa-4d02-5717-9f0d-a3c389737578",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 38,
+      "paragraph_end": 40,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:38:01+00:00"
+  },
+  {
+    "support_id": "c301af72-398f-531a-9878-c8c99598f85c",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 6097,
+      "end": 6574
+    },
+    "excerpt": "For `exactness`, Pydantic scores a match of a union member into one of the following three groups (from highest score to lowest score):\n\n- An exact type match, for example an `int` input to a `float | int` union validation is an exact type match for the `int` member\n- Validation would have succeeded in [`strict` mode](../strict_mode/)\n- Validation would have succeeded in lax mode\n\nThe union match which produced the highest exactness score will be considered the best match.",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Union 精确度匹配选择",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "按 exactness 评分规则选出联合类型的最佳匹配成员",
+      "task_family": "union_validation",
+      "method_family": "exactness_scoring",
+      "stage": "member_selection",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "c43db08d-7ca1-5eed-80aa-379421f265ca",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 46,
+      "paragraph_end": 48,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:38:07+00:00"
+  },
+  {
+    "support_id": "17e34fa8-2f15-5ea8-b24e-b8fe51dc20fb",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 6669,
+      "end": 7864
+    },
+    "excerpt": "`BaseModel`, `dataclass`, and `TypedDict`All other data types\n\n1. Union members are attempted left to right, with any successful matches scored into one of the three exactness categories described above,\nwith the valid fields set count also tallied.\n2. After all members have been evaluated, the member with the highest \"valid fields set\" count is returned.\n3. If there's a tie for the highest \"valid fields set\" count, the exactness score is used as a tiebreaker, and the member with the highest exactness score is returned.\n4. If validation failed on all the members, return all the errors.\n\n1. Union members are attempted left to right, with any successful matches scored into one of the three exactness categories described above.\n  - If validation succeeds with an exact type match, that member is returned immediately and following members will not be attempted.\n2. If validation succeeded on at least one member as a \"strict\" match, the leftmost of those \"strict\" matches is returned.\n3. If validation succeeded on at least one member in \"lax\" mode, the leftmost match is returned.\n4. Validation failed on all the members, return all the errors.\n\nPython 3.9 and abovePython 3.10 and above",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Union 智能模式成员选择",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "在 Union 验证中按有效字段数与精确度评分选出最佳匹配成员",
+      "task_family": "union_validation",
+      "method_family": "smart_mode_scoring",
+      "stage": "validation",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "8f85be2e-21b8-545e-9ff4-4a2457847fd2",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 50,
+      "paragraph_end": 53,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:38:31+00:00"
+  },
+  {
+    "support_id": "0e8f976f-b45d-550b-981a-803c25c3f0d7",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 6669,
+      "end": 7864
+    },
+    "excerpt": "`BaseModel`, `dataclass`, and `TypedDict`All other data types\n\n1. Union members are attempted left to right, with any successful matches scored into one of the three exactness categories described above,\nwith the valid fields set count also tallied.\n2. After all members have been evaluated, the member with the highest \"valid fields set\" count is returned.\n3. If there's a tie for the highest \"valid fields set\" count, the exactness score is used as a tiebreaker, and the member with the highest exactness score is returned.\n4. If validation failed on all the members, return all the errors.\n\n1. Union members are attempted left to right, with any successful matches scored into one of the three exactness categories described above.\n  - If validation succeeds with an exact type match, that member is returned immediately and following members will not be attempted.\n2. If validation succeeded on at least one member as a \"strict\" match, the leftmost of those \"strict\" matches is returned.\n3. If validation succeeded on at least one member in \"lax\" mode, the leftmost match is returned.\n4. Validation failed on all the members, return all the errors.\n\nPython 3.9 and abovePython 3.10 and above",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Union 左到右模式验证",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "按声明顺序与匹配严格度优先返回 Union 成员验证结果",
+      "task_family": "union_validation",
+      "method_family": "left_to_right_mode",
+      "stage": "validation",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "8f85be2e-21b8-545e-9ff4-4a2457847fd2",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 50,
+      "paragraph_end": 53,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:38:31+00:00"
+  },
+  {
+    "support_id": "a1732c83-a901-527a-a8ec-f2285346c703",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 6669,
+      "end": 7864
+    },
+    "excerpt": "`BaseModel`, `dataclass`, and `TypedDict`All other data types\n\n1. Union members are attempted left to right, with any successful matches scored into one of the three exactness categories described above,\nwith the valid fields set count also tallied.\n2. After all members have been evaluated, the member with the highest \"valid fields set\" count is returned.\n3. If there's a tie for the highest \"valid fields set\" count, the exactness score is used as a tiebreaker, and the member with the highest exactness score is returned.\n4. If validation failed on all the members, return all the errors.\n\n1. Union members are attempted left to right, with any successful matches scored into one of the three exactness categories described above.\n  - If validation succeeds with an exact type match, that member is returned immediately and following members will not be attempted.\n2. If validation succeeded on at least one member as a \"strict\" match, the leftmost of those \"strict\" matches is returned.\n3. If validation succeeded on at least one member in \"lax\" mode, the leftmost match is returned.\n4. Validation failed on all the members, return all the errors.\n\nPython 3.9 and abovePython 3.10 and above",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "判别式 Union 分派",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "依据判别器字段将输入路由到对应 Union 成员",
+      "task_family": "union_validation",
+      "method_family": "discriminated_union",
+      "stage": "validation",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "8f85be2e-21b8-545e-9ff4-4a2457847fd2",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 50,
+      "paragraph_end": 53,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:38:31+00:00"
+  },
+  {
+    "support_id": "5ba164cf-2ed9-5a1d-a09a-a3786f01b4a7",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 6669,
+      "end": 7864
+    },
+    "excerpt": "`BaseModel`, `dataclass`, and `TypedDict`All other data types\n\n1. Union members are attempted left to right, with any successful matches scored into one of the three exactness categories described above,\nwith the valid fields set count also tallied.\n2. After all members have been evaluated, the member with the highest \"valid fields set\" count is returned.\n3. If there's a tie for the highest \"valid fields set\" count, the exactness score is used as a tiebreaker, and the member with the highest exactness score is returned.\n4. If validation failed on all the members, return all the errors.\n\n1. Union members are attempted left to right, with any successful matches scored into one of the three exactness categories described above.\n  - If validation succeeds with an exact type match, that member is returned immediately and following members will not be attempted.\n2. If validation succeeded on at least one member as a \"strict\" match, the leftmost of those \"strict\" matches is returned.\n3. If validation succeeded on at least one member in \"lax\" mode, the leftmost match is returned.\n4. Validation failed on all the members, return all the errors.\n\nPython 3.9 and abovePython 3.10 and above",
+    "relation_type": "support",
+    "confidence": 0.75,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "Union 验证错误聚合",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "聚合所有 Union 成员的验证失败错误",
+      "task_family": "union_validation",
+      "method_family": "error_aggregation",
+      "stage": "error_reporting",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 4,
+      "window_id": "8f85be2e-21b8-545e-9ff4-4a2457847fd2",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 50,
+      "paragraph_end": 53,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:38:31+00:00"
+  },
+  {
+    "support_id": "4f767f91-968b-5e4c-abf0-6d02cf6dcf4b",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 10151,
+      "end": 13211
+    },
+    "excerpt": "To validate models based on that information you can set the same field - let's call it `my_discriminator` -\nin each of the models with a discriminated value, which is one (or many) `Literal` value(s).\nFor your `Union`, you can set the discriminator in its value: `Field(discriminator='my_discriminator')`.\n\nPython 3.9 and abovePython 3.10 and above\n\n```\nfrom typing import Literal, Union\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Cat(BaseModel):\n    pet_type: Literal['cat']\n    meows: int\n\nclass Dog(BaseModel):\n    pet_type: Literal['dog']\n    barks: float\n\nclass Lizard(BaseModel):\n    pet_type: Literal['reptile', 'lizard']\n    scales: bool\n\nclass Model(BaseModel):\n    pet: Union[Cat, Dog, Lizard] = Field(discriminator='pet_type')\n    n: int\n\n```\nfrom typing import Literal\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Cat(BaseModel):\n    pet_type: Literal['cat']\n    meows: int\n\nclass Dog(BaseModel):\n    pet_type: Literal['dog']\n    barks: float\n\nclass Lizard(BaseModel):\n    pet_type: Literal['reptile', 'lizard']\n    scales: bool\n\nclass Model(BaseModel):\n    pet: Cat | Dog | Lizard = Field(discriminator='pet_type')\n    n: int\n\nDiscriminated Unions with callable `Discriminator`\nAPI Documentation\n\n[`pydantic.types.Discriminator`](../../api/types/#pydantic.types.Discriminator)\n\nIn the case of a `Union` with multiple models, sometimes there isn't a single uniform field\nacross all models that you can use as a discriminator.\nThis is the perfect use case for a callable `Discriminator`.\n\nWhen you're designing callable discriminators, remember that you might have to account\nfor both `dict` and model type inputs. This pattern is similar to that of `mode='before'` validators,\nwhere you have to anticipate various forms of input.\n\nBut wait! You ask, I only anticipate passing in `dict` types, why do I need to account for models?\nPydantic uses callable discriminators for serialization as well, at which point the input to your callable is\nvery likely to be a model instance.\n\nIn the following examples, you'll see that the callable discriminators are designed to handle both `dict` and model inputs.\nIf you don't follow this practice, it's likely that you'll, in the best case, get warnings during serialization,\nand in the worst case, get runtime errors during validation.\n\nPython 3.9 and abovePython 3.10 and above",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "可调用 Discriminator 联合类型校验与序列化",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "用可调用 Discriminator 为无统一判别字段的 Union 实现可靠的成员选择与序列化",
+      "task_family": "联合类型校验",
+      "method_family": "可调用判别器",
+      "stage": "模型定义与校验",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "5a7a38ac-2888-523c-a72c-ce1cee17769b",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 23,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:39:04+00:00"
+  },
+  {
+    "support_id": "a5591d8c-37f2-5b97-a9dc-c14813a7f9f4",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 10151,
+      "end": 13211
+    },
+    "excerpt": "To validate models based on that information you can set the same field - let's call it `my_discriminator` -\nin each of the models with a discriminated value, which is one (or many) `Literal` value(s).\nFor your `Union`, you can set the discriminator in its value: `Field(discriminator='my_discriminator')`.\n\nPython 3.9 and abovePython 3.10 and above\n\n```\nfrom typing import Literal, Union\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Cat(BaseModel):\n    pet_type: Literal['cat']\n    meows: int\n\nclass Dog(BaseModel):\n    pet_type: Literal['dog']\n    barks: float\n\nclass Lizard(BaseModel):\n    pet_type: Literal['reptile', 'lizard']\n    scales: bool\n\nclass Model(BaseModel):\n    pet: Union[Cat, Dog, Lizard] = Field(discriminator='pet_type')\n    n: int\n\n```\nfrom typing import Literal\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Cat(BaseModel):\n    pet_type: Literal['cat']\n    meows: int\n\nclass Dog(BaseModel):\n    pet_type: Literal['dog']\n    barks: float\n\nclass Lizard(BaseModel):\n    pet_type: Literal['reptile', 'lizard']\n    scales: bool\n\nclass Model(BaseModel):\n    pet: Cat | Dog | Lizard = Field(discriminator='pet_type')\n    n: int\n\nDiscriminated Unions with callable `Discriminator`\nAPI Documentation\n\n[`pydantic.types.Discriminator`](../../api/types/#pydantic.types.Discriminator)\n\nIn the case of a `Union` with multiple models, sometimes there isn't a single uniform field\nacross all models that you can use as a discriminator.\nThis is the perfect use case for a callable `Discriminator`.\n\nWhen you're designing callable discriminators, remember that you might have to account\nfor both `dict` and model type inputs. This pattern is similar to that of `mode='before'` validators,\nwhere you have to anticipate various forms of input.\n\nBut wait! You ask, I only anticipate passing in `dict` types, why do I need to account for models?\nPydantic uses callable discriminators for serialization as well, at which point the input to your callable is\nvery likely to be a model instance.\n\nIn the following examples, you'll see that the callable discriminators are designed to handle both `dict` and model inputs.\nIf you don't follow this practice, it's likely that you'll, in the best case, get warnings during serialization,\nand in the worst case, get runtime errors during validation.\n\nPython 3.9 and abovePython 3.10 and above",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "基于 Literal 字段的判别联合配置",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "为共享判别字段的 Union 配置判别式校验",
+      "task_family": "联合类型校验",
+      "method_family": "判别联合",
+      "stage": "模型定义",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "5a7a38ac-2888-523c-a72c-ce1cee17769b",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 1,
+      "paragraph_end": 23,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:39:04+00:00"
+  },
+  {
+    "support_id": "4d19a66a-5ec4-54ce-973e-0d8892d6f00e",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 13213,
+      "end": 16127
+    },
+    "excerpt": "```\nfrom typing import Annotated, Any, Literal, Union\n\nfrom pydantic import BaseModel, Discriminator, Tag\n\nclass Pie(BaseModel):\n    time_to_cook: int\n    num_ingredients: int\n\nclass ApplePie(Pie):\n    fruit: Literal['apple'] = 'apple'\n\nclass PumpkinPie(Pie):\n    filling: Literal['pumpkin'] = 'pumpkin'\n\ndef get_discriminator_value(v: Any) -> str:\n    if isinstance(v, dict):\n        return v.get('fruit', v.get('filling'))\n    return getattr(v, 'fruit', getattr(v, 'filling', None))\n\nclass ThanksgivingDinner(BaseModel):\n    dessert: Annotated[\n        Union[\n            Annotated[ApplePie, Tag('apple')],\n            Annotated[PumpkinPie, Tag('pumpkin')],\n        ],\n        Discriminator(get_discriminator_value),\n    ]\n\napple_variation = ThanksgivingDinner.model_validate(\n    {'dessert': {'fruit': 'apple', 'time_to_cook': 60, 'num_ingredients': 8}}\n)\nprint(repr(apple_variation))\n\"\"\"\nThanksgivingDinner(dessert=ApplePie(time_to_cook=60, num_ingredients=8, fruit='apple'))\n\"\"\"\n\n```\nfrom typing import Annotated, Any, Literal\n\nfrom pydantic import BaseModel, Discriminator, Tag\n\nclass Pie(BaseModel):\n    time_to_cook: int\n    num_ingredients: int\n\nclass ApplePie(Pie):\n    fruit: Literal['apple'] = 'apple'\n\nclass PumpkinPie(Pie):\n    filling: Literal['pumpkin'] = 'pumpkin'\n\ndef get_discriminator_value(v: Any) -> str:\n    if isinstance(v, dict):\n        return v.get('fruit', v.get('filling'))\n    return getattr(v, 'fruit', getattr(v, 'filling', None))\n\nclass ThanksgivingDinner(BaseModel):\n    dessert: Annotated[\n        (\n            Annotated[ApplePie, Tag('apple')] |\n            Annotated[PumpkinPie, Tag('pumpkin')]\n        ),\n        Discriminator(get_discriminator_value),\n    ]\n\napple_variation = ThanksgivingDinner.model_validate(\n    {'dessert': {'fruit': 'apple', 'time_to_cook': 60, 'num_ingredients': 8}}\n)\nprint(repr(apple_variation))\n\"\"\"\nThanksgivingDinner(dessert=ApplePie(time_to_cook=60, num_ingredients=8, fruit='apple'))\n\"\"\"\n\n`Discriminator`s can also be used to validate `Union` types with combinations of models and primitive types.\n\nFor example:\n\nPython 3.9 and abovePython 3.10 and above\n\n```\nfrom typing import Annotated, Any, Union\n\nfrom pydantic import BaseModel, Discriminator, Tag, ValidationError",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "可调用 Discriminator 的联合类型校验",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "为 Union 类型配置可调用判别器，使验证能正确路由到匹配的成员模型",
+      "task_family": "union_validation",
+      "method_family": "discriminated_union",
+      "stage": "model_definition",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "c41f8962-340c-503e-affa-7471583a88a8",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 24,
+      "paragraph_end": 46,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:39:16+00:00"
+  },
+  {
+    "support_id": "706321d9-7bd7-5c1a-ae33-4e48724ef57e",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 13213,
+      "end": 16127
+    },
+    "excerpt": "```\nfrom typing import Annotated, Any, Literal, Union\n\nfrom pydantic import BaseModel, Discriminator, Tag\n\nclass Pie(BaseModel):\n    time_to_cook: int\n    num_ingredients: int\n\nclass ApplePie(Pie):\n    fruit: Literal['apple'] = 'apple'\n\nclass PumpkinPie(Pie):\n    filling: Literal['pumpkin'] = 'pumpkin'\n\ndef get_discriminator_value(v: Any) -> str:\n    if isinstance(v, dict):\n        return v.get('fruit', v.get('filling'))\n    return getattr(v, 'fruit', getattr(v, 'filling', None))\n\nclass ThanksgivingDinner(BaseModel):\n    dessert: Annotated[\n        Union[\n            Annotated[ApplePie, Tag('apple')],\n            Annotated[PumpkinPie, Tag('pumpkin')],\n        ],\n        Discriminator(get_discriminator_value),\n    ]\n\napple_variation = ThanksgivingDinner.model_validate(\n    {'dessert': {'fruit': 'apple', 'time_to_cook': 60, 'num_ingredients': 8}}\n)\nprint(repr(apple_variation))\n\"\"\"\nThanksgivingDinner(dessert=ApplePie(time_to_cook=60, num_ingredients=8, fruit='apple'))\n\"\"\"\n\n```\nfrom typing import Annotated, Any, Literal\n\nfrom pydantic import BaseModel, Discriminator, Tag\n\nclass Pie(BaseModel):\n    time_to_cook: int\n    num_ingredients: int\n\nclass ApplePie(Pie):\n    fruit: Literal['apple'] = 'apple'\n\nclass PumpkinPie(Pie):\n    filling: Literal['pumpkin'] = 'pumpkin'\n\ndef get_discriminator_value(v: Any) -> str:\n    if isinstance(v, dict):\n        return v.get('fruit', v.get('filling'))\n    return getattr(v, 'fruit', getattr(v, 'filling', None))\n\nclass ThanksgivingDinner(BaseModel):\n    dessert: Annotated[\n        (\n            Annotated[ApplePie, Tag('apple')] |\n            Annotated[PumpkinPie, Tag('pumpkin')]\n        ),\n        Discriminator(get_discriminator_value),\n    ]\n\napple_variation = ThanksgivingDinner.model_validate(\n    {'dessert': {'fruit': 'apple', 'time_to_cook': 60, 'num_ingredients': 8}}\n)\nprint(repr(apple_variation))\n\"\"\"\nThanksgivingDinner(dessert=ApplePie(time_to_cook=60, num_ingredients=8, fruit='apple'))\n\"\"\"\n\n`Discriminator`s can also be used to validate `Union` types with combinations of models and primitive types.\n\nFor example:\n\nPython 3.9 and abovePython 3.10 and above\n\n```\nfrom typing import Annotated, Any, Union\n\nfrom pydantic import BaseModel, Discriminator, Tag, ValidationError",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合类型校验模式选择",
+      "asset_type": "knowledge_reference",
+      "granularity": "session",
+      "asset_node_id": "knowledge_reference_node",
+      "asset_path": "family_root/knowledge_reference_node",
+      "asset_level": 1,
+      "visible_role": "leaf",
+      "objective": "为给定 Union 类型选择合适的校验模式",
+      "task_family": "union_validation",
+      "method_family": "validation_mode_selection",
+      "stage": "design",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "c41f8962-340c-503e-affa-7471583a88a8",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 24,
+      "paragraph_end": 46,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:39:16+00:00"
+  },
+  {
+    "support_id": "ff1105aa-fd46-5bc6-bc50-afc32e640419",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 16129,
+      "end": 19225
+    },
+    "excerpt": "def model_x_discriminator(v: Any) -> str:\n    if isinstance(v, int):\n        return 'int'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n    else:\n        # return None if the discriminator value isn't found\n        return None\n\nclass SpecialValue(BaseModel):\n    value: int\n\nclass DiscriminatedModel(BaseModel):\n    value: Annotated[\n        Union[\n            Annotated[int, Tag('int')],\n            Annotated['SpecialValue', Tag('model')],\n        ],\n        Discriminator(model_x_discriminator),\n    ]\n\nmodel_data = {'value': {'value': 1}}\nm = DiscriminatedModel.model_validate(model_data)\nprint(m)\n#> value=SpecialValue(value=1)\n\nint_data = {'value': 123}\nm = DiscriminatedModel.model_validate(int_data)\nprint(m)\n#> value=123\n\n1. Notice the callable discriminator function returns `None` if a discriminator value is not found.\n When `None` is returned, this `union_tag_not_found` error is raised.\n\n```\nfrom typing import Annotated, Any\n\nfrom pydantic import BaseModel, Discriminator, Tag, ValidationError\n\ndef model_x_discriminator(v: Any) -> str:\n    if isinstance(v, int):\n        return 'int'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n    else:\n        # return None if the discriminator value isn't found\n        return None\n\nclass SpecialValue(BaseModel):\n    value: int\n\nclass DiscriminatedModel(BaseModel):\n    value: Annotated[\n        (\n            Annotated[int, Tag('int')] |\n            Annotated['SpecialValue', Tag('model')]\n        ),\n        Discriminator(model_x_discriminator),\n    ]\n\nmodel_data = {'value': {'value': 1}}\nm = DiscriminatedModel.model_validate(model_data)\nprint(m)\n#> value=SpecialValue(value=1)\n\nint_data = {'value': 123}\nm = DiscriminatedModel.model_validate(int_data)\nprint(m)\n#> value=123\n\n1. Notice the callable discriminator function returns `None` if a discriminator value is not found.\n When `None` is returned, this `union_tag_not_found` error is raised.\n\nUsing the [annotated pattern](../fields/#the-annotated-pattern) can be handy to regroup\nthe `Union` and `discriminator` information. See the next example for more details.\n\nThere are a few ways to set a discriminator for a field, all varying slightly in syntax.\n\nFor `str` discriminators:\n\n```\nsome_field: Union[...] = Field(discriminator='my_discriminator')\nsome_field: Annotated[Union[...], Field(discriminator='my_discriminator')]\n```",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "可调用判别器联合类型验证",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "通过可调用判别函数为联合类型字段选择正确成员并完成验证",
+      "task_family": "联合类型验证",
+      "method_family": "判别器联合",
+      "stage": "字段类型定义与验证",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "257e920a-d586-5726-b3f2-fb562726b253",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 47,
+      "paragraph_end": 66,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:39:34+00:00"
+  },
+  {
+    "support_id": "051a0dcf-67bd-5235-8a38-5a9e60a138ff",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 16129,
+      "end": 19225
+    },
+    "excerpt": "def model_x_discriminator(v: Any) -> str:\n    if isinstance(v, int):\n        return 'int'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n    else:\n        # return None if the discriminator value isn't found\n        return None\n\nclass SpecialValue(BaseModel):\n    value: int\n\nclass DiscriminatedModel(BaseModel):\n    value: Annotated[\n        Union[\n            Annotated[int, Tag('int')],\n            Annotated['SpecialValue', Tag('model')],\n        ],\n        Discriminator(model_x_discriminator),\n    ]\n\nmodel_data = {'value': {'value': 1}}\nm = DiscriminatedModel.model_validate(model_data)\nprint(m)\n#> value=SpecialValue(value=1)\n\nint_data = {'value': 123}\nm = DiscriminatedModel.model_validate(int_data)\nprint(m)\n#> value=123\n\n1. Notice the callable discriminator function returns `None` if a discriminator value is not found.\n When `None` is returned, this `union_tag_not_found` error is raised.\n\n```\nfrom typing import Annotated, Any\n\nfrom pydantic import BaseModel, Discriminator, Tag, ValidationError\n\ndef model_x_discriminator(v: Any) -> str:\n    if isinstance(v, int):\n        return 'int'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n    else:\n        # return None if the discriminator value isn't found\n        return None\n\nclass SpecialValue(BaseModel):\n    value: int\n\nclass DiscriminatedModel(BaseModel):\n    value: Annotated[\n        (\n            Annotated[int, Tag('int')] |\n            Annotated['SpecialValue', Tag('model')]\n        ),\n        Discriminator(model_x_discriminator),\n    ]\n\nmodel_data = {'value': {'value': 1}}\nm = DiscriminatedModel.model_validate(model_data)\nprint(m)\n#> value=SpecialValue(value=1)\n\nint_data = {'value': 123}\nm = DiscriminatedModel.model_validate(int_data)\nprint(m)\n#> value=123\n\n1. Notice the callable discriminator function returns `None` if a discriminator value is not found.\n When `None` is returned, this `union_tag_not_found` error is raised.\n\nUsing the [annotated pattern](../fields/#the-annotated-pattern) can be handy to regroup\nthe `Union` and `discriminator` information. See the next example for more details.\n\nThere are a few ways to set a discriminator for a field, all varying slightly in syntax.\n\nFor `str` discriminators:\n\n```\nsome_field: Union[...] = Field(discriminator='my_discriminator')\nsome_field: Annotated[Union[...], Field(discriminator='my_discriminator')]\n```",
+    "relation_type": "constraint",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合类型判别失败错误处理",
+      "asset_type": "safety_rule",
+      "granularity": "micro",
+      "asset_node_id": "safety_rule_node",
+      "asset_path": "family_root/safety_module/safety_rule_node",
+      "asset_level": 2,
+      "visible_role": "leaf",
+      "objective": "在判别器无法确定标签时正确抛出并处理 union_tag_not_found 错误",
+      "task_family": "联合类型验证",
+      "method_family": "错误处理",
+      "stage": "验证失败处理",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "257e920a-d586-5726-b3f2-fb562726b253",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 47,
+      "paragraph_end": 66,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:39:34+00:00"
+  },
+  {
+    "support_id": "05e5f9fb-c7dc-5322-b5b1-5753f9c3e233",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 16129,
+      "end": 19225
+    },
+    "excerpt": "def model_x_discriminator(v: Any) -> str:\n    if isinstance(v, int):\n        return 'int'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n    else:\n        # return None if the discriminator value isn't found\n        return None\n\nclass SpecialValue(BaseModel):\n    value: int\n\nclass DiscriminatedModel(BaseModel):\n    value: Annotated[\n        Union[\n            Annotated[int, Tag('int')],\n            Annotated['SpecialValue', Tag('model')],\n        ],\n        Discriminator(model_x_discriminator),\n    ]\n\nmodel_data = {'value': {'value': 1}}\nm = DiscriminatedModel.model_validate(model_data)\nprint(m)\n#> value=SpecialValue(value=1)\n\nint_data = {'value': 123}\nm = DiscriminatedModel.model_validate(int_data)\nprint(m)\n#> value=123\n\n1. Notice the callable discriminator function returns `None` if a discriminator value is not found.\n When `None` is returned, this `union_tag_not_found` error is raised.\n\n```\nfrom typing import Annotated, Any\n\nfrom pydantic import BaseModel, Discriminator, Tag, ValidationError\n\ndef model_x_discriminator(v: Any) -> str:\n    if isinstance(v, int):\n        return 'int'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n    else:\n        # return None if the discriminator value isn't found\n        return None\n\nclass SpecialValue(BaseModel):\n    value: int\n\nclass DiscriminatedModel(BaseModel):\n    value: Annotated[\n        (\n            Annotated[int, Tag('int')] |\n            Annotated['SpecialValue', Tag('model')]\n        ),\n        Discriminator(model_x_discriminator),\n    ]\n\nmodel_data = {'value': {'value': 1}}\nm = DiscriminatedModel.model_validate(model_data)\nprint(m)\n#> value=SpecialValue(value=1)\n\nint_data = {'value': 123}\nm = DiscriminatedModel.model_validate(int_data)\nprint(m)\n#> value=123\n\n1. Notice the callable discriminator function returns `None` if a discriminator value is not found.\n When `None` is returned, this `union_tag_not_found` error is raised.\n\nUsing the [annotated pattern](../fields/#the-annotated-pattern) can be handy to regroup\nthe `Union` and `discriminator` information. See the next example for more details.\n\nThere are a few ways to set a discriminator for a field, all varying slightly in syntax.\n\nFor `str` discriminators:\n\n```\nsome_field: Union[...] = Field(discriminator='my_discriminator')\nsome_field: Annotated[Union[...], Field(discriminator='my_discriminator')]\n```",
+    "relation_type": "support",
+    "confidence": 0.7,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合类型判别器配置模式",
+      "asset_type": "knowledge_reference",
+      "granularity": "session",
+      "asset_node_id": "knowledge_reference_node",
+      "asset_path": "family_root/knowledge_reference_node",
+      "asset_level": 1,
+      "visible_role": "leaf",
+      "objective": "提供判别器字段配置的语法参考",
+      "task_family": "联合类型验证",
+      "method_family": "判别器联合",
+      "stage": "字段类型定义",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "257e920a-d586-5726-b3f2-fb562726b253",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 47,
+      "paragraph_end": 66,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:39:34+00:00"
+  },
+  {
+    "support_id": "6e004b06-3c3a-5dcf-8845-eabc8cc88cbf",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 19227,
+      "end": 19690
+    },
+    "excerpt": "For callable `Discriminator`s:\n\n```\nsome_field: Union[...] = Field(discriminator=Discriminator(...))\nsome_field: Annotated[Union[...], Discriminator(...)]\nsome_field: Annotated[Union[...], Field(discriminator=Discriminator(...))]\n```\n\nDiscriminated unions cannot be used with only a single variant, such as `Union[Cat]`.\n\nPython changes `Union[T]` into `T` at interpretation time, so it is not possible for `pydantic` to\ndistinguish fields of `Union[T]` from `T`.",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "可调用 Discriminator 的联合类型声明",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "正确声明基于 callable Discriminator 的判别式联合字段",
+      "task_family": "联合类型建模",
+      "method_family": "判别式联合声明",
+      "stage": "字段定义",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "89622396-e0a7-5bf5-abad-a1a78613ed6f",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 67,
+      "paragraph_end": 70,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:41:07+00:00"
+  },
+  {
+    "support_id": "7bc7e0f0-f3cd-5f72-9ea3-2ce359164f63",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 19227,
+      "end": 19690
+    },
+    "excerpt": "For callable `Discriminator`s:\n\n```\nsome_field: Union[...] = Field(discriminator=Discriminator(...))\nsome_field: Annotated[Union[...], Discriminator(...)]\nsome_field: Annotated[Union[...], Field(discriminator=Discriminator(...))]\n```\n\nDiscriminated unions cannot be used with only a single variant, such as `Union[Cat]`.\n\nPython changes `Union[T]` into `T` at interpretation time, so it is not possible for `pydantic` to\ndistinguish fields of `Union[T]` from `T`.",
+    "relation_type": "constraint",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "单成员联合禁用校验",
+      "asset_type": "safety_rule",
+      "granularity": "micro",
+      "asset_node_id": "safety_rule_node",
+      "asset_path": "family_root/safety_module/safety_rule_node",
+      "asset_level": 2,
+      "visible_role": "leaf",
+      "objective": "防止无效的单成员判别式联合声明",
+      "task_family": "联合类型建模",
+      "method_family": "声明约束校验",
+      "stage": "字段定义",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "89622396-e0a7-5bf5-abad-a1a78613ed6f",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 67,
+      "paragraph_end": 70,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:41:07+00:00"
+  },
+  {
+    "support_id": "73083737-dd82-59c8-9f63-c1895797a800",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 19692,
+      "end": 25009
+    },
+    "excerpt": "Nested Discriminated Unions\nOnly one discriminator can be set for a field but sometimes you want to combine multiple discriminators.\nYou can do it by creating nested `Annotated` types, e.g.:\n\n```\nfrom typing import Annotated, Literal, Union\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass BlackCat(BaseModel):\n    pet_type: Literal['cat']\n    color: Literal['black']\n    black_name: str\n\nclass WhiteCat(BaseModel):\n    pet_type: Literal['cat']\n    color: Literal['white']\n    white_name: str\n\nCat = Annotated[Union[BlackCat, WhiteCat], Field(discriminator='color')]\n\nclass Dog(BaseModel):\n    pet_type: Literal['dog']\n    name: str\n\nPet = Annotated[Union[Cat, Dog], Field(discriminator='pet_type')]\n\nclass Model(BaseModel):\n    pet: Pet\n    n: int\n\nIf you want to validate data against a union, and solely a union, you can use pydantic's [`TypeAdapter`](../type_adapter/) construct instead of inheriting from the standard `BaseModel`.\n\nIn the context of the previous example, we have the following:\n\n```\ntype_adapter = TypeAdapter(Pet)\n\npet = type_adapter.validate_python(\n    {'pet_type': 'cat', 'color': 'black', 'black_name': 'felix'}\n)\nprint(repr(pet))\n#> BlackCat(pet_type='cat', color='black', black_name='felix')\n```\n\nYou can also customize the error type, message, and context for a `Discriminator` by passing\nthese specifications as parameters to the `Discriminator` constructor, as seen in the example below.\n\n```\nfrom typing import Annotated, Union\n\nfrom pydantic import BaseModel, Discriminator, Tag, ValidationError\n\n# Errors are quite verbose with a normal Union:\nclass Model(BaseModel):\n    x: Union[str, 'Model']\n\n# Errors are much simpler with a discriminated union:\ndef model_x_discriminator(v):\n    if isinstance(v, str):\n        return 'str'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n\ntry:\n    DiscriminatedModel.model_validate({'x': {'x': {'x': 1}}})\nexcept ValidationError as e:\n    print(e)\n    \"\"\"\n    1 validation error for DiscriminatedModel\n    x.model.x.model.x\n      Invalid union member [type=invalid_union_member, input_value=1, input_type=int]\n    \"\"\"\n\ntry:\n    DiscriminatedModel.model_validate({'x': {'x': {'x': {}}}})\nexcept ValidationError as e:\n    print(e)\n    \"\"\"\n    1 validation error for DiscriminatedModel\n    x.model.x.model.x.model.x\n      Field required [type=missing, input_value={}, input_type=dict]\n    \"\"\"",
+    "relation_type": "support",
+    "confidence": 0.85,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "嵌套判别联合建模",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "用嵌套判别器构建可复用的多级判别联合类型",
+      "task_family": "union_modeling",
+      "method_family": "discriminated_union",
+      "stage": "model_construction",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "a5c0daa0-4bf6-5a33-9b50-aa67bf59bd46",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 0,
+      "paragraph_end": 24,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:41:25+00:00"
+  },
+  {
+    "support_id": "eb6b0a4b-f26c-53b0-a968-91e26a741a50",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 19692,
+      "end": 25009
+    },
+    "excerpt": "Nested Discriminated Unions\nOnly one discriminator can be set for a field but sometimes you want to combine multiple discriminators.\nYou can do it by creating nested `Annotated` types, e.g.:\n\n```\nfrom typing import Annotated, Literal, Union\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass BlackCat(BaseModel):\n    pet_type: Literal['cat']\n    color: Literal['black']\n    black_name: str\n\nclass WhiteCat(BaseModel):\n    pet_type: Literal['cat']\n    color: Literal['white']\n    white_name: str\n\nCat = Annotated[Union[BlackCat, WhiteCat], Field(discriminator='color')]\n\nclass Dog(BaseModel):\n    pet_type: Literal['dog']\n    name: str\n\nPet = Annotated[Union[Cat, Dog], Field(discriminator='pet_type')]\n\nclass Model(BaseModel):\n    pet: Pet\n    n: int\n\nIf you want to validate data against a union, and solely a union, you can use pydantic's [`TypeAdapter`](../type_adapter/) construct instead of inheriting from the standard `BaseModel`.\n\nIn the context of the previous example, we have the following:\n\n```\ntype_adapter = TypeAdapter(Pet)\n\npet = type_adapter.validate_python(\n    {'pet_type': 'cat', 'color': 'black', 'black_name': 'felix'}\n)\nprint(repr(pet))\n#> BlackCat(pet_type='cat', color='black', black_name='felix')\n```\n\nYou can also customize the error type, message, and context for a `Discriminator` by passing\nthese specifications as parameters to the `Discriminator` constructor, as seen in the example below.\n\n```\nfrom typing import Annotated, Union\n\nfrom pydantic import BaseModel, Discriminator, Tag, ValidationError\n\n# Errors are quite verbose with a normal Union:\nclass Model(BaseModel):\n    x: Union[str, 'Model']\n\n# Errors are much simpler with a discriminated union:\ndef model_x_discriminator(v):\n    if isinstance(v, str):\n        return 'str'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n\ntry:\n    DiscriminatedModel.model_validate({'x': {'x': {'x': 1}}})\nexcept ValidationError as e:\n    print(e)\n    \"\"\"\n    1 validation error for DiscriminatedModel\n    x.model.x.model.x\n      Invalid union member [type=invalid_union_member, input_value=1, input_type=int]\n    \"\"\"\n\ntry:\n    DiscriminatedModel.model_validate({'x': {'x': {'x': {}}}})\nexcept ValidationError as e:\n    print(e)\n    \"\"\"\n    1 validation error for DiscriminatedModel\n    x.model.x.model.x.model.x\n      Field required [type=missing, input_value={}, input_type=dict]\n    \"\"\"",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "TypeAdapter 联合独立校验",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "对纯联合类型执行独立校验并得到具体成员对象",
+      "task_family": "union_validation",
+      "method_family": "type_adapter",
+      "stage": "validation_execution",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "a5c0daa0-4bf6-5a33-9b50-aa67bf59bd46",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 0,
+      "paragraph_end": 24,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:41:25+00:00"
+  },
+  {
+    "support_id": "0e917687-7a14-5097-af00-f51be9c999ab",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 19692,
+      "end": 25009
+    },
+    "excerpt": "Nested Discriminated Unions\nOnly one discriminator can be set for a field but sometimes you want to combine multiple discriminators.\nYou can do it by creating nested `Annotated` types, e.g.:\n\n```\nfrom typing import Annotated, Literal, Union\n\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass BlackCat(BaseModel):\n    pet_type: Literal['cat']\n    color: Literal['black']\n    black_name: str\n\nclass WhiteCat(BaseModel):\n    pet_type: Literal['cat']\n    color: Literal['white']\n    white_name: str\n\nCat = Annotated[Union[BlackCat, WhiteCat], Field(discriminator='color')]\n\nclass Dog(BaseModel):\n    pet_type: Literal['dog']\n    name: str\n\nPet = Annotated[Union[Cat, Dog], Field(discriminator='pet_type')]\n\nclass Model(BaseModel):\n    pet: Pet\n    n: int\n\nIf you want to validate data against a union, and solely a union, you can use pydantic's [`TypeAdapter`](../type_adapter/) construct instead of inheriting from the standard `BaseModel`.\n\nIn the context of the previous example, we have the following:\n\n```\ntype_adapter = TypeAdapter(Pet)\n\npet = type_adapter.validate_python(\n    {'pet_type': 'cat', 'color': 'black', 'black_name': 'felix'}\n)\nprint(repr(pet))\n#> BlackCat(pet_type='cat', color='black', black_name='felix')\n```\n\nYou can also customize the error type, message, and context for a `Discriminator` by passing\nthese specifications as parameters to the `Discriminator` constructor, as seen in the example below.\n\n```\nfrom typing import Annotated, Union\n\nfrom pydantic import BaseModel, Discriminator, Tag, ValidationError\n\n# Errors are quite verbose with a normal Union:\nclass Model(BaseModel):\n    x: Union[str, 'Model']\n\n# Errors are much simpler with a discriminated union:\ndef model_x_discriminator(v):\n    if isinstance(v, str):\n        return 'str'\n    if isinstance(v, (dict, BaseModel)):\n        return 'model'\n\ntry:\n    DiscriminatedModel.model_validate({'x': {'x': {'x': 1}}})\nexcept ValidationError as e:\n    print(e)\n    \"\"\"\n    1 validation error for DiscriminatedModel\n    x.model.x.model.x\n      Invalid union member [type=invalid_union_member, input_value=1, input_type=int]\n    \"\"\"\n\ntry:\n    DiscriminatedModel.model_validate({'x': {'x': {'x': {}}}})\nexcept ValidationError as e:\n    print(e)\n    \"\"\"\n    1 validation error for DiscriminatedModel\n    x.model.x.model.x.model.x\n      Field required [type=missing, input_value={}, input_type=dict]\n    \"\"\"",
+    "relation_type": "support",
+    "confidence": 0.75,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "自定义判别器错误信息",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "定制判别联合的错误类型、消息与上下文以简化报错",
+      "task_family": "union_error_handling",
+      "method_family": "custom_discriminator",
+      "stage": "error_configuration",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "a5c0daa0-4bf6-5a33-9b50-aa67bf59bd46",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 0,
+      "paragraph_end": 24,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:41:25+00:00"
+  },
+  {
+    "support_id": "2b9d4ab6-c804-588c-8eeb-af08280b4bcc",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 25011,
+      "end": 27204
+    },
+    "excerpt": "# The data is still handled properly when valid:\ndata = {'x': {'x': {'x': 'a'}}}\nm = DiscriminatedModel.model_validate(data)\nprint(m.model_dump())\n#> {'x': {'x': {'x': 'a'}}}\n```\n\n1. `custom_error_type` is the `type` attribute of the `ValidationError` raised when validation fails.\n2. `custom_error_message` is the `msg` attribute of the `ValidationError` raised when validation fails.\n3. `custom_error_context` is the `ctx` attribute of the `ValidationError` raised when validation fails.\n\nYou can also simplify error messages by labeling each case with a [`Tag`](../../api/types/#pydantic.types.Tag).\nThis is especially useful when you have complex types like those in this example:\n\n```\nfrom typing import Annotated, Union\n\nfrom pydantic import AfterValidator, Tag, TypeAdapter, ValidationError\n\nDoubledList = Annotated[list[int], AfterValidator(lambda x: x * 2)]\nStringsMap = dict[str, str]\n\n# Not using any `Tag`s for each union case, the errors are not so nice to look at\nadapter = TypeAdapter(Union[DoubledList, StringsMap])\n\ntag_adapter = TypeAdapter(\n    Union[\n        Annotated[DoubledList, Tag('DoubledList')],\n        Annotated[StringsMap, Tag('StringsMap')],\n    ]\n)\n\nWas this page helpful?\n\nThanks for your feedback!\n\nThanks for your feedback!\n\nBack to top",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合类型验证与模式选择",
+      "asset_type": "session_skill",
+      "granularity": "session",
+      "asset_node_id": "workflow_skill",
+      "asset_path": "family_root/macro_skill/workflow_skill",
+      "asset_level": 2,
+      "visible_role": "parent",
+      "objective": "为多候选类型输入建立可复用的联合验证流程并选定合适的匹配模式",
+      "task_family": "类型验证",
+      "method_family": "Union 验证",
+      "stage": "验证建模",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 1,
+      "window_id": "46401b4b-7c60-5743-a28b-86af81f854a0",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 25,
+      "paragraph_end": 38,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:41:42+00:00"
+  },
+  {
+    "support_id": "bef0a73e-e070-5a06-aede-795a27742385",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 25011,
+      "end": 27204
+    },
+    "excerpt": "# The data is still handled properly when valid:\ndata = {'x': {'x': {'x': 'a'}}}\nm = DiscriminatedModel.model_validate(data)\nprint(m.model_dump())\n#> {'x': {'x': {'x': 'a'}}}\n```\n\n1. `custom_error_type` is the `type` attribute of the `ValidationError` raised when validation fails.\n2. `custom_error_message` is the `msg` attribute of the `ValidationError` raised when validation fails.\n3. `custom_error_context` is the `ctx` attribute of the `ValidationError` raised when validation fails.\n\nYou can also simplify error messages by labeling each case with a [`Tag`](../../api/types/#pydantic.types.Tag).\nThis is especially useful when you have complex types like those in this example:\n\n```\nfrom typing import Annotated, Union\n\nfrom pydantic import AfterValidator, Tag, TypeAdapter, ValidationError\n\nDoubledList = Annotated[list[int], AfterValidator(lambda x: x * 2)]\nStringsMap = dict[str, str]\n\n# Not using any `Tag`s for each union case, the errors are not so nice to look at\nadapter = TypeAdapter(Union[DoubledList, StringsMap])\n\ntag_adapter = TypeAdapter(\n    Union[\n        Annotated[DoubledList, Tag('DoubledList')],\n        Annotated[StringsMap, Tag('StringsMap')],\n    ]\n)\n\nWas this page helpful?\n\nThanks for your feedback!\n\nThanks for your feedback!\n\nBack to top",
+    "relation_type": "support",
+    "confidence": 0.8,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "判别联合建模",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "为多态输入建立基于判别字段的精确类型分派",
+      "task_family": "类型验证",
+      "method_family": "判别联合",
+      "stage": "验证建模",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 2,
+      "window_id": "46401b4b-7c60-5743-a28b-86af81f854a0",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 25,
+      "paragraph_end": 38,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:41:42+00:00"
+  },
+  {
+    "support_id": "bf1b08cc-f91f-59b1-8d30-2e153e8754e3",
+    "doc_id": "6080e56f-f423-5a18-b9da-f5b2fb24be5c",
+    "skill_id": "",
+    "source_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case004_pyd\\clean\\b1p04g02\\inputs\\input002\\unions.md",
+    "section": "# Unions",
+    "span": {
+      "start": 25011,
+      "end": 27204
+    },
+    "excerpt": "# The data is still handled properly when valid:\ndata = {'x': {'x': {'x': 'a'}}}\nm = DiscriminatedModel.model_validate(data)\nprint(m.model_dump())\n#> {'x': {'x': {'x': 'a'}}}\n```\n\n1. `custom_error_type` is the `type` attribute of the `ValidationError` raised when validation fails.\n2. `custom_error_message` is the `msg` attribute of the `ValidationError` raised when validation fails.\n3. `custom_error_context` is the `ctx` attribute of the `ValidationError` raised when validation fails.\n\nYou can also simplify error messages by labeling each case with a [`Tag`](../../api/types/#pydantic.types.Tag).\nThis is especially useful when you have complex types like those in this example:\n\n```\nfrom typing import Annotated, Union\n\nfrom pydantic import AfterValidator, Tag, TypeAdapter, ValidationError\n\nDoubledList = Annotated[list[int], AfterValidator(lambda x: x * 2)]\nStringsMap = dict[str, str]\n\n# Not using any `Tag`s for each union case, the errors are not so nice to look at\nadapter = TypeAdapter(Union[DoubledList, StringsMap])\n\ntag_adapter = TypeAdapter(\n    Union[\n        Annotated[DoubledList, Tag('DoubledList')],\n        Annotated[StringsMap, Tag('StringsMap')],\n    ]\n)\n\nWas this page helpful?\n\nThanks for your feedback!\n\nThanks for your feedback!\n\nBack to top",
+    "relation_type": "support",
+    "confidence": 0.75,
+    "metadata": {
+      "document_title": "input002\\unions.md",
+      "domain": "",
+      "extraction_unit": "window",
+      "skill_name": "联合验证错误定制与标签化",
+      "asset_type": "micro_skill",
+      "granularity": "micro",
+      "asset_node_id": "micro_skill_node",
+      "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+      "asset_level": 3,
+      "visible_role": "leaf",
+      "objective": "提升联合验证失败时的错误可读性与可诊断性",
+      "task_family": "错误处理",
+      "method_family": "验证错误定制",
+      "stage": "错误诊断",
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "candidate_slot": 3,
+      "window_id": "46401b4b-7c60-5743-a28b-86af81f854a0",
+      "window_strategy": "strict",
+      "anchor_hits": [],
+      "paragraph_start": 25,
+      "paragraph_end": 38,
+      "heading_path": [
+        "# Unions"
+      ],
+      "parent_heading": "",
+      "sibling_headings": [
+        "input002\\unions.md"
+      ],
+      "subsection_headings": [
+        "### Left to Right Mode",
+        "Smart Mode",
+        "Discriminated Unions",
+        "Discriminated Unions with `str` discriminators",
+        "Discriminated Unions with callable `Discriminator`",
+        "Nested Discriminated Unions",
+        "Union Validation Errors"
+      ],
+      "context_snippets": [],
+      "heading_number": "",
+      "heading_kind": "outline_llm",
+      "section_summary": "Unions are fundamentally different to all other types Pydantic validates - instead of requiring all fields/items/values to be valid, unions require only one member to be valid."
+    },
+    "created_at": "2026-10-29T12:41:42+00:00"
+  }
+]

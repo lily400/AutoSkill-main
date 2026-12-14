@@ -1,0 +1,1 @@
+The working directory is /workspace. Use the public task specification and the assigned context. Write the final submission to /workspace/agent_output.py. The verifier runs separately after submission.

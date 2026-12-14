@@ -1,0 +1,62 @@
+{
+  "exclusions": [],
+  "original_seal_sha256": "f3d37b249cfb29b343c4c20786e66071896374ca052a45fc7f74d93aeed81c92",
+  "patches": [
+    {
+      "after": "嵌套的 Pydantic 模型及 Pydantic dataclass 有独立配置边界。对嵌套的标准库 dataclass 或 TypedDict，父配置会传播，子类型声明自有配置时以该配置为准。",
+      "before": "核心规则：对于 Pydantic 模型和 dataclass，配置不会传播；每个模型拥有自己的“配置边界”。",
+      "knowledge_id": "caseb201-K02",
+      "reason": "恢复原文对嵌套 Pydantic 类型与标准库类型的适用范围区分。",
+      "skill_id": "da84f2cd-edb8-5cb4-9059-7b28a6575f38",
+      "source_location": "L192-L193",
+      "source_sha256": "c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8"
+    },
+    {
+      "after": "2. 判断目标配置来源，并按嵌套类型确认传播边界。标准库类型还需检查它是否已声明自身配置。",
+      "before": "2. 判断目标配置是否位于外层字段注解或外层类型上；若是，确认它不会自动传播到嵌套模型或 dataclass。",
+      "knowledge_id": "caseb201-K02",
+      "reason": "恢复原文对嵌套 Pydantic 类型与标准库类型的适用范围区分。",
+      "skill_id": "da84f2cd-edb8-5cb4-9059-7b28a6575f38",
+      "source_location": "L192-L193",
+      "source_sha256": "c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8"
+    },
+    {
+      "after": "- 对嵌套 Pydantic 类型按独立配置边界判断，对标准库类型检查是否有自有配置",
+      "before": "- 确认配置不会从外层字段注解传播到嵌套模型或 dataclass",
+      "knowledge_id": "caseb201-K02",
+      "reason": "恢复原文对嵌套 Pydantic 类型与标准库类型的适用范围区分。",
+      "skill_id": "da84f2cd-edb8-5cb4-9059-7b28a6575f38",
+      "source_location": "L192-L193",
+      "source_sha256": "c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8"
+    },
+    {
+      "after": "- 根据嵌套类型及自有配置情况确认配置是否传播",
+      "before": "- 确认该配置不会自动传播到嵌套模型或 dataclass",
+      "knowledge_id": "caseb201-K02",
+      "reason": "恢复原文对嵌套 Pydantic 类型与标准库类型的适用范围区分。",
+      "skill_id": "da84f2cd-edb8-5cb4-9059-7b28a6575f38",
+      "source_location": "L192-L193",
+      "source_sha256": "c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8"
+    },
+    {
+      "after": "- 区分 Pydantic dataclass 与标准库 dataclass 的传播规则",
+      "before": "- 配置边界规则针对 Pydantic 模型与 dataclass；其他支持配置的类型需另行确认",
+      "knowledge_id": "caseb201-K02",
+      "reason": "恢复原文对嵌套 Pydantic 类型与标准库类型的适用范围区分。",
+      "skill_id": "da84f2cd-edb8-5cb4-9059-7b28a6575f38",
+      "source_location": "L192-L193",
+      "source_sha256": "c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8"
+    },
+    {
+      "after": "用字典构造来验证传播结果。若父级设置 str_to_lower=True，未配置的标准库 dataclass 可继承该设置。若子级显式设置 str_to_lower=False，则遵守子级配置，保留输入大小写。",
+      "before": "最后用实例化验证子类型字段确实应用了父配置（如 str_to_lower 等）。",
+      "knowledge_id": "caseb201-K03",
+      "reason": "补回原文示例中父级 True 与显式子级 False 的对象和行为绑定。",
+      "skill_id": "75b3109c-3f0b-5a2c-9a40-5fff0f342804",
+      "source_location": "L204-L216",
+      "source_sha256": "c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8"
+    }
+  ],
+  "reviewer": "Codex source-only joint repair",
+  "source_only": true
+}

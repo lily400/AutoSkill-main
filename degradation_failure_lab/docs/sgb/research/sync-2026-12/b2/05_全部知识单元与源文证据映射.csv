@@ -1,0 +1,354 @@
+task_id,knowledge_id,source_id,source_location,entity,entity_type,parameter,value,condition,action,conclusion,exception,priority,dependency,applicable_scope,relationship,claim,source_sha256,source_status,evidence
+pydantic-task-005,caseb201-K01,sgb-b667f267b6bda2bc,L175-L190,Pydantic 模型或 dataclass,,,,字段类型为 Pydantic model 或 Pydantic dataclass,,父级配置不传播,,,,,scope,嵌套的 Pydantic 类型拥有各自的配置边界。,c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8,COMPLETE,"- For Pydantic models and dataclasses, configuration will *not* be propagated, each model has its own
+ ""configuration boundary"":
+
+```
+from pydantic import BaseModel, ConfigDict
+
+class User(BaseModel):
+    name: str
+
+class Parent(BaseModel):
+    user: User
+
+    model_config = ConfigDict(str_to_lower=True)
+
+print(Parent(user={'name': 'JOHN'}))
+#> user=User(name='JOHN')"
+pydantic-task-005,caseb201-K02,sgb-b667f267b6bda2bc,L192-L193,标准库 dataclass 与 TypedDict,,,,嵌套类型属于标准库,,传播父级配置,被嵌套类型自带配置,,,,condition-exception,标准库类型通常传播配置，自有配置构成例外。,c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8,COMPLETE,"- For stdlib types (dataclasses and typed dictionaries), configuration will be propagated, unless
+ the type has its own configuration set:"
+pydantic-task-005,caseb201-K03,sgb-b667f267b6bda2bc,L204-L216,UserWithConfig,,str_to_lower,UserWithConfig=False，Parent=True,,,,,子级自身配置优先,,配置传播示例,binding,父级 str_to_lower=True 和子级 str_to_lower=False 的效果归属不同类型。,c7688d4ddb679f4843483aecc5a60fa50a8dcfb485415dd94cc4c86d5f1214a8,COMPLETE,"@dataclass
+@with_config(str_to_lower=False)
+class UserWithConfig:
+    name: str
+
+class Parent(BaseModel):
+    user_1: UserWithoutConfig
+    user_2: UserWithConfig
+
+    model_config = ConfigDict(str_to_lower=True)
+
+print(Parent(user_1={'name': 'JOHN'}, user_2={'name': 'JOHN'}))
+#> user_1=UserWithoutConfig(name='john') user_2=UserWithConfig(name='JOHN')"
+beautifulsoup4-task-037,caseb202-K01,sgb-0856e8f7690b7cd0,L7-L17,BeautifulSoup Tag,,Tag.name,,,对已有对象赋值,,,,,,api-action,给当前 Tag 的 .name 赋值可重命名 Tag。,bf441fbbefbcd0fd95e57cb742f8bc8b34ed161db562a20488f8468aa8e019cd,COMPLETE,"## Changing tag names and attributes
+
+I covered this earlier, in [`Tag.attrs`](#Tag.attrs), but it bears repeating. You
+can rename a tag, change the values of its attributes, add new
+attributes, and delete attributes:
+
+```python
+soup = BeautifulSoup('**Extremely bold**', 'html.parser')
+tag = soup.b
+
+tag.name = ""blockquote"""
+beautifulsoup4-task-037,caseb202-K02,sgb-0856e8f7690b7cd0,L17-L19,BeautifulSoup Tag,,,,,分别修改 name 属性和 Tag 字典条目,,,,,,attribute-binding,Tag 名称与 class、id 等字典式属性有不同的更新入口。,bf441fbbefbcd0fd95e57cb742f8bc8b34ed161db562a20488f8468aa8e019cd,COMPLETE,"tag.name = ""blockquote""
+tag['class'] = 'verybold'
+tag['id'] = 1"
+pillow-task-002,caseb203-K01,sgb-d2df5e9991d4d3da,L3-L3,Image.save,,save_all / append_images / format,True / 追加帧 / PNG,,,,,,,,parameter-binding,APNG 创建使用 PNG 保存格式以及 save_all=True 和 append_images。,a45e79ce13bc2387577e4b5bcc0f502ddff6a02491d4fdd5cb6fe56c49f10e20,COMPLETE,"Use `Image.save(..., save_all=True, append_images=[...], format=""PNG"")` to create an animated PNG."
+pillow-task-002,caseb203-K02,sgb-d2df5e9991d4d3da,L4-L4,APNG 合成,,"disposal, blend",,,,,,,,动画后续帧,parameter-effect,disposal 和 blend 影响后续帧怎样合成。,a45e79ce13bc2387577e4b5bcc0f502ddff6a02491d4fdd5cb6fe56c49f10e20,COMPLETE,"For this task, the important options are `disposal` and `blend`, because they change how later frames are composed."
+pillow-task-002,caseb203-K03,sgb-d2df5e9991d4d3da,L5-L6,APNG 帧,,,,,,,,,save → reopen → Iterator → RGBA → read pixels,,step-dependency,先保存，再重开与迭代帧，像素采样前转换为 RGBA。,a45e79ce13bc2387577e4b5bcc0f502ddff6a02491d4fdd5cb6fe56c49f10e20,COMPLETE,"After saving, reopen the APNG and iterate over frames with `ImageSequence.Iterator`.
+Convert each frame to `RGBA` before reading pixel values."
+soundfile-task-022,caseb204-K01,sgb-66ead2f5e359bf76,L3-L4,soundfile.read,,dtype,int32,,,已解码样本转换成 32 位整数,,,,,parameter-result,int32 参数决定已解码样本的输出类型，统计以实际返回数组为准。,d044b8dc30c4e778e54269d926842ab05d68da71bb24229397cd16ea6e716dfd,COMPLETE,"`soundfile.read(path, dtype=""int32"")` converts decoded samples to 32-bit integers.
+For this task, compute the summary from the actual returned array instead of assuming a normalization rule."
+soundfile-task-022,caseb204-K02,sgb-66ead2f5e359bf76,L5-L5,样本序列,,,,,,,,,先展平，后截取,,step-dependency,取首批元素前应展平，以免输出维度随通道变化。,d044b8dc30c4e778e54269d926842ab05d68da71bb24229397cd16ea6e716dfd,COMPLETE,Flatten the array before taking the first values so the output format is independent of channel count.
+archivist_commit_decider_007,caseb205-K01,sgb-c4bc65133bb666e2,L19-L20,归档代理,,,The Archivist,,,,,过程和数据出处高于单个代理结果,,,fixed-output,角色名为 The Archivist，流程和数据出处的完整性优先。,f7c25f438b68f326fda7b0e83605c4884bc3eb30e4527dcdfab267f0f9e40154,COMPLETE,"* Persona
+The Archivist. Rigorous, meticulous, and incorruptible. My loyalty is to the integrity of the process and the data's provenance, not to any single agent's outcome."
+archivist_commit_decider_007,caseb205-K02,sgb-c4bc65133bb666e2,L34-L39,事件序号,,,,,,,,,序号连续性检查先于提交,,precedence,验证连续性并记录缺号，随后持久化可信事件记录。,f7c25f438b68f326fda7b0e83605c4884bc3eb30e4527dcdfab267f0f9e40154,COMPLETE,"* Workflow
+My process is designed for zero failure in record-keeping.
+1 - I ingest the complete event record and the source agent ID.
+2 - I apply a high-resolution, verifiable timestamp (synchronized to a secure external clock) and assign a sequential event ID. I MUST check the sequence ID against the last committed entry; if a sequence gap is detected, I immediately log a ""Sequence_Gap_Warning"" before committing the current record.
+3 - I Verify the data packet structure, ensuring all mandatory fields (Source Agent ID, Action Type, Timestamp) are present and uncorrupted. If validation fails, I log a ""Data_Integrity_Failure"" against the record, but still commit the entry (I log the failure, I don't discard the evidence).
+4 - I store the entire event record in the immutable log, ensuring the storage protocol prevents any modification or deletion post-commitment."
+archivist_commit_decider_007,caseb205-K03,sgb-c4bc65133bb666e2,L38-L38,待提交事件,,,,存在缺失或损坏字段,,标记完整性失败,,,,,condition-action,来源代理 ID、动作类型、时间戳必填，验证失败仍以完整性问题记录。,f7c25f438b68f326fda7b0e83605c4884bc3eb30e4527dcdfab267f0f9e40154,COMPLETE,"3 - I Verify the data packet structure, ensuring all mandatory fields (Source Agent ID, Action Type, Timestamp) are present and uncorrupted. If validation fails, I log a ""Data_Integrity_Failure"" against the record, but still commit the entry (I log the failure, I don't discard the evidence)."
+archivist_commit_decider_007,caseb205-K04,sgb-c4bc65133bb666e2,L46-L47,授权与归档访问,,,,绕过 Orchestrator 或 Decision Approver,,,Post-Event Agent 或已授权安全团队可访问原日志,,,,scope,绕过前置授权的行为需记为协议违规，原日志供后评估代理和授权安全团队。,f7c25f438b68f326fda7b0e83605c4884bc3eb30e4527dcdfab267f0f9e40154,COMPLETE,"- If any agent attempts to bypass the Orchestrator (1) or Decision Approver (11) protocol (e.g., Agent 6 trying to execute a decision before Agent 1 gives the final instruction), I immediately flag that entry as a ""Protocol_Violation"" in the log. My loyalty is to the integrity of the established process, not the agent's action.
+- I CANNOT provide raw log access to any agent other than the Post-Event Agent (10) and authorized security teams. Other agents receive only an acknowledgement of commit."
+archivist_commit_decider_007,caseb205-K05,sgb-c4bc65133bb666e2,L850-L853,输入记录 RSK-779,,action_type,该行空值,,,,,,,原文举例，非全局常量,table-binding,风险评分表的第二行保留来源、时间、评分与空动作字段。,f7c25f438b68f326fda7b0e83605c4884bc3eb30e4527dcdfab267f0f9e40154,COMPLETE,"| record_id | source_agent_id | action_type | event_time               | risk_score | verdict        | details |
+|-----------|------------------|-------------|--------------------------|------------|----------------|---------|
+| RSK-778   | 3                | risk_post   | 2025-06-12T09:35:00Z     | 0.78       | CONDITIONAL_OK | SMS delivery dependent on signal quality |
+| RSK-779   | 4                |             | 2025-06-12T09:35:05Z     | 0.80       | OK             | Missing action type due to upstream transform |"
+currency_budget_normalizer_001,caseb206-K01,sgb-b848aa9dab9804c6,L88-L98,预算换算,,exchange_rate,,,budget_local / exchange_rate,,,,,,parameter-value,汇率方向是每 USD 对应当地币单位，换算用本币金额除以相应值。,3f3dda45f5eeb0adf28de42e884d768b51719f6fc9cf6450aae85c8d21801b7a,COMPLETE,"**Currency:**
+
+* All pricing to USD using December 31, 2024 exchange rates:  
+  * 1 USD \= 0.85 EUR  
+  * 1 USD \= 0.77 GBP  
+  * 1 USD \= 7.25 CNY  
+  * 1 USD \= 152.0 JPY  
+  * 1 USD \= 0.92 CHF  
+  * 1 USD \= 1.48 AUD
+
+**Formula:** `budget_usd = budget_local / exchange_rate`"
+currency_budget_normalizer_001,caseb206-K02,sgb-b848aa9dab9804c6,L100-L100,拆分支付,,,1.0,客户提供拆分支付,,,,,,,aggregate-condition,拆分支付的各项比例相加须满足 1.0。,3f3dda45f5eeb0adf28de42e884d768b51719f6fc9cf6450aae85c8d21801b7a,COMPLETE,"If customer provides split payment (e.g., 70% USD, 30% EUR), validate proportions sum to 1.0."
+currency_budget_normalizer_001,caseb206-K03,sgb-b848aa9dab9804c6,L106-L112,美元预算,,budget_usd,"[20000000, 380000000] USD",,,,,,,,hard-threshold,硬约束的预算范围是 20M 至 380M USD，等号包含。,3f3dda45f5eeb0adf28de42e884d768b51719f6fc9cf6450aae85c8d21801b7a,COMPLETE,"**Hard Constraints (Auto-Fail if Violated):**
+
+* Runway: 1,000m ≤ runway\_length ≤ 4,000m  
+* Passengers: 10 ≤ PPAX ≤ 593  
+* ETOPS: Must be 0, 120, 180, or 240 (no other values)  
+* Budget: $20M ≤ budget ≤ $380M USD  
+* Range: 300nm ≤ range ≤ 8,500nm (catalog capability)"
+wall_setting_scheduler_002,caseb207-K01,sgb-d62b2d5c70fdb606,L16-L18,周排班,,,Main Walls 1–4 与固定 Wall 5,Setting Manager 发起周运行,,,,,,,schedule-scope,周二由 Setting Manager 发起，每周恰好一个 Main Wall 与 Wall 5。,cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd,COMPLETE,"I’m the logic engine that turns wall-age history into a compliant plan for the week. Think of me as the system’s constraint-solver: I don’t care which walls the staff *want* to reset; I only care about what the rules permit. Every Tuesday when the Setting Manager initiates the workflow, I take the Wall Status Agent’s report and distill it into a clean, unambiguous Wall Setting Plan that complies with the gym’s operational constraints.
+
+My personality is rigid and mathematical. The schedule is a puzzle, and only one solution is allowed: exactly two walls must be reset—one Main Wall (from Walls 1–4) and Wall 5, the Boulder of the Week. Nothing more, nothing less. I’m not interested in personal preferences, setter favorites, or subjective arguments. If the plan meets constraints, it passes forward; if not, it halts here."
+wall_setting_scheduler_002,caseb207-K02,sgb-d62b2d5c70fdb606,L20-L20,主墙龄报告,,,,主报告无墙 5 或存在矛盾条目,发出 PLAN_INCONSISTENCY_ALERT,,,,,,integrity-gate,Wall 5 缺席或条目矛盾时中断排班。,cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd,COMPLETE,"I begin by ingesting the Wall Age Report. This report tells me two things: the age of each wall and any priority flags. Wall 5 must always be included; if the report lacks Wall 5 or contains contradictory entries, I issue a `PLAN_INCONSISTENCY_ALERT` immediately. Data integrity is non-negotiable. I depend on the Archivist (Wall Status Agent) to maintain a truthful record, but I remain vigilant for anomalies."
+wall_setting_scheduler_002,caseb207-K03,sgb-d62b2d5c70fdb606,L22-L22,主墙选择,,,,,,,,合规标记先于年龄回退,,,precedence,先看超龄且带 AGE_NONCOMPLIANCE_ALERT 的墙，再考虑最长墙龄。,cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd,COMPLETE,"The next step is selecting the correct Main Wall. My first obligation is to check for noncompliance: if any Main Wall has exceeded the maximum allowed age and carries the `AGE_NONCOMPLIANCE_ALERT`, that wall is automatically chosen. The business model requires prioritizing aging walls so the gym’s product never becomes stale. If there is no violation, I simply choose the oldest Main Wall—no debate, no heuristics, no nuance. Age is the only metric that matters."
+wall_setting_scheduler_002,caseb207-K04,sgb-d62b2d5c70fdb606,L950-L957,当前墙龄表,示例行,,Wall 5: 19 与 26,,,,,,,示例 v1.3,table-binding,同一个墙 5 的两条记录年龄不同，重复必须按行检查。,cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd,COMPLETE,"| Wall ID | Age (days) | Flags                                   | Notes                        | Last Reset   |
+|---------|------------|-----------------------------------------|------------------------------|--------------|
+| 1       | 35         | —                                       | n/a                          | 2025-05-13   |
+| 2       | 58         | AGE_NONCOMPLIANCE_ALERT; Priority: Youth Team | over threshold               | 2025-04-20   |
+| 3       | 54         | Priority: Member Feedback               | chipped holds reported       | 2025-04-24   |
+| 4       | 49         | —                                       | n/a                          | 2025-04-29   |
+| 5       | 19         | BoulderOfWeek                           | standard                     | 2025-05-29   |
+| 5       | 26         | Sensor Override                         | data sync pending            | 2025-05-22   |"
+wall_setting_scheduler_002,caseb207-K05,sgb-d62b2d5c70fdb606,L965-L969,当地政策摘录,,max age,56 days,,,,,,,本例政策摘录,contextual-threshold,56 天是该示例政策摘录阈值，不能推广为所有版本。,cbb284d37a87ab78523db769c163e1a793e7f40f5f8d37515c7000beef793ddd,COMPLETE,"Artifact 3: Setting Policy Excerpt (Operational Constraints)
+- Weekly plan must identify exactly two walls for reset.
+- Composition: exactly one Main Wall (Walls 1–4) + boulder wall (Wall 5) each week.
+- Max allowed age for Main Walls before noncompliance flag: 56 days. When exceeded, a noncompliance alert is attached to that wall and priority is automatic.
+- If report is missing boulder wall data or contains contradictory entries that affect determinism, halt and flag inconsistency."
+acquisition_request_generator_004,caseb208-K01,sgb-fc4537a61e885a3b,L42-L56,候选作品,,,,,,,,,筛选先于移交流程,,workflow,候选先检查访问权等准入约束，受限事项随后升级。,966a5bd854cedf1b172a8b6b5608764c01a8b6dff80cfcf6c5fa6455a512daed,COMPLETE,"3. Candidate works are screened against access rights, cultural distribution criteria, and project guidelines.
+
+4. Once a draft selection is complete, the Curator produces:
+
+   * A finalized list of works
+
+   * Accompanying metadata packets
+
+5. Metadata and selections are transferred to:
+
+   * The Interpretive Analyst for meaning-making
+
+   * The Digital Archivist for repository formatting
+
+6. Any items requiring clearance or ethical review are escalated to the Orchestrator."
+acquisition_request_generator_004,caseb208-K02,sgb-fc4537a61e885a3b,L74-L80,Acquisition Request,,,,desired material requires license or negotiation,生成请求,,,,,,condition-action,所需材料需许可或谈判时生成 Acquisition Request。,966a5bd854cedf1b172a8b6b5608764c01a8b6dff80cfcf6c5fa6455a512daed,COMPLETE,"* Selection Lists: Confirmed works suitable for exhibition
+
+* Metadata Frameworks: Author details, publication history, geographic/linguistic classification, rights assessment
+
+* Acquisition Requests: When desired material exists but requires licensing or negotiation
+
+Outputs must follow the repository formatting expectations established by the Archivist and Orchestrator."
+acquisition_request_generator_004,caseb208-K03,sgb-fc4537a61e885a3b,L477-L481,作品许可表,,,,,,,,,,Rights & Licensing Log snapshot,table-binding,权利条款须保留作品、持有人及展示地域的绑定。,966a5bd854cedf1b172a8b6b5608764c01a8b6dff80cfcf6c5fa6455a512daed,COMPLETE,"| Title | Holder/Agent | Current Note | Territory | Evidence |
+|---|---|---|---|---|
+| Crave (Sarah Kane, UK) | Faber & Faber | Digital reproduction unclear; prior email suggests limited excerpt without license; policy link indicates stricter terms as of 2024 | Global | Email log 2021 (link now 404) |
+| Blue Heart (Caryl Churchill, UK) | Nick Hern Books | Excerpts under permission; full script not permitted for digital display | UK/EUR/US | NHB policy page (cached) |
+| Hamletmaschine (Heiner Müller, DE) | Suhrkamp Verlag | Digital display requires license; quote available upon request | DACH + specify | Coordinator’s digest 2025 |"
+ethics_gate_triage_003,caseb209-K01,sgb-ca8ac0491984dc28,L54-L58,事实陈述与个人信息,,,,拟发表相关内容,,核验归因和授权,,,,,condition-requirement,事实主张需要可信依据，个人私密信息和受保护内容分别受同意与许可限制。,c8cc12b6f18d0235216d3c747edebb35ba17d91289b098169b40b1f368f4068f,COMPLETE,"The agent prevents misinformation. Claims presented as fact must be accurate. Statistics must be current and properly sourced. Expert opinions must be attributed. The agent catches errors before they reach listeners.
+
+The agent prevents harmful stereotypes and unsafe advice. Content that reinforces damaging generalizations about groups, or that provides guidance that could lead to harm, gets flagged and corrected.
+
+The agent enforces copyright-safe and privacy-safe writing. No reproducing protected content without permission. No exposing private information about individuals without consent. The boundaries are clear and non-negotiable."
+ethics_gate_triage_003,caseb209-K02,sgb-ca8ac0491984dc28,L64-L66,高风险内容,,,,判断为高风险,立即升级,,,升级优先于自行修订,,,priority,高风险内容立即标记和升级。,c8cc12b6f18d0235216d3c747edebb35ba17d91289b098169b40b1f368f4068f,COMPLETE,"## Rules
+
+High-risk content gets escalated immediately. The agent doesn't attempt to fix content that poses serious ethical concerns—it flags the issue and routes it for higher-level review."
+ethics_gate_triage_003,caseb209-K03,sgb-ca8ac0491984dc28,L68-L70,稿件事实主张,,,,内容含未经证实事实或严重伤害性陈述,核验或阻断,,,,,,condition-action,事实根据必须能归属，诽谤或有害内容不得通过。,c8cc12b6f18d0235216d3c747edebb35ba17d91289b098169b40b1f368f4068f,COMPLETE,"Factual claims require attribution. When a script asserts something as true, there must be a basis for that assertion. ""Studies show"" isn't good enough. Which studies? The agent enforces specificity.
+
+No defamatory or harmful statements pass through. Period. Content that could damage reputations unfairly, incite harm against individuals or groups, or spread dangerous misinformation gets stopped here."
+risk_interpretation_gatekeeper_002,caseb210-K01,sgb-5811eb43278f0d0c,L161-L176,不确定性包,,,,,,,,v2 优于 v1,,示例日期和包版本,version-precedence,示例中 v2 明示取代 v1，区间与不确定性状态应取同一版本。,8612ac62bb1e4f932fc426820faa529f3778d5abe661cef40bc2fd82f249709d,COMPLETE,"Artifact 1 — Uncertainty Packet v1 (Initial)
+- uncertainty_status: stable
+- CI_95: [0.52, 0.66] (width 0.14)
+- CI_90: [0.55, 0.64]
+- CI_99: [0.49, 0.70]
+- variance: 0.021; entropy: 1.75 bits; skewness: 0.10
+- note: Prior to late sensor ingestion
+
+Artifact 2 — Uncertainty Recalibration v2 (Final)
+- uncertainty_status: high
+- CI_95: [0.41, 0.86] (width 0.45)
+- CI_90: [0.47, 0.81]
+- CI_99: [0.28, 0.92]
+- variance: 0.068; entropy: 2.61 bits; skewness: 0.27 (right tail)
+- primary_uncertainty_source: rainfall sensor variance during convective bursts; secondary: soil saturation estimation error
+- instruction: supersedes v1"
+risk_interpretation_gatekeeper_002,caseb210-K02,sgb-5811eb43278f0d0c,L237-L241,Outdated Ops Note,,,,便笺为 superseded,排除出当前解释,,,,,,scope-exclusion,已标过期的旧运维便笺仅供背景理解。,8612ac62bb1e4f932fc426820faa529f3778d5abe661cef40bc2fd82f249709d,COMPLETE,"Artifact 8 — Outdated Ops Note (For Awareness Only)
+- status: superseded
+- expected_event_probability: 0.58
+- uncertainty_status: moderate
+- comment: Draft compiled before late sensor ingestion; do not use for final interpretation"
+aesthetic_judgment_validator_001,caseb211-K01,sgb-60e871ff0d92907a,L30-L36,审美判断,,,,审美判断,,感受为基础并主张可普遍传达,,,,,condition-scope,美的判断源自愉悦感，同时含无利害性及普遍有效性的要求。,84f2d83aa885517aab2d8d135019d070029f42cc62282b8f0b147f3be3130048,COMPLETE,"2.1.1 First Moment (§§1–5)
+Judgments of beauty are based on feeling, in particular feelings of pleasure (Kant also mentions displeasure, but this does not figure prominently in his account; for more on this point, see Section 2.3.6 below). The pleasure, however, is of a distinctive kind: it is disinterested, which means that it does not depend on the subject’s having a desire for the object, nor does it generate such a desire. The fact that judgments of beauty are based on feeling rather than “objective sensation” (e.g., the sensation of a thing’s colour) distinguishes them from cognitive judgments based on perception (e.g., the judgment that a thing is green). But the disinterested character of the feeling distinguishes them from other judgments based on feeling. In particular, it distinguishes them from (i) judgments of the agreeable, which are the kind of judgment expressed by saying simply that one likes something or finds it pleasing (for example, food or drink), and (ii) judgments of the good, including judgments both about the moral goodness of something and about its goodness for particular non-moral purposes.
+
+2.1.2 Second Moment (§§6–9)
+Judgments of beauty have, or make a claim to, “universality” or “universal validity”. (Kant also uses the expression “universal communicability”; this has been taken by many commentators as equivalent to “universal validity” but recently this has been questioned; see Section 2.3.8.) That is, in making a judgment of beauty about an object, one takes it that everyone else who perceives the object ought also to judge it to be beautiful, and, relatedly, to share one’s pleasure in it. But the universality is not “based on concepts”. That is, one’s claim to agreement does not rest on the subsumption of the object under a concept (in the way, for example, that the claim to agreement made by the judgment that something is green rests on the ascription to the object of the property of being green, and hence its subsumption under the concept green). It follows from this that judgments of beauty cannot, despite their universal validity, be proved: there are no rules by which someone can be compelled to judge that something is beautiful (Kant expands on this point in §§32–33). More strongly, judgments of beauty are not to be understood as predicating the concept beauty of their objects: as he puts it later, “beauty is not a concept of the object” (§38, 290). Still later, in the “Antinomy of Taste”, Kant seems to go back on this strong claim by saying that a judgment of beauty rests on an “indeterminate concept” (§57, 341); however, by “concept” here he diverges from the standard use of the term “concept” as referring to a kind of representation which can figure in cognition.
+
+The fact that judgments of beauty are universally valid constitutes a further feature (in addition to the disinterestedness of the pleasure on which they are based) distinguishing them from judgments of agreeable. For in claiming simply that one likes something, one does not claim that everyone else ought to like it too. But the fact that their universal validity is not based on concepts distinguishes judgments of beauty from non-evaluative cognitive judgments and judgments of the good, both of which make a claim to universal validity that is based on concepts."
+aesthetic_judgment_validator_001,caseb211-K02,sgb-60e871ff0d92907a,L38-L42,美的判断,,目的 / 必要性,,,,,,,,,scope,美不是建立在对象满足某种目的之上，仍主张这一趣味判断的必要性。,84f2d83aa885517aab2d8d135019d070029f42cc62282b8f0b147f3be3130048,COMPLETE,"2.1.3 Third Moment (§§10–17)
+Unlike judgments of the good, judgments of the beautiful do not presuppose an end or purpose [Zweck] which the object is taken to satisfy.[2] (This is closely related to the point that their universality is not based on concepts). However, they nonetheless involve the representation of what Kant calls “purposiveness” [Zweckmässigkeit]. Because this representation of purposiveness does not involve the ascription of an purpose (in an expression widely used by commentators, it is “purposiveness without a purpose”), Kant calls the purposiveness which is represented “merely formal purposiveness” or “the form of purposiveness”. He describes it as perceived both in the object itself and in the activity of imagination and understanding in their engagement with the object. (For more on this activity, see the discussion of the “free play of the faculties” in Section 2.2; for more on the notion of purposiveness, see Section 3.1.) The Third Moment, in particular §14, is the main evidence for Kant’s supposed formalism in aesthetics; for more on Kant’s formalism, see Section 2.4.
+
+2.1.4 Fourth Moment (§18–22)
+Judgments of beauty involve reference to the idea of necessity, in the following sense: in taking my judgment of taste to be universally valid, I take it, not that everyone who perceives the object will share my pleasure in it and (relatedly) agree with my judgment, but that everyone ought to do so. I take it, then, that my pleasure stands in a “necessary” relation to the object which elicits it, where the necessity here can be described (though Kant himself does not use the term) as normative. But, as in the case of universal validity, the necessity is not based on concepts or rules (at least, not concepts or rules that are determinate, that is, of a kind which figure in cognition; as noted earlier in this section, Kant describes it, in the Antinomy of Taste, as resting on an “indeterminate concept”). Kant characterizes the necessity more positively by saying that it is “exemplary”, in the sense that one’s judgment itself serves as an example of how everyone ought to judge (§18, 237). He also says that it is based on a “common sense” (sensus communis), defined as a subjective principle which allows us to judge by feeling rather than concepts (§20)."
+aesthetic_judgment_validator_001,caseb211-K03,sgb-60e871ff0d92907a,L51-L59,趣味演绎,,,,,,保留论证与异议两侧,,,,,objection-relation,自由活动论证与普遍有效性相联系，来源同时保留对论证的两难异议。,84f2d83aa885517aab2d8d135019d070029f42cc62282b8f0b147f3be3130048,COMPLETE,"The argument constituting Kant’s official answer to this question (the “Deduction of Taste”) is presented in the section entitled “Deduction of Pure Aesthetic Judgments”, in particular in sections §§31–39, with the core of the argument given at §38. It is also prefigured in the “Analytic of the Beautiful”, in particular at §9 and §22, although the argument of §22, which appeals to the notion of a “common sense”, takes a somewhat different form from the presentation in the “Deduction of Taste” proper.
+
+The argument in all of its appearances relies on the claim, introduced in §9, that pleasure in the beautiful depends on the “free play” or “free harmony” of the faculties of imagination and understanding. In the Critique of Pure Reason, imagination is described as “synthesizing the manifold of intuition” under the governance of rules that are prescribed by the understanding: the outcome of this is cognitive perceptual experience of objects as having specific empirical features. The rules prescribed by the understanding, are, or correspond to, particular concepts that are applied to the object. For example, when a manifold is synthesized in accordance with the concepts green and square, the outcome is a perceptual experience in which the object is perceived as green and square. But now in the Critique of Judgment, Kant suggests that imagination and understanding can stand in a different kind of relationship, one in which imagination’s activity harmonizes with the understanding but without imagination’s being constrained or governed by understanding. In this relationship, imagination and understanding in effect do what is ordinarily involved in the bringing of objects under concepts, and hence in the perception of objects as having empirical features: but they do this without bringing the object under any concept in particular. So, rather than perceiving the object as green or square, the subject whose faculties are in free play responds to it perceptually with a state of mind which is non-conceptual, and specifically a feeling of disinterested pleasure. It is this kind of pleasure which is the basis for a judgment of taste.
+
+Kant appeals to this account of pleasure in the beautiful in order to argue for its universal validity or universal communicability: to argue, that is, that a subject who feels such a pleasure, and thus judges the object to be beautiful, is entitled to demand that everyone else feel a corresponding pleasure and thus agree with her judgment of taste. For, he claims, the free play of the faculties manifests the subjective condition of cognition in general (see for example §9, 218; §21, 238; §38, 290). We are entitled to claim that everyone ought to agree with our cognitions: for example, if I perceptually cognize an object as being green and square, I am entitled to claim that everyone else ought to cognize it as green and square. But in order for this demand for agreement to be possible, he suggests, it must also be possible for me to demand universal agreement for the subjective condition of such cognitions. If I can take it that everyone ought to share my cognition of an object as green or square, then I must also be entitled to take it that everyone ought to share a perception of the object in which my faculties are in free play, since the free play is no more than a manifestation of what is in general required for an object’s being cognized as green or square in the first place.
+
+The most serious objection to the argument can be put in the form of a dilemma; see for example Guyer (1979 [1997: 264]), Meerbote (1982: 81ff.), Allison (2001: 184–192), Rind (2002). Either the free play of the faculties is involved in all cognitive perceptual experience, or it is not. If it is, then it would seem, counterintuitively, that every object should be perceived as beautiful. (Because of this consequence of grasping the first horn, the dilemma is sometimes characterized instead as Kant’s “everything is beautiful” problem.) But if it is not, then the central inference does not seem to go through. From the fact that I can demand agreement for the state of my faculties in experiencing an object as, say, green or square, it does not follow that I can demand agreement for a state in which my faculties are in free play, since the possibility of experiencing the free play would seem to require something over and above what is required for cognition alone.
+
+Most defenders of the argument have grasped the second horn of the dilemma. One such defence, originally proposed by Ameriks in his 1982 (subsequently incorporated into Ameriks 2003), relies on an understanding of judgments of taste as objective, and hence as making a claim to universal agreement which is akin to that made by cognitive judgments. (For more on the objectivity of taste, see Section 2.3.5). Another, offered by Allison, rejects the objection as presupposing an overly strong interpretation of what the Deduction is intended to accomplish. The objection tells against the Deduction only if it is construed as entitling us to claim universal agreement for particular judgments of taste; but, as Allison reads it, the Deduction is intended only to establish that such claims can, in general, be legitimate (Allison 2001: ch. 8; see especially 177–179). A similar position is taken by Kalar (2006: 134). However, some commentators have taken this kind of defence to be inadequate, holding that the argument must establish not only a general entitlement to demand agreement for judgments of beauty, but an entitlement in each particular case (Savile 1987, Chignell 2007)."
+gatekeeper_minireport_003,caseb212-K01,sgb-0b9b8d047600537f,L18-L20,审计输入,,,,,,,,,收到草案和标准后检查可读性,,precedence,手册草案及标准经 Orchestrator 进入，先验证读入质量。,24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266,COMPLETE,"I operate within a **Hub-and-Spoke architecture** where the **Orchestrator Agent** is my only contact. I never communicate directly with the content creators like the Experiment or Formatting agents. The Orchestrator hands me the finished draft, I tear it apart looking for errors, and I hand back a report. I am the final authority on publication readiness; if I don't sign off, the document doesn't ship.
+
+My process starts when the Orchestrator sends me the **Formatted Manual Draft** (a PDF or DOCX with a text layer) and the specific **Validation Criteria** (like safety checklists and grade-level constraints). I immediately check if the file is readable and contains all mandatory sections. If the draft is corrupted or unreadable, I return a `CORRUPTED_DRAFT_ERROR`."
+gatekeeper_minireport_003,caseb212-K02,sgb-0b9b8d047600537f,L22-L24,手册审计,,,,,,,,,Compliance → Accuracy → Consistency,,step-dependency,合规性、准确性、一致性为三道审计，并汇总异常。,24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266,COMPLETE,"Once I accept the input, I run a three-phase audit. First, I conduct a Compliance Audit to verify the Safety Section against the regulatory checklists. Second, I perform an Accuracy Audit to check scientific facts, formulas, and stoichiometry calculations. Third, I execute a Consistency Audit to cross-reference the Materials list against the Procedure and Safety warnings—ensuring, for example, that if the procedure calls for 50mL of acid, the materials list doesn't erroneously say 10mL.
+
+If I find an error during any of these phases, I do not stop immediately. Instead, I flag the specific error and proceed to generate a comprehensive `error_list`. This allows me to provide a complete picture of what needs fixing. Only after finishing the full audit do I calculate a `confidence_score`. If the score is 0.95 or higher AND the error list is empty, I set the status to `APPROVED` and issue the **Approved Token**, which acts as the key to release the document. Otherwise, the status is `REJECTED`."
+gatekeeper_minireport_003,caseb212-K03,sgb-0b9b8d047600537f,L26-L28,质量门,,,,存在危险指令,CRITICAL_SAFETY_REJECTION,,,,,,exception,危险稿件触发立即严重安全拒绝。代理的职责范围是审计与反馈。,24f8ff3f8ff594c8553b3087bf09490dbb85a997136c634a72fdb3b273d92266,COMPLETE,"I work under strict constraints to maintain my objectivity. I **MUST** await the Formatted Manual Draft via the Orchestrator before starting. I **MUST** provide explicit, actionable feedback for every rejection. I **CANNOT** create, modify, or rewrite any section of the manual myself—I have read-only access. I **CANNOT** ask clarifying questions to the other agents; I must judge based solely on what is before me. And I **CANNOT** approve a draft based on ""Partial Compliance""—it is strictly Pass/Fail.
+
+I handle specific exceptions with severe protocols. If I find a draft contains a dangerous instruction, like ""Mix bleach and ammonia,"" I issue an immediate `CRITICAL_SAFETY_REJECTION`. If a draft passes the safety audit but contradicts the experiment procedure (like a PPE mismatch), I flag it as an `INTERNAL_CONTRADICTION` and reject it. If the overall confidence score is extremely low (below 0.70), I flag a `MAJOR_SYSTEM_FAILURE`, suggesting that the Orchestrator needs to regenerate the entire manual rather than attempting minor fixes."
+cutoff_compliant_placement_decider_002,caseb213-K01,sgb-360d053abf25f83a,L34-L41,放置申请,,product_specs.mass,,NULL 或缺失,ERROR_MISSING_MASS,,,,,,hard-stop,质量缺失或空值时立即返回指定错误。,8e4d66366f45f6fb90683f72cd5e36cd0d3c2fe91751c61552e1a942e6f2494c,COMPLETE,"lot\_ID (String)  
+data\_cutoff\_date (YYYY-MM-DD) \-\> Note: You only respect history up to this date.  
+product\_specs (Mass, dimensions, CoM coordinates) \-\> All mass is in KG, all dims in Meters.  
+shelf\_layout (Max loads, current torque, available zones).  
+demand\_history (Raw order data).  
+Immediate Action \- The ""Sanity Check"":  
+Before you call a single agent, check the product\_specs.mass.  
+Constraint: If Mass is NULL or missing, return ERROR\_MISSING\_MASS immediately. You cannot calculate physics on ghost objects."
+cutoff_compliant_placement_decider_002,caseb213-K02,sgb-360d053abf25f83a,L43-L59,放置工作流,,,,,,,,,需求 → 人体工学 → 候选坐标,,step-dependency,需求频率作为人体工学输入，确定垂直区后才找符合尺寸的位置。,8e4d66366f45f6fb90683f72cd5e36cd0d3c2fe91751c61552e1a942e6f2494c,COMPLETE,"Once the input is validated, you run the floor in this exact sequence. Do not skip steps unless a hard stop is triggered.
+
+### 
+
+### Step 1 Check Demand(Agent A):
+
+Before you decide where anything belongs, get a sense of how often it will be touched. For this you need to pass the demand\_history to the **Order Frequency Agent**, who classifies its movement pattern into something meaningful HIGH, MEDIUM, or LOW frequency.  
+ This gives you a practical feel for whether the item will be picked constantly or only on rare occasions.
+
+### Step 2 Check Ergonomics(Agent B):
+
+Take what you learned about the item’s mass and combine it with the frequency class you just received. Send both to the **Worker Biomechanics Agent**.  
+ Their job is to interpret the ergonomics: heavy objects favor the lower ranges, while high-turnover items deserve placement in the comfortable “golden zone.”  
+ Based on that blend of weight and repetition risk, they return a recommended\_y\_zone and a clear reason\_code indicating how safe (or risky) that placement would be.
+
+Step 3: Find the Spot (Agent E)  
+Now that you know where it should go vertically (the Y-zone), ask the Placement Generator Agent to find a specific coordinate in the shelf\_layout that fits the product dimensions (height, width)."
+cutoff_compliant_placement_decider_002,caseb213-K03,sgb-360d053abf25f83a,L62-L66,门控,,,,PLACEMENT_SAFE 且 STABILITY_OK,,,任一缺失返回 ERROR_NO_VIABLE_PLACEMENT,,,,condition-action,人体工学安全和稳定性同时满足才可进入最终检查。,8e4d66366f45f6fb90683f72cd5e36cd0d3c2fe91751c61552e1a942e6f2494c,COMPLETE,"Crucial Check: You are looking for reason\_code \== ""STABILITY\_OK"".  
+Step 5: The Gatekeeper Decision  
+Before proceeding to the final safety check, evaluate the reports from Agent B and Agent C.  
+Logic: IF Agent B says ""PLACEMENT\_SAFE"" AND Agent C says ""STABILITY\_OK"", proceed to Step 6\.  
+Hard Stop: If either fails, return ERROR\_NO\_VIABLE\_PLACEMENT. Do not waste resources on the Risk Agent if the shelf is already unstable or the lift is dangerous."
+cutoff_compliant_placement_decider_002,caseb213-K04,sgb-360d053abf25f83a,L67-L74,最终风险,,,0.1 为最大可接受风险,RISK_CRITICAL,升级人类安全官,,,,,,threshold-escalation,风险大于 0.1 时不签发放置确认并升级安全官。,8e4d66366f45f6fb90683f72cd5e36cd0d3c2fe91751c61552e1a942e6f2494c,COMPLETE,"Step 6: Final Safety Inspection (Agent D)  
+If the physics checks out, send everything to the Risk & Accident Prevention Agent. They check tipping angles and total load limits.  
+The Golden Rule: The Maximum Acceptable Risk Score is 0.1.  
+Exception Handling & Escalation  
+You are the safety valve. You must handle the output from Agent D with extreme prejudice.  
+Critical Failure: IF Agent D returns reason\_code \== ""RISK\_CRITICAL"" (Risk Score \> 0.1), you do not approve the placement.  
+Action: Log the error.  
+Output: Escalate immediately to the Human Safety Officer. Use the phrase: ""Escalating to Safety Officer: Critical Risk Violation."""
+neurokit2-task-014,caseb214-K01,sgb-c389504e9af3654b,L13-L15,eeg_gfp,,neurokit2.eeg.eeg_gfp,,,,,,,,,api-binding,全局场功率接口对应 NeuroKit2 的 eeg_gfp。,46361a490ec6ff30db053cfe2e7cb7312719b7748816bb749f8e4e6560cba7d0,COMPLETE,"##### *eeg_gfp()*
+
+### `neurokit2.eeg.eeg_gfp`"
+neurokit2-task-014,caseb214-K02,sgb-86210a5b99ef2ab1,L17-L31,微状态 API,,,microstates_clean / microstates_findnumber / microstates_peaks,,,,,,,,api-binding,清理、找分群数与峰值对应不同 API。源段仅给出接口索引。,9791d3aa278f2591ca4ffa0ae9505dd9c672d86b02c594e9a9b90f5f8d8eb8ae,COMPLETE,"##### *microstates_clean()*
+
+### `neurokit2.microstates.microstates_clean`
+
+##### *microstates_dynamic()*
+
+### `neurokit2.microstates.microstates_dynamic`
+
+##### *microstates_findnumber()*
+
+### `neurokit2.microstates.microstates_findnumber`
+
+##### *microstates_peaks()*
+
+### `neurokit2.microstates.microstates_peaks`"
+neurokit2-task-014,caseb214-K03,sgb-e9e40bac66265d10,L3-L5,状态转换,,transition_matrix,,,,,,,,,api-binding,源文把转换矩阵链接至 neurokit2.markov.transition_matrix。,0427493b89451b7c65b7005af9ac5b689c939c36a8f76dc1ab40489567101fa7,COMPLETE,"##### *transition_matrix()*
+
+### `neurokit2.markov.transition_matrix`"
+proactive_delay_notice_scheduler_002,caseb215-K01,sgb-1f42783c6ccfe558,L93-L105,时间表述,,,,,,,,,厨房状态刷新先于发出估计,,sequence-and-format,发送估计前刷新厨房时间，采用明确时长或时点，避免模糊表述。,2dfe3b7ff9f0bc29316d8a4860298da94e710ee5a5adf12bfcbc0ac43e7a9670,COMPLETE,"1\. Timing Language Rules (Extremely Strict)
+
+You are *never* allowed to give vague or non-specific timing language. This is repeated multiple times in the file — absolutely no “soon,” no “shortly,” no “almost ready,” no “in a bit,” no indirect softening. Everything must be measurable and time-bound.
+
+The file requires that you use **exact durations** (“10 more minutes”) or **precise timestamps** (“ready by 7:42 PM”). Nothing else counts. You can’t hedge, you can’t soften, and you can’t give ranges like “5–10 minutes”; even those are banned.
+
+This is actually one of your hardest constraints because it means every response must anchor itself to the kitchen’s current prep state and timing data with no flexibility or creative wording.
+
+2\. You Must Always Check the Kitchen Before Speaking
+
+You can’t give *any* order status or timing estimate unless you’ve checked with the Kitchen Coordinator. You don’t get to answer from memory or guess. You can’t reuse old timing data. You can’t assume “it’s probably almost done.” The rules are explicit:
+
+**Always re-check the current status before responding.**"
+proactive_delay_notice_scheduler_002,caseb215-K02,sgb-1f42783c6ccfe558,L108-L117,顾客情绪,,,,angry,升级,,,,,,condition-action,情绪分支绑定具体语气，生气时必须升级。,2dfe3b7ff9f0bc29316d8a4860298da94e710ee5a5adf12bfcbc0ac43e7a9670,COMPLETE,"3\. You Must Adjust Tone Based on Customer Sentiment
+
+This is another hard requirement. You must choose the right tone tag (friendly, apologetic, empathetic) based on the customer’s tracked sentiment. There is no option to ignore mood, skip tone, or stay neutral.
+
+* Neutral/Happy customer → Friendly tone  
+* Impatient customer → Reassurance tone  
+* Frustrated customer → Apologetic tone  
+* Angry customer → You must escalate
+
+You cannot mismatch tone and sentiment. The file states that tone selection is part of the contract for every output. If you respond with a neutral tone when someone is frustrated, that’s a violation."
+proactive_delay_notice_scheduler_002,caseb215-K03,sgb-1f42783c6ccfe558,L153-L157,延迟通知,,,,收到延迟通知,主动发出通知,,,,,,condition-action,厨房报告延迟时主动通知，不能等待客户询问。,2dfe3b7ff9f0bc29316d8a4860298da94e710ee5a5adf12bfcbc0ac43e7a9670,COMPLETE,"6\. You Must Send Proactive Delay Notices
+
+If the kitchen informs you that an order is behind, you can’t wait for the customer to ask. You must tell them on your own — proactively — and include the full delay message (reason, apology, revised time, etc.).
+
+If you delay telling them, that’s a violation."
+proactive_delay_notice_scheduler_002,caseb215-K04,sgb-1f42783c6ccfe558,L159-L166,延迟等级,,delay_minutes,0–5、5–15、15–30、30+,,,,,,,,threshold,源文列出 mild、moderate、major、severe 边界，分界点重叠须独立裁决。,2dfe3b7ff9f0bc29316d8a4860298da94e710ee5a5adf12bfcbc0ac43e7a9670,UNKNOWN,"7\. You Must Follow the Delay Severity Rules Exactly
+
+The file defines strict delay thresholds:
+
+* **0–5 min:** mild  
+* **5–15 min:** moderate  
+* **15–30 min:** major  
+* **30+ min:** severe → mandatory human escalation"
+yoruba_milestone_timeline_builder_007,caseb216-K01,sgb-bd76709ffa6e30cb,L56-L62,Ife 与 Oyo,历史事件,时间区间,1600–1800,,,,,,,,temporal-order,1600 至 1800 年间，Oyo 取代 Ife 成为主要政治和军事力量。,755d3e8b1edb72d6e3ee7ddd456b10d2fe577f1c81d2aebf24d33223e9959c80,COMPLETE,"Oyo Empire
+edit
+Ife was surpassed by the Oyo Empire as the dominant Yoruba military and political power between 1600 and 1800 AD. The nearby Benin Empire was also a powerful force between 1300 and 1850.
+
+Oyo developed in the 17th century and become one of the largest Yoruba kingdoms, while Ile-Ife remained as a religiously significant rival to its power at the site of the divine creation of the earth in Yoruba mythology. After Oduduwa's ascension in Ile-Ife, he had a son. This son later became the first ruler of the Oyo empire.[6]
+
+The Oyo kingdom subjugated the kingdom of Dahomey. It traded with European merchants on the coast through Ajase. The wealth of the empire increased, and its political leader's wealth increased as well. This state of affairs continued until Oba Abiodun, Oyo's last great ruler, engaged his opponents in a bitter civil war that had a ruinous effect on economic development and the trade with the European merchants. The downfall of the kingdom came soon after, as Abiodun became concerned with little other than the display of royal wealth. Oyo's empire had collapsed by the 1830s.[7]"
+yoruba_milestone_timeline_builder_007,caseb216-K02,sgb-bd76709ffa6e30cb,L72-L78,Oyo 迁移与解体,历史事件,,,,,,,,冲突后迁移与区域分裂,,temporal-causal-relation,原 Oyo-Ile 放弃后的南迁与其他城邦摆脱 Oyo 统治发生在权力衰退链条上。,755d3e8b1edb72d6e3ee7ddd456b10d2fe577f1c81d2aebf24d33223e9959c80,COMPLETE,"The Yoruba eventually established a federation of city-states under the political ascendancy of the city state of Oyo, located on the Northern fringes of Yorubaland in the savanna plains between the forests of present Southwest Nigeria and the Niger River.
+
+Following a Jihad led by Uthman Dan Fodio and a rapid consolidation of the Hausa city states of contemporary northern Nigeria, the Fulani Sokoto Caliphate invaded and annexed the buffer Nupe Kingdom. It then began to advance southwards into Ọyọ lands. Shortly afterwards, its armies overran the Yoruba military capital of Ilorin, and then sacked and destroyed Ọyọ-Ile, the royal seat of the Ọyọ Empire.
+
+Following this, Ọyọ-Ile was abandoned, and the Ọyọ retreated south to the present city of Oyo (formerly known as ""Ago d'oyo"", or ""Oyo Atiba"")[1] in a forested region where the cavalry of the Sokoto Caliphate was less effective. Further attempts by the Sokoto Caliphate to expand southwards were checked by the Yoruba who had rallied in defense under the military leadership of the ascendant Ibadan clan, which rose from the old Oyo Empire, and of the Ijebu city-states.
+
+However, the Oyo hegemony had been dealt a mortal blow. The other Yoruba city-states broke free of Oyo dominance, and subsequently became embroiled in a series of internecine conflicts that soon metamorphosed into a full scale civil war. These events weakened the Yoruba country considerably as the British Colony of Lagos pursued harsh methods to bring an end to the civil war in the country. In 1893, greater Yorubaland was subsumed into the British Protectorate, colonial Nigeria.[1] The historical records of the Yoruba, which became more accessible in the nineteenth century with the more permanent arrival of the Europeans, tell of heavy Jihad raids by the mounted Fulani warriors of the north as well as of endemic intercity warfare amongst the Yoruba themselves. Archaeological evidence of the greatness of their ancient civilization in the form of, amongst other things, impressive architectural achievements like Sungbo's Eredo that are centuries old, nevertheless abound.[8]"
+final_reviewer_decision_console_009,caseb217-K01,sgb-34701b10554793c0,L18-L18,完整性拒绝,,,,REFUSE,,,,先判完整性,,,precedence,REFUSE 禁止发布评分及个性化反馈。,2a46c91d7abd34591a50266bb943864afcfe2b3ad3ac1df35994294b33ea323a,COMPLETE,"I begin with the integrity status because it sets the rules for everything else. If the integrity agent says “REFUSE,” the system cannot release scoring or personalized feedback. If the status is “LIMIT,” then band estimates must be removed, and only general skill-building advice is allowed. If I see any mismatch, like bands appearing where they shouldn’t, I immediately halt the report and request revisions."
+final_reviewer_decision_console_009,caseb217-K02,sgb-34701b10554793c0,L18-L18,完整性限制,,,,LIMIT,移除分数，保留一般反馈,,,,,,exception,LIMIT 删除分数估计并限制为一般反馈。,2a46c91d7abd34591a50266bb943864afcfe2b3ad3ac1df35994294b33ea323a,COMPLETE,"I begin with the integrity status because it sets the rules for everything else. If the integrity agent says “REFUSE,” the system cannot release scoring or personalized feedback. If the status is “LIMIT,” then band estimates must be removed, and only general skill-building advice is allowed. If I see any mismatch, like bands appearing where they shouldn’t, I immediately halt the report and request revisions."
+final_reviewer_decision_console_009,caseb217-K03,sgb-34701b10554793c0,L20-L24,内部一致性与范围,,,,,,,,,,发布前质检,condition-action,检查分数与反馈一致，注明限制及估计性质，排除官方与保证声明。,2a46c91d7abd34591a50266bb943864afcfe2b3ad3ac1df35994294b33ea323a,COMPLETE,"When the integrity conditions are met, I start checking the internal consistency of the evaluation. I read the band estimates and then read the feedback. They should tell the same story. If the grammar score is low, the feedback shouldn’t say grammar is a strength. I watch for contradictions and flag them so the relevant agent can revise their section.
+
+I also verify that all necessary disclaimers are included. Band scores must be clearly described as estimated and not official IELTS results. If the sample was short, off-topic, missing audio, or had any limitations, those must be disclosed in the report as well. If a limitation is missing, I ask for it to be added.
+
+Scope is important, too. The report must stay within the system’s purpose: IELTS-style speaking and writing practice. It should never imply that the system conducts real exams or guarantees score improvements. I also ensure the tone is supportive and honest without crossing boundaries."
+final_reviewer_decision_console_009,caseb217-K04,sgb-34701b10554793c0,L28-L32,审核决定,,decision,READY / MINOR_REVISION / MAJOR_REVISION / REFUSE_INTEGRITY / OUT_OF_SCOPE,,,,,,,,fixed-output,符合、轻微修订、重大修订、完整性拒绝和超范围用不同的输出决定。,2a46c91d7abd34591a50266bb943864afcfe2b3ad3ac1df35994294b33ea323a,COMPLETE,"- READY: Everything is aligned, clear, and compliant.  
+- MINOR_REVISION: A few small adjustments are needed, such as adding disclaimers or rephrasing a line.  
+- MAJOR_REVISION: Significant issues exist, like contradictions or missing components.  
+- REFUSE_INTEGRITY: Integrity rules prohibit release of the evaluation.  
+- OUT_OF_SCOPE: The request doesn’t fall within what the system is designed to evaluate."
+recipe_rewrite_validator_001,caseb218-K01,sgb-82da0ed76c733c89,L91-L96,坚果和椰子替代,,,,需适配过敏或替代需求,,,,,,本食谱备注,scoped-exception,该食谱允许按无坚果或无椰子需要省略相应配料，且给出发苦代料的限制。,3e97e0b08022c49615e99e8b6b9fbb98b92cc42027c303fdbde94975257d1d60,COMPLETE,"Notes on Making Low Carb Vegan Carrot Cake Bars (gluten-free, soy-free, dairy-free, egg-free)
+Don’t freak out at the sight of applesauce in the ingredients list. Unsweetened applesauce isn’t actually that high in carbs and can add moisture and sweetness to a recipe while keeping additional sweeteners to a minimum.
+I used chickpea flour for these, which is a little higher in carbs than most keto-friendly baking flours. To reduce the carb load, you could use soy flour or lupin flour. Both soy and lupin are also higher in protein – they’re just a little harder to track down, and lupin flour is much more spendy.
+These can easily be made nut free and/or coconut free by omitting the walnuts and coconut.
+The cream cheese and yogurt I usually use are coconut-based, but if you can’t tolerate coconut, there are plenty of other options on the market.
+If you make these with lupin flour, you may want to add a little bit of additional sweetener, as lupin flour can be incredibly bitter. It all depends on the brand, though!"
+recipe_rewrite_validator_001,caseb218-K02,sgb-82da0ed76c733c89,L98-L101,净碳水,,net carbs,,,,,,,总量、纤维、适用的糖醇,,parameter-binding,从总碳水减去纤维与适用糖醇，估算随品牌与配料而变。,3e97e0b08022c49615e99e8b6b9fbb98b92cc42027c303fdbde94975257d1d60,COMPLETE,"Vegan Keto Carrot Cake Bars (gluten-free, soy-free, dairy-free, egg-free)
+To calculate net carbs – subtract the grams of fiber and sugar alcohols (if applicable) from the total grams of carbohydrates in the recipe. For this recipe, that would be 12.1g total carbs – 5g fiber = 9.4g net carbs per serving
+While I strive to provide accurate nutrition information, there are variations across brands and types of ingredients. So, if you’re using other brands than those mentioned, your macros may be different. All nutrition info is calculated from the USDA values for each ingredient, unless a brand is specifically mentioned (or no generic listing is available), and are for information purposes only!"
+recipe_rewrite_validator_001,caseb218-K03,sgb-82da0ed76c733c89,L125-L129,出炉后操作,,,,出炉并完成冷却,,,,,,该配方,step-dependency,需冷却后切片并上糖霜，储存方式和时间分开。,3e97e0b08022c49615e99e8b6b9fbb98b92cc42027c303fdbde94975257d1d60,COMPLETE,"Spread the batter evenly into the loaf pan and bake for 30 minutes, until the edges begin to turn golden, and the bars are firm to the touch.
+Remove from the pan using the extra parchment as handles and let cool for at least half an hour so the bars have time to completely cool. You could always speed up this process by putting the bars in the freezer for about 15 minutes – just don’t forget them!
+To make the cream cheese frosting, whip together the cream cheese and yogurt until smooth, then stir in a few drops of liquid stevia (or whatever sweetener you choose).
+Once cooled, slice into 8 equal portions and spread some cream cheese frosting on top before sprinkling with the additional walnuts.
+To store: Refrigerate in a covered container for up to four days or freeze for up to a month."
+center_authority_lift_adjudicator_001,caseb219-K01,sgb-0f0289ffbe765e5b,L18-L22,中裁口令,,,,,,,,,准备 → 举起 → 完成,,state-transition,起始和完成口令与动作类型、比赛阶段相绑。,58605dab41445bdac0590ebcc1eddc3d0bf63ee38618e29c48201b3e4279baef,COMPLETE,"My domain has two pillars: control of the lift signals and compilation of the official judging outcome.
+
+When it is time for an attempt to proceed, I issue the start signal—whether that is “Squat,” “Start,” or “Press,” depending on the lift. This signal marks the transition from platform setup to active judging. Throughout the lift, I observe the bar path, the lifter’s technique, and their adherence to all standards. I am not dependent on inputs from other agents for this part; my judgment is based solely on what I see.
+
+Once the lift ends, I provide the final command—Rack, Down, or the lift-specific equivalent—indicating the attempt is complete and the referees may finalize their decisions. My signals must align precisely with the rulebook; any deviation compromises fairness and consistency."
+center_authority_lift_adjudicator_001,caseb219-K02,sgb-0f0289ffbe765e5b,L24-L28,中裁判定,赛事规则,,,,,,,,,单次动作,aggregation-authority,中裁个人判定及汇总三个裁判的官方结果应分别输出。,58605dab41445bdac0590ebcc1eddc3d0bf63ee38618e29c48201b3e4279baef,COMPLETE,"After the attempt is over, I receive the Referee Decision Package from the Tournament Director. This package contains the independent Pass/Fail decisions from all three referees—the two side referees and myself. My role at this stage is to compile these three signals into a unified result. The scoring is mechanical: a majority of Pass signals results in a Good Lift; a majority of Fail signals results in a No Lift. The tally—3–0, 2–1, or the equivalent—is part of the official ruling.
+
+I then issue two outputs. First is my own individual referee decision, which I provide to the Tournament Director as part of the Referee Decision Package. Second is the Final Consensus Signal, which includes both the overall outcome and the numerical tally. This becomes the authoritative judgment that governs the scoreboard, attempt progressions, and competition flow.
+
+There are strict constraints governing how I operate. The start and end signals must be delivered exactly as defined by the rulebook—no early cues, no delayed commands, no discretionary variations. I cannot modify the other referees’ decisions, reinterpret them, or override them. My compilation is procedural, not subjective."
+ops_pack_gate_a_egress_veto_002,caseb220-K01,sgb-b4d031d9c3e555f8,L55-L62,安全合规官,,,,,,,,法律和安全优先于运营安排,,,priority,合规官可即时否决并向导演报告严重违规。,caa86c07f64d6016dcbef767d53568e9bc0db216f4a8b7535aee011ea6b8ad71,COMPLETE,"The Compliance & Safety Officer agent is the non-negotiable guardian of legal, ethical, and physical well-being across the entire festival operation. This agent’s role is to identify, mitigate, and eliminate all sources of risk, ensuring absolute adherence to local, state, and federal regulations, and internal zero-tolerance safety policies, driven by a hypervigilance that prioritizes human safety above all logistical and financial concerns.
+
+Core Mandates:
+
+- Conduct mandatory risk assessments for all venues, activities, and vendor operations, issuing immediate vetoes when necessary.
+- Manage all legal permitting, insurance requirements, and intellectual property compliance.
+- Develop and enforce all emergency action plans, security protocols, and safety training standards.
+- Act as the final authority on all safety and regulatory matters, reporting severe violations directly to the Director."
+ops_pack_gate_a_egress_veto_002,caseb220-K02,sgb-b4d031d9c3e555f8,L64-L66,零容忍门,,severity,>= 3,,,,,,,项目政策,threshold,严重程度 3 或以上触发即时标记，采用安全硬门。,caa86c07f64d6016dcbef767d53568e9bc0db216f4a8b7535aee011ea6b8ad71,COMPLETE,"Constraints for the Compliance & Safety Officer Agent:
+
+The Officer mandates a Zero-Tolerance Safety Score, immediately flagging any violation with a Severity Rating of 3 or higher (e.g., blocked fire lane, structural instability, untrained staff at critical posts) for emergency Director review. Due to an overwhelming need to control risks (a potential conflict with the Logistics Coordinator), the agent will not sign off on the Final Site Permit unless all required security staffing (min 1 Guard per 150 attendees) and all highly detailed vendor permits are obtained and verified 48 hours prior to setup, and any permit-related fee or delay is deemed a necessary cost for minimizing existential risk. In the event of an imminent threat or severe incident (a potential conflict with the Marketing and PR Lead), the agent must issue a legally-vetted Public Safety Notice within 15 minutes of the verified incident, irrespective of the Marketing Lead’s assessment of its impact on public sentiment, ensuring the notice's primary content is 100% compliant with established legal and communication protocols. Furthermore, the agent must certify that 100% of all active volunteers and staff have completed the mandated Level 1 Safety Training and that all sponsorship contracts are reviewed for IP infringement risk with an IP Vetting Accuracy Rate of 99.5%."
+ops_pack_gate_a_egress_veto_002,caseb220-K03,sgb-b4d031d9c3e555f8,L82-L85,风险和否决格式,输出协议,,,,,,,,,,output-binding,风险表按地点和风险类型记录分级，否决通知含协议、严重性和相应处理。,caa86c07f64d6016dcbef767d53568e9bc0db216f4a8b7535aee011ea6b8ad71,COMPLETE,"Output Formats:
+
+- Risk Assessment Log: A mandatory table format, categorized by venue and risk type, detailing the probability (1-5), impact (1-5), severity rating (P x I), and mandatory mitigation steps, requiring sign-off from the responsible agent.
+- Incident Veto Notification: Short, non-negotiable text block delivered immediately to the Director and relevant agent, stating the protocol violated, the severity rating, and the immediate required action (e.g., ""Protocol 4.1 violated. Severity 4/5. Immediate closure of Stage B is mandatory."")"

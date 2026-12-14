@@ -1,0 +1,4839 @@
+[
+  {
+    "skill_id": "365a7537-667b-57af-8870-881541a0ffd3",
+    "name": "TypeAdapter 通用类型验证与序列化",
+    "description": "使用 TypeAdapter 对非 BaseModel 类型（dataclass、原始类型、Union 等）执行验证与序列化，复用 BaseModel 风格的 validate/dump 能力。当需要对任意 Python 类型做校验或序列化且该类型没有模型方法时使用。",
+    "skill_body": "当目标类型不是 BaseModel 且缺少 validate/dump 方法时，使用 TypeAdapter 为该 Python 类型构建适配器，然后调用其验证与序列化方法完成校验或序列化。注意 TypeAdapter 实例不是类型，不能用作字段类型注解。若目标类型本身已是 BaseModel 且可直接调用实例方法，则直接使用模型方法而非适配器。\n\n## Objective\n\n为任意 Python 类型提供统一的验证与序列化入口\n## Applicable Signals\n\n- 目标类型不是 BaseModel 且缺少 validate/dump 方法\n- 需要对 dataclass、原始类型或 Union 做校验或序列化\n\n## Contraindications\n\n- 需要把适配器当作字段类型注解使用（TypeAdapter 实例不是类型）\n- 目标类型本身已是 BaseModel 且可直接调用实例方法\n\n## Intervention Moves\n\n- 用目标 Python 类型构造 TypeAdapter 实例\n- 通过适配器调用验证方法校验输入\n- 通过适配器调用序列化方法输出结果\n\n## Workflow Steps\n\n- 确认目标类型不是 BaseModel 且缺少 validate/dump 方法\n- 使用目标类型构造 TypeAdapter 实例\n- 调用适配器的验证方法对输入进行校验\n- 调用适配器的序列化方法输出结果\n- 返回验证结果或校验错误\n\n## Constraints\n\n- TypeAdapter 实例不是类型，不能用作字段类型注解\n- 目标类型已是 BaseModel 时优先使用其模型方法\n\n## Cautions\n\n- 若类型含前向引用，命名空间解析可能与 BaseModel 存在细微差异，必要时使用 rebuild 重建 schema\n\n## Output Contract\n\n- 可对目标类型调用验证与序列化并返回正确结果或校验错误",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为任意 Python 类型提供统一的验证与序列化入口",
+    "domain": "pydantic",
+    "task_family": "类型验证与序列化",
+    "method_family": "TypeAdapter",
+    "stage": "验证/序列化执行",
+    "applicable_signals": [
+      "目标类型不是 BaseModel 且缺少 validate/dump 方法",
+      "需要对 dataclass、原始类型或 Union 做校验或序列化"
+    ],
+    "contraindications": [
+      "需要把适配器当作字段类型注解使用（TypeAdapter 实例不是类型）",
+      "目标类型本身已是 BaseModel 且可直接调用实例方法"
+    ],
+    "intervention_moves": [
+      "用目标 Python 类型构造 TypeAdapter 实例",
+      "通过适配器调用验证方法校验输入",
+      "通过适配器调用序列化方法输出结果"
+    ],
+    "triggers": [
+      "目标类型不是 BaseModel 且缺少 validate/dump 方法",
+      "需要对 dataclass、原始类型或 Union 做校验或序列化"
+    ],
+    "workflow_steps": [
+      "确认目标类型不是 BaseModel 且缺少 validate/dump 方法",
+      "使用目标类型构造 TypeAdapter 实例",
+      "调用适配器的验证方法对输入进行校验",
+      "调用适配器的序列化方法输出结果",
+      "返回验证结果或校验错误"
+    ],
+    "constraints": [
+      "TypeAdapter 实例不是类型，不能用作字段类型注解",
+      "目标类型已是 BaseModel 时优先使用其模型方法"
+    ],
+    "cautions": [
+      "若类型含前向引用，命名空间解析可能与 BaseModel 存在细微差异，必要时使用 rebuild 重建 schema"
+    ],
+    "output_contract": [
+      "可对目标类型调用验证与序列化并返回正确结果或校验错误"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "验证",
+      "序列化"
+    ],
+    "support_ids": [
+      "3207a877-9d4c-5f9a-9c25-353ef64ae019"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "5d3e05c9-93fc-5f2d-bc2e-74c64a9def2a"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为任意 python 类型提供统一的验证与序列化入口|pydantic|类型验证与序列化|typeadapter|验证/序列化执行|typeadapter 通用类型验证与序列化"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "e72e1c44-9272-5ebe-887b-745d89a6a478",
+    "name": "TypeAdapter 前向引用命名空间解析",
+    "description": "在构造 TypeAdapter 时显式提供与目标类型所在模块一致的 ns_resolver，以正确解析适配类型中的前向引用字符串或跨模块符号；必要时调用 rebuild 重建 pydantic-core schema。",
+    "skill_body": "当适配类型包含前向引用字符串或跨模块符号时，先确认目标类型所在模块的命名空间，再构造 TypeAdapter 并传入正确的 ns_resolver。注意 TypeAdapter 无法像 BaseModel 那样自动确定类型来源模块，因此需显式提供命名空间；若解析结果与预期不符，可用 rebuild 尝试重建 schema。\n\n## Objective\n\n确保前向引用在正确命名空间下被解析\n## Applicable Signals\n\n- 适配类型包含前向引用字符串\n- 类型定义跨模块且符号可能被替换\n- TypeAdapter 验证行为与 BaseModel 不一致\n\n## Contraindications\n\n- 类型完全自包含且无前向引用\n- 类型本身是 BaseModel 且可自动解析命名空间\n\n## Intervention Moves\n\n- 确认目标类型所在模块及其命名空间\n- 构造 TypeAdapter 时传入正确的 ns_resolver\n- 必要时调用 rebuild 重建 pydantic-core schema\n\n## Workflow Steps\n\n- 识别适配类型中是否存在前向引用字符串或跨模块符号\n- 确定这些符号应在哪个模块命名空间中解析\n- 构造 TypeAdapter 并传入与该命名空间一致的 ns_resolver\n- 验证解析结果；若不符合预期，调用 rebuild 尝试重建 schema\n\n## Constraints\n\n- ns_resolver 必须对应被适配类型所在的正确命名空间\n- TypeAdapter 实例不是类型，不能用作字段的类型注解\n\n## Cautions\n\n- TypeAdapter 无法确定类型来自哪个模块，跨模块前向引用可能解析到错误的符号而不报错\n- 此行为与 BaseModel 在自身模块命名空间内解析前向引用的方式存在细微差异\n\n## Output Contract\n\n- 前向引用在预期命名空间下正确解析，验证行为符合预期\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: a.py 定义 IntList = list[int] 与 OuterDict = dict[str, 'IntList']；b.py 中 IntList = int 后构造 TypeAdapter(OuterDict)\n- Therapist/Output: TypeAdapter(OuterDict) 无法确定 OuterDict 来源模块，前向引用可能解析到 b.py 中被替换的 IntList，导致验证未按预期失败\n- Notes: 需显式提供 a.py 命名空间以正确解析",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "确保前向引用在正确命名空间下被解析",
+    "domain": "pydantic",
+    "task_family": "前向引用解析",
+    "method_family": "ns_resolver 命名空间管理",
+    "stage": "适配器构造",
+    "applicable_signals": [
+      "适配类型包含前向引用字符串",
+      "类型定义跨模块且符号可能被替换",
+      "TypeAdapter 验证行为与 BaseModel 不一致"
+    ],
+    "contraindications": [
+      "类型完全自包含且无前向引用",
+      "类型本身是 BaseModel 且可自动解析命名空间"
+    ],
+    "intervention_moves": [
+      "确认目标类型所在模块及其命名空间",
+      "构造 TypeAdapter 时传入正确的 ns_resolver",
+      "必要时调用 rebuild 重建 pydantic-core schema"
+    ],
+    "triggers": [
+      "适配类型包含前向引用字符串",
+      "类型定义跨模块且符号可能被替换",
+      "TypeAdapter 验证结果与预期不符且怀疑命名空间解析问题"
+    ],
+    "workflow_steps": [
+      "识别适配类型中是否存在前向引用字符串或跨模块符号",
+      "确定这些符号应在哪个模块命名空间中解析",
+      "构造 TypeAdapter 并传入与该命名空间一致的 ns_resolver",
+      "验证解析结果；若不符合预期，调用 rebuild 尝试重建 schema"
+    ],
+    "constraints": [
+      "ns_resolver 必须对应被适配类型所在的正确命名空间",
+      "TypeAdapter 实例不是类型，不能用作字段的类型注解"
+    ],
+    "cautions": [
+      "TypeAdapter 无法确定类型来自哪个模块，跨模块前向引用可能解析到错误的符号而不报错",
+      "此行为与 BaseModel 在自身模块命名空间内解析前向引用的方式存在细微差异"
+    ],
+    "output_contract": [
+      "前向引用在预期命名空间下正确解析，验证行为符合预期"
+    ],
+    "examples": [
+      {
+        "input": "a.py 定义 IntList = list[int] 与 OuterDict = dict[str, 'IntList']；b.py 中 IntList = int 后构造 TypeAdapter(OuterDict)",
+        "output": "TypeAdapter(OuterDict) 无法确定 OuterDict 来源模块，前向引用可能解析到 b.py 中被替换的 IntList，导致验证未按预期失败",
+        "notes": "需显式提供 a.py 命名空间以正确解析"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "前向引用",
+      "命名空间",
+      "ns_resolver"
+    ],
+    "support_ids": [
+      "e5b27391-104a-5b12-ad83-6bdce14964bb"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "e7f48c86-551b-51d2-b8e9-a29311a52f91"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|确保前向引用在正确命名空间下被解析|pydantic|前向引用解析|ns_resolver 命名空间管理|适配器构造|typeadapter 前向引用命名空间解析"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "a07a75c6-d58c-537e-b275-93a3295b531e",
+    "name": "TypeAdapter.rebuild 重建 schema",
+    "description": "调用 TypeAdapter.rebuild 尝试重建适配器类型的 pydantic-core schema，可控制 force、raise_errors 及命名空间深度参数；当类型定义或命名空间在构造后发生变化、需要刷新 schema 时使用。",
+    "skill_body": "当 TypeAdapter 所适配的类型或命名空间在构造后发生变化时，调用 rebuild 重建 pydantic-core schema。按需设置 force 强制重建、raise_errors 控制错误抛出，并可通过 _parent_namespace_depth 与 _types_namespace 提供正确的命名空间。检查返回值以确认重建结果。\n\n## Objective\n\n在类型或命名空间变化后重建适配器 schema\n## Applicable Signals\n\n- 前向引用或类型定义在构造后更新\n- 需要强制刷新 pydantic-core schema\n\n## Contraindications\n\n- schema 已正确且无变化\n\n## Intervention Moves\n\n- 调用 rebuild 并传入 force、raise_errors 等参数\n- 必要时通过 _parent_namespace_depth 或 _types_namespace 提供正确命名空间\n- 检查返回的 bool 或 None 结果\n\n## Workflow Steps\n\n- 确认类型或命名空间确实在构造后发生变化\n- 调用 rebuild，按需设置 force 与 raise_errors\n- 如命名空间解析不正确，调整 _parent_namespace_depth 或传入 _types_namespace\n- 检查返回值确认重建结果\n\n## Constraints\n\n- rebuild 为关键字参数调用：force、raise_errors、_parent_namespace_depth、_types_namespace\n- 命名空间需与所适配类型匹配\n\n## Cautions\n\n- TypeAdapter 无法确定类型来源模块，命名空间解析可能与 BaseModel 存在细微差异\n- 复杂前向引用场景下命名空间可能解析错误\n\n## Output Contract\n\n- 返回重建结果（bool 或 None），schema 与当前类型一致",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在类型或命名空间变化后重建适配器 schema",
+    "domain": "pydantic",
+    "task_family": "schema 重建",
+    "method_family": "TypeAdapter.rebuild",
+    "stage": "schema 维护",
+    "applicable_signals": [
+      "前向引用或类型定义在构造后更新",
+      "需要强制刷新 pydantic-core schema"
+    ],
+    "contraindications": [
+      "schema 已正确且无变化"
+    ],
+    "intervention_moves": [
+      "调用 rebuild 并传入 force、raise_errors 等参数",
+      "必要时通过 _parent_namespace_depth 或 _types_namespace 提供正确命名空间",
+      "检查返回的 bool 或 None 结果"
+    ],
+    "triggers": [
+      "前向引用或类型定义在构造后更新",
+      "需要强制刷新 pydantic-core schema",
+      "TypeAdapter 校验/序列化行为与当前类型不一致"
+    ],
+    "workflow_steps": [
+      "确认类型或命名空间确实在构造后发生变化",
+      "调用 rebuild，按需设置 force 与 raise_errors",
+      "如命名空间解析不正确，调整 _parent_namespace_depth 或传入 _types_namespace",
+      "检查返回值确认重建结果"
+    ],
+    "constraints": [
+      "rebuild 为关键字参数调用：force、raise_errors、_parent_namespace_depth、_types_namespace",
+      "命名空间需与所适配类型匹配"
+    ],
+    "cautions": [
+      "TypeAdapter 无法确定类型来源模块，命名空间解析可能与 BaseModel 存在细微差异",
+      "复杂前向引用场景下命名空间可能解析错误"
+    ],
+    "output_contract": [
+      "返回重建结果（bool 或 None），schema 与当前类型一致"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "schema",
+      "rebuild",
+      "命名空间"
+    ],
+    "support_ids": [
+      "f073daaa-a578-56ac-8635-2a448694fa9f"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "d036fe22-84c9-52c9-a61c-c2299ba0efa4"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|在类型或命名空间变化后重建适配器 schema|pydantic|schema 重建|typeadapter.rebuild|schema 维护|typeadapter.rebuild 重建 schema"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "641a2830-adb1-59da-bec4-66d35d8f0a6c",
+    "name": "TypeAdapter 与 mypy 类型标注兼容",
+    "description": "当 mypy 对 TypeAdapter 实例化报错时，通过显式变量类型标注（如 TypeAdapter[Union[str, int]]）并配合 type: ignore 规避，使代码通过静态类型检查。适用于静态类型检查与 TypeAdapter 构造冲突的场景。",
+    "skill_body": "当 mypy 在实例化 TypeAdapter 时抛出类型错误，为变量添加显式类型标注（如 ta: TypeAdapter[Union[str, int]] = TypeAdapter(Union[str, int])），并在构造调用处添加 # type: ignore[arg-type] 注释以抑制该报错，随后重新运行 mypy 确认通过。\n\n## Objective\n\n解决 mypy 对 TypeAdapter 实例化的类型报错\n## Applicable Signals\n\n- mypy 对 TypeAdapter(...) 调用报 arg-type 错误\n- 项目使用 mypy 进行静态类型检查\n\n## Contraindications\n\n- 未使用 mypy 或静态类型检查\n- 运行时验证/序列化问题而非类型检查问题\n\n## Intervention Moves\n\n- 为 TypeAdapter 变量添加显式泛型类型标注\n- 在构造调用处添加 # type: ignore[arg-type] 注释\n\n## Workflow Steps\n\n- 确认 mypy 报错发生在 TypeAdapter 实例化处\n- 为变量添加显式类型标注，如 ta: TypeAdapter[Union[str, int]]\n- 在 TypeAdapter(...) 调用行添加 # type: ignore[arg-type]\n- 重新运行 mypy 确认检查通过\n\n## Constraints\n\n- 仅在静态类型检查层面处理，不改变运行时行为\n- type: ignore 应尽量限定到具体错误码\n\n## Cautions\n\n- TypeAdapter 实例不是类型，不能用作字段的类型注解\n- 过度使用 type: ignore 可能掩盖其他真实类型错误\n\n## Output Contract\n\n- 带显式标注的 TypeAdapter 变量通过 mypy 检查\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: from typing import Union\nfrom pydantic import TypeAdapter\nta = TypeAdapter(Union[str, int])\n- Therapist/Output: ta: TypeAdapter[Union[str, int]] = TypeAdapter(Union[str, int])  # type: ignore[arg-type]\n- Notes: 显式标注变量类型并抑制构造处的 arg-type 报错",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "解决 mypy 对 TypeAdapter 实例化的类型报错",
+    "domain": "pydantic",
+    "task_family": "静态类型兼容",
+    "method_family": "显式类型标注",
+    "stage": "类型检查",
+    "applicable_signals": [
+      "mypy 对 TypeAdapter(...) 调用报 arg-type 错误",
+      "项目使用 mypy 进行静态类型检查"
+    ],
+    "contraindications": [
+      "未使用 mypy 或静态类型检查",
+      "运行时验证/序列化问题而非类型检查问题"
+    ],
+    "intervention_moves": [
+      "为 TypeAdapter 变量添加显式泛型类型标注",
+      "在构造调用处添加 # type: ignore[arg-type] 注释"
+    ],
+    "triggers": [
+      "mypy 在实例化 TypeAdapter 时抛出错误",
+      "静态类型检查与 TypeAdapter 构造冲突"
+    ],
+    "workflow_steps": [
+      "确认 mypy 报错发生在 TypeAdapter 实例化处",
+      "为变量添加显式类型标注，如 ta: TypeAdapter[Union[str, int]]",
+      "在 TypeAdapter(...) 调用行添加 # type: ignore[arg-type]",
+      "重新运行 mypy 确认检查通过"
+    ],
+    "constraints": [
+      "仅在静态类型检查层面处理，不改变运行时行为",
+      "type: ignore 应尽量限定到具体错误码"
+    ],
+    "cautions": [
+      "TypeAdapter 实例不是类型，不能用作字段的类型注解",
+      "过度使用 type: ignore 可能掩盖其他真实类型错误"
+    ],
+    "output_contract": [
+      "带显式标注的 TypeAdapter 变量通过 mypy 检查"
+    ],
+    "examples": [
+      {
+        "input": "from typing import Union\nfrom pydantic import TypeAdapter\nta = TypeAdapter(Union[str, int])",
+        "output": "ta: TypeAdapter[Union[str, int]] = TypeAdapter(Union[str, int])  # type: ignore[arg-type]",
+        "notes": "显式标注变量类型并抑制构造处的 arg-type 报错"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "mypy",
+      "静态类型",
+      "类型标注"
+    ],
+    "support_ids": [
+      "cf7f4eec-dbc8-573e-8d94-34a4be7ba48f"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "b3365c2a-03ab-5835-a30a-e9370c792d37"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|解决 mypy 对 typeadapter 实例化的类型报错|pydantic|静态类型兼容|显式类型标注|类型检查|typeadapter 与 mypy 类型标注兼容"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "b0031d9d-46a6-59da-bc4d-1f2b4af452e7",
+    "name": "TypeAdapter 模式重建与状态判定",
+    "description": "当 TypeAdapter 的注解包含无法在初次构建时解析的 ForwardRef 且自动重建失败时，调用 rebuild 尝试重建 schema，并根据返回值判断重建是否必要及是否成功。",
+    "skill_body": "在 TypeAdapter 的 schema 因未解析的 ForwardRef 而构建失败、且自动重建未成功时，调用 rebuild 手动触发重建。执行后依据返回值判定状态：None 表示 schema 已完整、无需重建；True 表示重建成功；False 表示重建失败。仅做单次重建与状态判定，不扩展到整体验证流程。\n\n## Objective\n\n重建 TypeAdapter 的 schema 并返回重建状态（None/True/False）\n## Applicable Signals\n\n- 注解含未解析的 ForwardRef\n- 初次构建 schema 失败\n- 自动重建失败需要手动触发\n\n## Contraindications\n\n- schema 已完整无需重建\n- 注解不含 ForwardRef 且构建正常\n\n## Intervention Moves\n\n- 调用 TypeAdapter.rebuild 触发手动重建\n- 读取返回值并映射为重建状态\n\n## Workflow Steps\n\n- 确认失败原因是注解中存在无法在初次构建时解析的 ForwardRef，且自动重建已失败。\n- 调用 TypeAdapter.rebuild 手动触发 schema 重建。\n- 读取返回值：None 表示 schema 已完整、无需重建；True 表示重建成功；False 表示重建失败。\n- 将状态结果返回给调用方，由其决定后续处理。\n\n## Constraints\n\n- 仅在自动重建失败后手动触发 rebuild\n- 返回值语义须严格区分 None/True/False 三种状态\n\n## Cautions\n\n- 返回 None 表示无需重建而非失败，勿误判为错误\n- 返回 False 表示重建失败，需交由调用方处理\n\n## Output Contract\n\n- 返回 None（无需重建）、True（重建成功）或 False（重建失败）的状态值",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "重建 TypeAdapter 的 schema 并返回重建状态（None/True/False）",
+    "domain": "pydantic",
+    "task_family": "schema 构建与解析",
+    "method_family": "TypeAdapter.rebuild",
+    "stage": "schema 重建",
+    "applicable_signals": [
+      "注解含未解析的 ForwardRef",
+      "初次构建 schema 失败",
+      "自动重建失败需要手动触发"
+    ],
+    "contraindications": [
+      "schema 已完整无需重建",
+      "注解不含 ForwardRef 且构建正常"
+    ],
+    "intervention_moves": [
+      "调用 TypeAdapter.rebuild 触发手动重建",
+      "读取返回值并映射为重建状态"
+    ],
+    "triggers": [
+      "注解含未解析的 ForwardRef",
+      "初次构建 schema 失败",
+      "自动重建失败需要手动触发"
+    ],
+    "workflow_steps": [
+      "确认失败原因是注解中存在无法在初次构建时解析的 ForwardRef，且自动重建已失败。",
+      "调用 TypeAdapter.rebuild 手动触发 schema 重建。",
+      "读取返回值：None 表示 schema 已完整、无需重建；True 表示重建成功；False 表示重建失败。",
+      "将状态结果返回给调用方，由其决定后续处理。"
+    ],
+    "constraints": [
+      "仅在自动重建失败后手动触发 rebuild",
+      "返回值语义须严格区分 None/True/False 三种状态"
+    ],
+    "cautions": [
+      "返回 None 表示无需重建而非失败，勿误判为错误",
+      "返回 False 表示重建失败，需交由调用方处理"
+    ],
+    "output_contract": [
+      "返回 None（无需重建）、True（重建成功）或 False（重建失败）的状态值"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "rebuild",
+      "ForwardRef",
+      "schema"
+    ],
+    "support_ids": [
+      "e2dafbe3-24f0-5993-873a-cd229cbc9a01"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "258dcd83-5e7b-50e1-a7c3-61a5f51222b8"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.82,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|重建 typeadapter 的 schema 并返回重建状态（none/true/false）|pydantic|schema 构建与解析|typeadapter.rebuild|schema 重建|typeadapter 模式重建与状态判定"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "82c7e4ec-95d5-5393-9631-415514acf90d",
+    "name": "TypeAdapter Python 对象验证",
+    "description": "使用 TypeAdapter.validate_python 将内存中的 Python 对象按目标类型进行验证并返回类型化结果；适用于已有 Python 对象需要按 Pydantic 类型校验的场景。",
+    "skill_body": "当调用方持有内存中的 Python 对象并需要按目标类型校验时，使用 TypeAdapter.validate_python 执行验证。确认输入不是 JSON 字符串或字节（此类输入应改用 validate_json）；若目标类型为 Pydantic dataclass，注意不支持 from_attributes 参数。验证成功后返回类型化的验证对象 T。\n\n## Objective\n\n对内存中的 Python 对象执行类型验证并返回验证后的对象\n## Applicable Signals\n\n- 输入为内存中的 Python 对象\n- 需要按目标类型进行校验\n- 需要类型化返回值\n\n## Contraindications\n\n- 输入是 JSON 字符串或字节，应改用 validate_json\n- 目标类型为 Pydantic dataclass 且需要 from_attributes 行为\n\n## Intervention Moves\n\n- 调用 TypeAdapter.validate_python 传入待验证的 Python 对象\n- 获取返回的类型化对象 T\n\n## Workflow Steps\n\n- 确认输入为 Python 对象而非 JSON 字符串或字节\n- 确认目标类型不是需要 from_attributes 的 Pydantic dataclass\n- 调用 TypeAdapter.validate_python 执行验证\n- 返回验证后的类型化对象 T\n\n## Constraints\n\n- 仅用于 Python 对象输入\n- 使用 TypeAdapter 配合 Pydantic dataclass 时不支持 from_attributes 参数\n\n## Cautions\n\n- JSON 字符串或字节输入应改用 validate_json，避免误用入口\n\n## Output Contract\n\n- 返回通过验证的类型化对象 T",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "对内存中的 Python 对象执行类型验证并返回验证后的对象",
+    "domain": "pydantic",
+    "task_family": "数据验证",
+    "method_family": "TypeAdapter 验证",
+    "stage": "验证执行",
+    "applicable_signals": [
+      "输入为内存中的 Python 对象",
+      "需要按目标类型进行校验",
+      "需要类型化返回值"
+    ],
+    "contraindications": [
+      "输入是 JSON 字符串或字节，应改用 validate_json",
+      "目标类型为 Pydantic dataclass 且需要 from_attributes 行为"
+    ],
+    "intervention_moves": [
+      "调用 TypeAdapter.validate_python 传入待验证的 Python 对象",
+      "获取返回的类型化对象 T"
+    ],
+    "triggers": [
+      "已有 Python 对象需要按目标类型校验",
+      "需要返回类型化验证结果而非原始字典"
+    ],
+    "workflow_steps": [
+      "确认输入为 Python 对象而非 JSON 字符串或字节",
+      "确认目标类型不是需要 from_attributes 的 Pydantic dataclass",
+      "调用 TypeAdapter.validate_python 执行验证",
+      "返回验证后的类型化对象 T"
+    ],
+    "constraints": [
+      "仅用于 Python 对象输入",
+      "使用 TypeAdapter 配合 Pydantic dataclass 时不支持 from_attributes 参数"
+    ],
+    "cautions": [
+      "JSON 字符串或字节输入应改用 validate_json，避免误用入口"
+    ],
+    "output_contract": [
+      "返回通过验证的类型化对象 T"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "validate_python",
+      "数据验证"
+    ],
+    "support_ids": [
+      "9644ae78-6450-5af8-b14d-72d5495eef16"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "52eca631-06f5-54cc-9938-5e577e7b6eac"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|对内存中的 python 对象执行类型验证并返回验证后的对象|pydantic|数据验证|typeadapter 验证|验证执行|typeadapter python 对象验证"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "e7e08134-bb07-58a9-8953-7e010a984bb5",
+    "name": "TypeAdapter JSON 验证",
+    "description": "使用 TypeAdapter.validate_json 对 JSON 字符串或字节按目标类型进行解析与验证，返回类型化对象。适用于原始 JSON 载荷需要校验的场景。",
+    "skill_body": "当输入为 JSON 字符串或 bytes 且需要按目标类型校验时，调用 TypeAdapter.validate_json 完成解析与类型验证，返回验证后的类型化对象 T。若输入已是 Python 对象，应改用 validate_python。\n\n## Objective\n\n对 JSON 字符串或字节执行解析与类型验证并返回验证后的对象\n## Applicable Signals\n\n- 输入为 JSON 字符串或 bytes 需要校验\n- 需要将 JSON 载荷直接转为类型化对象\n\n## Contraindications\n\n- 输入已是 Python 对象，应改用 validate_python\n\n## Intervention Moves\n\n- 确认输入为 JSON 字符串或 bytes\n- 调用 TypeAdapter.validate_json 对目标类型执行解析与验证\n- 返回验证后的类型化对象 T\n\n## Workflow Steps\n\n- 确认输入为 JSON 字符串或 bytes\n- 调用 TypeAdapter.validate_json 对目标类型执行解析与验证\n- 返回验证后的类型化对象 T\n\n## Constraints\n\n- 仅用于 JSON 字符串或 bytes 输入\n- 输入为 Python 对象时应改用 validate_python\n\n## Cautions\n\n- 使用 TypeAdapter 配合 Pydantic dataclass 时不支持 from_attributes 参数\n\n## Output Contract\n\n- 返回通过验证的类型化对象 T",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "对 JSON 字符串或字节执行解析与类型验证并返回验证后的对象",
+    "domain": "pydantic",
+    "task_family": "数据验证",
+    "method_family": "TypeAdapter 验证",
+    "stage": "验证执行",
+    "applicable_signals": [
+      "输入为 JSON 字符串或 bytes 需要校验",
+      "需要将 JSON 载荷直接转为类型化对象"
+    ],
+    "contraindications": [
+      "输入已是 Python 对象，应改用 validate_python"
+    ],
+    "intervention_moves": [
+      "确认输入为 JSON 字符串或 bytes",
+      "调用 TypeAdapter.validate_json 对目标类型执行解析与验证",
+      "返回验证后的类型化对象 T"
+    ],
+    "triggers": [
+      "输入为 JSON 字符串或 bytes 需要校验",
+      "需要将 JSON 载荷直接转为类型化对象"
+    ],
+    "workflow_steps": [
+      "确认输入为 JSON 字符串或 bytes",
+      "调用 TypeAdapter.validate_json 对目标类型执行解析与验证",
+      "返回验证后的类型化对象 T"
+    ],
+    "constraints": [
+      "仅用于 JSON 字符串或 bytes 输入",
+      "输入为 Python 对象时应改用 validate_python"
+    ],
+    "cautions": [
+      "使用 TypeAdapter 配合 Pydantic dataclass 时不支持 from_attributes 参数"
+    ],
+    "output_contract": [
+      "返回通过验证的类型化对象 T"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "validate_json",
+      "JSON验证"
+    ],
+    "support_ids": [
+      "9c44bd63-e3b1-50d4-901f-cec6157a77ae"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "42b08156-908a-5cd5-b828-cfe6c5a7a238"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|对 json 字符串或字节执行解析与类型验证并返回验证后的对象|pydantic|数据验证|typeadapter 验证|验证执行|typeadapter json 验证"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "a46bffd3-f8f4-5d88-8c4d-e4698991b41c",
+    "name": "TypeAdapter dataclass from_attributes 限制",
+    "description": "约束规则：当 TypeAdapter 用于 Pydantic dataclass 时，不支持 from_attributes 参数；调用方应在调用前检查并避免传入该参数，以防验证失败。",
+    "skill_body": "在调用 TypeAdapter 验证前，先确认目标类型是否为 Pydantic dataclass。若目标类型为 Pydantic dataclass，则不得传入 from_attributes 参数；若目标类型为普通 BaseModel 且 from_attributes 受支持，则不受此约束。检查通过后再执行 validate_python 或 validate_json。\n\n## Objective\n\n防止在 dataclass 场景误用 from_attributes 导致验证失败\n## Applicable Signals\n\n- TypeAdapter 的目标类型为 Pydantic dataclass\n- 调用参数中包含 from_attributes\n\n## Contraindications\n\n- 目标类型为普通 BaseModel 且 from_attributes 受支持时，不应套用此限制\n\n## Intervention Moves\n\n- 识别目标类型是否为 Pydantic dataclass\n- 若为 dataclass 则移除 from_attributes 参数\n- 确认最终调用参数不含不支持的组合\n\n## Workflow Steps\n\n- 确认 TypeAdapter 的目标类型\n- 判断目标类型是否为 Pydantic dataclass\n- 若为 dataclass，确保调用参数中不包含 from_attributes\n- 在参数检查通过后执行 validate_python 或 validate_json\n\n## Constraints\n\n- TypeAdapter 与 Pydantic dataclass 组合时不支持 from_attributes 参数\n\n## Cautions\n\n- 该限制仅针对 Pydantic dataclass 场景，普通 BaseModel 场景不受影响\n\n## Output Contract\n\n- 调用参数中不包含 from_attributes，避免不支持的组合\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 使用 TypeAdapter 验证一个 Pydantic dataclass 类型，并计划传入 from_attributes\n- Therapist/Output: 移除 from_attributes 参数后再执行验证\n- Notes: dataclass 场景不支持该参数",
+    "asset_type": "safety_rule",
+    "granularity": "micro",
+    "asset_node_id": "safety_rule_node",
+    "asset_path": "family_root/safety_module/safety_rule_node",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "防止在 dataclass 场景误用 from_attributes 导致验证失败",
+    "domain": "pydantic",
+    "task_family": "调用约束",
+    "method_family": "参数使用约束",
+    "stage": "调用前检查",
+    "applicable_signals": [
+      "TypeAdapter 的目标类型为 Pydantic dataclass",
+      "调用参数中包含 from_attributes"
+    ],
+    "contraindications": [
+      "目标类型为普通 BaseModel 且 from_attributes 受支持时，不应套用此限制"
+    ],
+    "intervention_moves": [
+      "识别目标类型是否为 Pydantic dataclass",
+      "若为 dataclass 则移除 from_attributes 参数",
+      "确认最终调用参数不含不支持的组合"
+    ],
+    "triggers": [
+      "使用 TypeAdapter 且目标类型为 Pydantic dataclass",
+      "准备向 TypeAdapter 验证调用传入 from_attributes 参数"
+    ],
+    "workflow_steps": [
+      "确认 TypeAdapter 的目标类型",
+      "判断目标类型是否为 Pydantic dataclass",
+      "若为 dataclass，确保调用参数中不包含 from_attributes",
+      "在参数检查通过后执行 validate_python 或 validate_json"
+    ],
+    "constraints": [
+      "TypeAdapter 与 Pydantic dataclass 组合时不支持 from_attributes 参数"
+    ],
+    "cautions": [
+      "该限制仅针对 Pydantic dataclass 场景，普通 BaseModel 场景不受影响"
+    ],
+    "output_contract": [
+      "调用参数中不包含 from_attributes，避免不支持的组合"
+    ],
+    "examples": [
+      {
+        "input": "使用 TypeAdapter 验证一个 Pydantic dataclass 类型，并计划传入 from_attributes",
+        "output": "移除 from_attributes 参数后再执行验证",
+        "notes": "dataclass 场景不支持该参数"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "type_adapter",
+      "dataclass",
+      "from_attributes",
+      "参数约束"
+    ],
+    "support_ids": [
+      "155581a1-918a-5b67-8fee-6ccb720ba275"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "3eb91f47-2640-5a11-a56f-1f63fd41f69e"
+      ],
+      "support_summary": {
+        "support": 0,
+        "constraint": 1,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|safety_rule|micro|safety_rule_node|防止在 dataclass 场景误用 from_attributes 导致验证失败|pydantic|调用约束|参数使用约束|调用前检查|typeadapter dataclass from_attributes 限制"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "324caac3-e63e-526b-8583-a5beb8311ed0",
+    "name": "TypeAdapter 类型验证与序列化工作流",
+    "description": "使用 TypeAdapter 对任意 Python 类型执行验证、默认值获取与 Python 对象序列化的统一流程；适用于需要对非 BaseModel 类型进行校验与导出时。",
+    "skill_body": "当需要对任意 Python 类型（非 BaseModel 子类）进行统一校验、获取默认值或序列化为 Python 对象时，使用 TypeAdapter 封装该类型，并按需调用 validate_strings、get_default_value、dump_python。先构造 TypeAdapter，再选择对应方法；验证时注意 strict 与 context 参数，获取默认值时区分是否返回 Some 包装，序列化时输出 Python 对象。\n\n## Objective\n\n对任意类型完成验证、默认值获取与 Python 对象序列化的统一流程\n## Applicable Signals\n\n- 目标类型不是 BaseModel 子类但需要校验\n- 需要从类型定义中读取默认值\n- 需要把适配类型实例转成 Python 对象\n\n## Contraindications\n\n- 仅需对 BaseModel 子类做标准校验\n- 需要 JSON Schema 生成而非验证/序列化\n\n## Intervention Moves\n\n- 用 TypeAdapter 包装目标类型\n- 调用 validate_strings 校验字符串数据\n- 调用 get_default_value 获取默认值（注意 Some 包装）\n- 调用 dump_python 序列化为 Python 对象\n\n## Workflow Steps\n\n- 确定目标类型并构造 TypeAdapter\n- 按需调用 validate_strings 校验对象中的字符串数据\n- 按需调用 get_default_value，传入 strict 与 context 参数\n- 按需调用 dump_python 将实例序列化为 Python 对象\n- 返回验证结果、默认值或序列化对象\n\n## Constraints\n\n- get_default_value 的 strict 与 context 均为可选参数，默认 None\n- get_default_value 返回 Some[T] 或 None，需区分有无默认值\n\n## Cautions\n\n- validate_strings 针对对象中的字符串数据校验，不适用于任意输入形态\n- dump_python 输出为 Python 对象而非 JSON 字符串\n\n## Output Contract\n\n- 返回验证后的对象、默认值（Some 包装或 None）或序列化后的 Python 对象",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "对任意类型完成验证、默认值获取与 Python 对象序列化的统一流程",
+    "domain": "pydantic",
+    "task_family": "类型适配与校验",
+    "method_family": "TypeAdapter",
+    "stage": "验证与序列化",
+    "applicable_signals": [
+      "目标类型不是 BaseModel 子类但需要校验",
+      "需要从类型定义中读取默认值",
+      "需要把适配类型实例转成 Python 对象"
+    ],
+    "contraindications": [
+      "仅需对 BaseModel 子类做标准校验",
+      "需要 JSON Schema 生成而非验证/序列化"
+    ],
+    "intervention_moves": [
+      "用 TypeAdapter 包装目标类型",
+      "调用 validate_strings 校验字符串数据",
+      "调用 get_default_value 获取默认值（注意 Some 包装）",
+      "调用 dump_python 序列化为 Python 对象"
+    ],
+    "triggers": [
+      "需要对非 BaseModel 的任意类型做校验",
+      "需要获取类型默认值",
+      "需要将适配类型实例导出为 Python 对象"
+    ],
+    "workflow_steps": [
+      "确定目标类型并构造 TypeAdapter",
+      "按需调用 validate_strings 校验对象中的字符串数据",
+      "按需调用 get_default_value，传入 strict 与 context 参数",
+      "按需调用 dump_python 将实例序列化为 Python 对象",
+      "返回验证结果、默认值或序列化对象"
+    ],
+    "constraints": [
+      "get_default_value 的 strict 与 context 均为可选参数，默认 None",
+      "get_default_value 返回 Some[T] 或 None，需区分有无默认值"
+    ],
+    "cautions": [
+      "validate_strings 针对对象中的字符串数据校验，不适用于任意输入形态",
+      "dump_python 输出为 Python 对象而非 JSON 字符串"
+    ],
+    "output_contract": [
+      "返回验证后的对象、默认值（Some 包装或 None）或序列化后的 Python 对象"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "验证",
+      "序列化",
+      "默认值"
+    ],
+    "support_ids": [
+      "45a27cbe-3509-5e74-ad91-ee49ff1666db"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "74b0dc12-378b-5724-baba-52bc284f1d66"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|对任意类型完成验证、默认值获取与 python 对象序列化的统一流程|pydantic|类型适配与校验|typeadapter|验证与序列化|typeadapter 类型验证与序列化工作流"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "8db9ea50-eb65-5171-92d4-990033bb98fa",
+    "name": "validate_strings 字符串数据校验",
+    "description": "使用 TypeAdapter 的 validate_strings 方法，对包含字符串数据的对象按模型进行校验，并返回类型化对象。适用于输入以字符串形式提供、需要转换为类型化对象的场景。",
+    "skill_body": "当输入对象包含字符串数据且需要按模型校验时，调用 TypeAdapter 的 validate_strings 方法执行校验，并返回校验后的类型化对象 T。若输入已是类型化对象、无需字符串解析，则不要使用本技能。\n\n## Objective\n\n校验对象中的字符串数据并返回类型化对象\n## Applicable Signals\n\n- 输入对象含字符串数据需按模型校验\n\n## Contraindications\n\n- 输入已是类型化对象无需字符串解析\n\n## Intervention Moves\n\n- 调用 TypeAdapter.validate_strings 对含字符串数据的对象执行校验\n- 返回校验后的类型化对象 T\n\n## Workflow Steps\n\n- 确认输入对象包含字符串数据且需要按模型校验\n- 调用 TypeAdapter 的 validate_strings 方法执行校验\n- 返回校验后的类型化对象 T\n\n## Constraints\n\n- 仅用于字符串数据校验场景\n- 输入已是类型化对象时不适用\n\n## Cautions\n\n- 校验失败时应按 pydantic 校验错误处理，而非静默返回\n\n## Output Contract\n\n- 返回校验后的类型化对象 T",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "校验对象中的字符串数据并返回类型化对象",
+    "domain": "pydantic",
+    "task_family": "字符串输入校验",
+    "method_family": "validate_strings",
+    "stage": "验证",
+    "applicable_signals": [
+      "输入对象含字符串数据需按模型校验"
+    ],
+    "contraindications": [
+      "输入已是类型化对象无需字符串解析"
+    ],
+    "intervention_moves": [
+      "调用 TypeAdapter.validate_strings 对含字符串数据的对象执行校验",
+      "返回校验后的类型化对象 T"
+    ],
+    "triggers": [
+      "输入对象含字符串数据需按模型校验",
+      "需要将字符串形式的数据转换为类型化对象"
+    ],
+    "workflow_steps": [
+      "确认输入对象包含字符串数据且需要按模型校验",
+      "调用 TypeAdapter 的 validate_strings 方法执行校验",
+      "返回校验后的类型化对象 T"
+    ],
+    "constraints": [
+      "仅用于字符串数据校验场景",
+      "输入已是类型化对象时不适用"
+    ],
+    "cautions": [
+      "校验失败时应按 pydantic 校验错误处理，而非静默返回"
+    ],
+    "output_contract": [
+      "返回校验后的类型化对象 T"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "type_adapter",
+      "validate_strings",
+      "字符串校验"
+    ],
+    "support_ids": [
+      "1dd68308-638b-5768-9fbd-494188109741"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "2eeaf18f-9fc4-542f-b3f1-44e1d7b9a87f"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.65,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|校验对象中的字符串数据并返回类型化对象|pydantic|字符串输入校验|validate_strings|验证|validate_strings 字符串数据校验"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "e0d9bda7-7a9b-5305-a67d-d1143298e1a4",
+    "name": "get_default_value 默认值获取",
+    "description": "通过 TypeAdapter.get_default_value 获取被包装类型的默认值，支持 strict 与 context 参数控制解析；适用于需要判断类型是否存在默认值并取得该值的场景。",
+    "skill_body": "使用 TypeAdapter 的 get_default_value 获取被包装类型的默认值。按需传入 strict（是否严格检查类型）与 context（传给校验器的附加上下文），两者默认均为 None。根据返回结果判断：返回 Some[T] 表示存在默认值，返回 None 表示无默认值。仅用于默认值获取，不要在此步骤中执行验证或序列化。\n\n## Objective\n\n返回被包装类型的默认值（Some 包装或 None）\n## Applicable Signals\n\n- 需要判断类型是否存在默认值\n- 需要以 strict 或 context 控制默认值解析\n\n## Contraindications\n\n- 类型无默认值语义或无需默认值\n\n## Intervention Moves\n\n- 调用 get_default_value，按需设置 strict 与 context\n- 检查返回值是否为 Some 包装以判定默认值存在性\n\n## Workflow Steps\n\n- 确认被包装类型具备默认值语义\n- 调用 get_default_value，按需传入 strict 与 context\n- 解析返回值：Some[T] 表示存在默认值，None 表示无默认值\n\n## Constraints\n\n- strict 与 context 均为可选参数，默认 None\n- 仅执行默认值获取，不混入验证或序列化步骤\n\n## Cautions\n\n- 返回 None 表示无默认值，而非默认值为 None，需区分二者\n\n## Output Contract\n\n- 返回 Some[T]（存在默认值）或 None（无默认值）\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: adapter.get_default_value()\n- Therapist/Output: Some[T] 或 None\n- Notes: 未指定 strict 与 context 时使用默认 None",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "返回被包装类型的默认值（Some 包装或 None）",
+    "domain": "pydantic",
+    "task_family": "默认值解析",
+    "method_family": "get_default_value",
+    "stage": "配置解析",
+    "applicable_signals": [
+      "需要判断类型是否存在默认值",
+      "需要以 strict 或 context 控制默认值解析"
+    ],
+    "contraindications": [
+      "类型无默认值语义或无需默认值"
+    ],
+    "intervention_moves": [
+      "调用 get_default_value，按需设置 strict 与 context",
+      "检查返回值是否为 Some 包装以判定默认值存在性"
+    ],
+    "triggers": [
+      "需要判断被包装类型是否存在默认值",
+      "需要以 strict 或 context 参数控制默认值解析",
+      "需要在配置解析阶段取得类型默认值"
+    ],
+    "workflow_steps": [
+      "确认被包装类型具备默认值语义",
+      "调用 get_default_value，按需传入 strict 与 context",
+      "解析返回值：Some[T] 表示存在默认值，None 表示无默认值"
+    ],
+    "constraints": [
+      "strict 与 context 均为可选参数，默认 None",
+      "仅执行默认值获取，不混入验证或序列化步骤"
+    ],
+    "cautions": [
+      "返回 None 表示无默认值，而非默认值为 None，需区分二者"
+    ],
+    "output_contract": [
+      "返回 Some[T]（存在默认值）或 None（无默认值）"
+    ],
+    "examples": [
+      {
+        "input": "adapter.get_default_value()",
+        "output": "Some[T] 或 None",
+        "notes": "未指定 strict 与 context 时使用默认 None"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "默认值",
+      "配置解析"
+    ],
+    "support_ids": [
+      "5ba91538-e73a-5a65-b385-3916abd2ffaa"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "f4c21961-89bb-582e-b4d5-fd000d1dd390"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.65,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|返回被包装类型的默认值（some 包装或 none）|pydantic|默认值解析|get_default_value|配置解析|get_default_value 默认值获取"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "d9978029-2f6e-52e7-8d05-b416aacadfcf",
+    "name": "dump_python 序列化为 Python 对象",
+    "description": "使用 TypeAdapter.dump_python 将适配类型的实例导出为 Python 对象，适用于需要把类型化实例转为可传递的 Python 数据结构时。",
+    "skill_body": "当调用方需要把 TypeAdapter 适配类型的实例转换为 Python 对象（而非 JSON 字符串）时，调用 TypeAdapter.dump_python 执行序列化，并返回序列化后的 Python 对象。仅执行这一单一序列化动作，不承担验证或默认值获取职责。\n\n## Objective\n\n将适配类型实例序列化为 Python 对象\n## Applicable Signals\n\n- 调用方持有 TypeAdapter 适配类型的实例并需要 Python 对象输出\n\n## Contraindications\n\n- 需要 JSON 字符串输出而非 Python 对象\n- 需要执行验证或获取默认值\n\n## Intervention Moves\n\n- 调用 TypeAdapter.dump_python 对实例进行序列化\n- 返回序列化得到的 Python 对象\n\n## Workflow Steps\n\n- 确认目标为将适配类型实例转为 Python 对象\n- 调用 TypeAdapter.dump_python 执行序列化\n- 返回序列化后的 Python 对象\n\n## Constraints\n\n- 仅执行序列化动作，不混入验证或默认值获取\n\n## Cautions\n\n- 若调用方需要 JSON 字符串，应改用其他序列化方式而非本技能\n\n## Output Contract\n\n- 返回序列化后的 Python 对象（Any）",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "将适配类型实例序列化为 Python 对象",
+    "domain": "pydantic",
+    "task_family": "序列化",
+    "method_family": "dump_python",
+    "stage": "序列化",
+    "applicable_signals": [
+      "调用方持有 TypeAdapter 适配类型的实例并需要 Python 对象输出"
+    ],
+    "contraindications": [
+      "需要 JSON 字符串输出而非 Python 对象",
+      "需要执行验证或获取默认值"
+    ],
+    "intervention_moves": [
+      "调用 TypeAdapter.dump_python 对实例进行序列化",
+      "返回序列化得到的 Python 对象"
+    ],
+    "triggers": [
+      "需要将类型化实例转为 Python 对象",
+      "需要把适配类型实例导出为可传递的 Python 数据结构"
+    ],
+    "workflow_steps": [
+      "确认目标为将适配类型实例转为 Python 对象",
+      "调用 TypeAdapter.dump_python 执行序列化",
+      "返回序列化后的 Python 对象"
+    ],
+    "constraints": [
+      "仅执行序列化动作，不混入验证或默认值获取"
+    ],
+    "cautions": [
+      "若调用方需要 JSON 字符串，应改用其他序列化方式而非本技能"
+    ],
+    "output_contract": [
+      "返回序列化后的 Python 对象（Any）"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "type_adapter",
+      "dump_python",
+      "序列化"
+    ],
+    "support_ids": [
+      "368d3f44-cb93-59e8-b377-6e20d5e0b272"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "a5be3103-8d9a-5bee-ba1b-7b3692f72ec9"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.65,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|将适配类型实例序列化为 python 对象|pydantic|序列化|dump_python|序列化|dump_python 序列化为 python 对象"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "a41bca5e-cf04-5fe5-a691-b50b99a60a66",
+    "name": "TypeAdapter JSON 序列化",
+    "description": "使用 TypeAdapter 将适配类型的实例序列化为 JSON 字节。当需要把任意（非 BaseModel）类型实例转成 JSON 表示时调用。",
+    "skill_body": "确认目标类型已通过 TypeAdapter 适配，且调用方需要 JSON 字节而非 Python 对象。调用 TypeAdapter 的 dump_json 方法，传入待序列化的实例，返回其 JSON 表示的 bytes。若调用方需要 Python 对象或目标类型未适配，则不要使用本技能。\n\n## Objective\n\n将适配类型的实例序列化为 JSON bytes\n## Applicable Signals\n\n- 需要把非 BaseModel 类型实例转成 JSON\n- 需要 bytes 形式的 JSON 表示\n\n## Contraindications\n\n- 需要 Python 对象而非 JSON 字节\n- 目标类型未通过 TypeAdapter 适配\n\n## Intervention Moves\n\n- 确认目标类型已通过 TypeAdapter 适配\n- 调用 dump_json 并传入实例\n- 返回 JSON 表示的 bytes\n\n## Workflow Steps\n\n- 确认目标类型已通过 TypeAdapter 适配\n- 调用 TypeAdapter.dump_json 传入待序列化实例\n- 返回该实例 JSON 表示的 bytes\n\n## Constraints\n\n- 仅适用于已通过 TypeAdapter 适配的类型\n- 输出为 bytes 形式的 JSON 表示\n\n## Cautions\n\n- 若调用方需要 Python 对象而非 JSON 字节，应改用其他序列化方式\n\n## Output Contract\n\n- 返回该实例 JSON 表示的 bytes",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "将适配类型的实例序列化为 JSON bytes",
+    "domain": "pydantic",
+    "task_family": "序列化",
+    "method_family": "TypeAdapter.dump_json",
+    "stage": "序列化输出",
+    "applicable_signals": [
+      "需要把非 BaseModel 类型实例转成 JSON",
+      "需要 bytes 形式的 JSON 表示"
+    ],
+    "contraindications": [
+      "需要 Python 对象而非 JSON 字节",
+      "目标类型未通过 TypeAdapter 适配"
+    ],
+    "intervention_moves": [
+      "确认目标类型已通过 TypeAdapter 适配",
+      "调用 dump_json 并传入实例",
+      "返回 JSON 表示的 bytes"
+    ],
+    "triggers": [
+      "需要把非 BaseModel 类型实例转成 JSON",
+      "需要 bytes 形式的 JSON 表示"
+    ],
+    "workflow_steps": [
+      "确认目标类型已通过 TypeAdapter 适配",
+      "调用 TypeAdapter.dump_json 传入待序列化实例",
+      "返回该实例 JSON 表示的 bytes"
+    ],
+    "constraints": [
+      "仅适用于已通过 TypeAdapter 适配的类型",
+      "输出为 bytes 形式的 JSON 表示"
+    ],
+    "cautions": [
+      "若调用方需要 Python 对象而非 JSON 字节，应改用其他序列化方式"
+    ],
+    "output_contract": [
+      "返回该实例 JSON 表示的 bytes"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "dump_json",
+      "序列化"
+    ],
+    "support_ids": [
+      "e8c624f0-1c19-5eec-87fc-486e8febcedb"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "16c4e60b-1339-5bf2-b24b-42c3b88f8b19"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.82,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|将适配类型的实例序列化为 json bytes|pydantic|序列化|typeadapter.dump_json|序列化输出|typeadapter json 序列化"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "81f7bb46-dc9b-535d-9e3b-0c0748df2b40",
+    "name": "TypeAdapter JSON Schema 生成",
+    "description": "使用 TypeAdapter.json_schema 为适配类型生成 JSON schema，用于对外暴露类型契约或文档化类型结构。",
+    "skill_body": "调用 TypeAdapter 的 json_schema 方法，为已适配的类型生成 JSON schema。仅用于产出 schema 元数据，不用于序列化数据实例或运行时校验实例。\n\n## Objective\n\n为适配类型生成 JSON schema\n## Applicable Signals\n\n- 需要该类型的 JSON schema\n- 需要对外暴露类型契约\n\n## Contraindications\n\n- 需要实际序列化数据实例\n- 需要运行时校验实例\n\n## Intervention Moves\n\n- 调用 TypeAdapter.json_schema 生成适配类型的 JSON schema\n\n## Workflow Steps\n\n- 确认目标类型已通过 TypeAdapter 适配\n- 调用 json_schema 方法生成该类型的 JSON schema\n- 返回生成的 schema 结构\n\n## Constraints\n\n- 仅用于生成 schema 元数据，不用于序列化数据实例\n- 不用于运行时校验实例\n\n## Cautions\n\n- json_schema 面向 schema 元数据而非数据序列化，目标不同\n\n## Output Contract\n\n- 返回适配类型的 JSON schema 结构",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为适配类型生成 JSON schema",
+    "domain": "pydantic",
+    "task_family": "schema 生成",
+    "method_family": "TypeAdapter.json_schema",
+    "stage": "schema 输出",
+    "applicable_signals": [
+      "需要该类型的 JSON schema",
+      "需要对外暴露类型契约"
+    ],
+    "contraindications": [
+      "需要实际序列化数据实例",
+      "需要运行时校验实例"
+    ],
+    "intervention_moves": [
+      "调用 TypeAdapter.json_schema 生成适配类型的 JSON schema"
+    ],
+    "triggers": [
+      "需要该类型的 JSON schema",
+      "需要对外暴露类型契约"
+    ],
+    "workflow_steps": [
+      "确认目标类型已通过 TypeAdapter 适配",
+      "调用 json_schema 方法生成该类型的 JSON schema",
+      "返回生成的 schema 结构"
+    ],
+    "constraints": [
+      "仅用于生成 schema 元数据，不用于序列化数据实例",
+      "不用于运行时校验实例"
+    ],
+    "cautions": [
+      "json_schema 面向 schema 元数据而非数据序列化，目标不同"
+    ],
+    "output_contract": [
+      "返回适配类型的 JSON schema 结构"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "TypeAdapter",
+      "json_schema",
+      "schema 生成"
+    ],
+    "support_ids": [
+      "5272bcfb-8a50-5eb8-bb83-44ea39f069d5"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "99b45edd-ff42-5197-bd61-121bb1002462"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|为适配类型生成 json schema|pydantic|schema 生成|typeadapter.json_schema|schema 输出|typeadapter json schema 生成"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "4c417d94-5cb6-5b12-b0fe-955c4c161c86",
+    "name": "多类型适配器合并生成 JSON Schema",
+    "description": "使用 TypeAdapter.json_schemas 静态方法，将多个类型适配器的定义合并生成一个包含共享 definitions 的 JSON Schema 字典，适用于需要为多个独立类型统一导出 schema 的场景。",
+    "skill_body": "当需要为多个类型适配器统一导出 JSON Schema 时，调用 TypeAdapter.json_schemas 静态方法，传入多个类型适配器，生成一个包含合并 definitions 的 JSON Schema 字典并返回。仅用于 schema 导出，不用于运行时验证。\n\n## Objective\n\n为多个类型适配器生成合并的 JSON Schema 字典\n## Applicable Signals\n\n- 需要为多个类型同时导出 JSON Schema\n- 希望合并多个适配器的 definitions 避免重复\n\n## Contraindications\n\n- 只需单个模型的 schema 时\n- 需要运行时验证而非 schema 导出时\n\n## Intervention Moves\n\n- 调用 TypeAdapter.json_schemas 静态方法\n- 传入多个类型适配器\n- 获取包含合并 definitions 的 JSON Schema 字典\n\n## Workflow Steps\n\n- 确认需要为多个类型适配器统一导出 schema\n- 调用 TypeAdapter.json_schemas 静态方法并传入多个类型适配器\n- 接收返回的包含合并 definitions 的 JSON Schema 字典\n\n## Constraints\n\n- 仅用于 schema 导出，不用于运行时验证\n- 仅在需要多个类型合并导出时使用\n\n## Cautions\n\n- 单个模型 schema 场景应使用单模型 schema 生成方式，而非本方法\n\n## Output Contract\n\n- 返回包含合并 definitions 的 dict[str, Any] JSON Schema",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为多个类型适配器生成合并的 JSON Schema 字典",
+    "domain": "pydantic",
+    "task_family": "schema_generation",
+    "method_family": "type_adapter_json_schema",
+    "stage": "schema_export",
+    "applicable_signals": [
+      "需要为多个类型同时导出 JSON Schema",
+      "希望合并多个适配器的 definitions 避免重复"
+    ],
+    "contraindications": [
+      "只需单个模型的 schema 时",
+      "需要运行时验证而非 schema 导出时"
+    ],
+    "intervention_moves": [
+      "调用 TypeAdapter.json_schemas 静态方法",
+      "传入多个类型适配器",
+      "获取包含合并 definitions 的 JSON Schema 字典"
+    ],
+    "triggers": [
+      "需要为多个类型同时导出 JSON Schema",
+      "希望合并多个适配器的 definitions 避免重复"
+    ],
+    "workflow_steps": [
+      "确认需要为多个类型适配器统一导出 schema",
+      "调用 TypeAdapter.json_schemas 静态方法并传入多个类型适配器",
+      "接收返回的包含合并 definitions 的 JSON Schema 字典"
+    ],
+    "constraints": [
+      "仅用于 schema 导出，不用于运行时验证",
+      "仅在需要多个类型合并导出时使用"
+    ],
+    "cautions": [
+      "单个模型 schema 场景应使用单模型 schema 生成方式，而非本方法"
+    ],
+    "output_contract": [
+      "返回包含合并 definitions 的 dict[str, Any] JSON Schema"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "type_adapter",
+      "json_schema",
+      "schema_export"
+    ],
+    "support_ids": [
+      "b1db74ac-8ed1-52dd-aea5-d9645fc2cf2f"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "797f699c-d2f3-5414-a1ac-3f940b5bac28"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|为多个类型适配器生成合并的 json schema 字典|pydantic|schema_generation|type_adapter_json_schema|schema_export|多类型适配器合并生成 json schema"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "e7b6224f-89b2-5424-ac5a-d4aa1222d48f",
+    "name": "联合类型验证策略选择",
+    "description": "为 Pydantic 的 Union 字段选择并落地合适的验证模式与成员顺序：在从左到右模式、智能模式与可辨识联合之间做取舍，并明确失败时的错误处理方式。适用于定义或调试 Union 字段验证行为时。",
+    "skill_body": "针对给定的 Union 字段，先确认数据特征与容错需求，再在从左到右模式、智能模式、可辨识联合之间选择验证策略，并明确成员顺序与失败时的错误处理方式，最终产出一份可直接落地的 Union 字段配置说明。\n\n## Objective\n\n为给定 Union 字段选定并落地合适的验证模式与顺序\n## Applicable Signals\n\n- 字段需要接受多种可能的成员类型\n- 需要控制联合成员的验证顺序\n- 需要决定是否采用可辨识联合以提升确定性与错误质量\n\n## Contraindications\n\n- 字段类型单一无需联合验证\n- 仅需查阅错误信息格式\n\n## Intervention Moves\n\n- 梳理 Union 的候选成员及其数据特征\n- 评估从左到右模式与智能模式的差异对当前数据的影响\n- 在成员可区分时考虑可辨识联合\n- 确定成员顺序并说明失败时的错误处理预期\n\n## Workflow Steps\n\n- 确认该字段确实需要联合验证，并列出候选成员类型。\n- 评估数据特征与容错需求：是否需要严格按声明顺序匹配，还是允许智能模式按成员适配度选择。\n- 若成员之间存在可区分的标识字段，评估改用可辨识联合以提升确定性与错误质量。\n- 确定最终验证模式与成员顺序，并说明验证失败时的错误处理预期。\n- 输出可直接落地的 Union 字段配置说明。\n\n## Constraints\n\n- 联合验证只要求一个成员有效，而非全部成员有效。\n- 模式与成员顺序的选择必须与数据特征和容错需求一致。\n- 不得在未说明理由的情况下改变成员顺序。\n\n## Cautions\n\n- 智能模式在成员类型相近时可能选中非预期成员，需通过顺序或可辨识联合加以约束。\n- 联合验证失败时可能产生多条成员级错误，需明确期望的错误呈现方式。\n\n## Output Contract\n\n- 明确指定了验证模式与成员顺序的 Union 字段配置说明，并包含失败时的错误处理预期。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 某字段可能为字符串或整数，默认智能模式把数字字符串解析成了整数。\n- Therapist/Output: 改用从左到右模式并调整成员顺序，使字符串优先匹配，避免非预期的类型转换。\n- Notes: 顺序直接影响匹配结果。",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为给定 Union 字段选定并落地合适的验证模式与顺序",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "validation_mode_selection",
+    "stage": "schema_design",
+    "applicable_signals": [
+      "字段需要接受多种可能的成员类型",
+      "需要控制联合成员的验证顺序",
+      "需要决定是否采用可辨识联合以提升确定性与错误质量"
+    ],
+    "contraindications": [
+      "字段类型单一无需联合验证",
+      "仅需查阅错误信息格式"
+    ],
+    "intervention_moves": [
+      "梳理 Union 的候选成员及其数据特征",
+      "评估从左到右模式与智能模式的差异对当前数据的影响",
+      "在成员可区分时考虑可辨识联合",
+      "确定成员顺序并说明失败时的错误处理预期"
+    ],
+    "triggers": [
+      "需要为 Union 字段决定验证顺序或模式",
+      "默认智能模式行为不符合预期需要调整",
+      "联合验证失败时错误信息不符合预期"
+    ],
+    "workflow_steps": [
+      "确认该字段确实需要联合验证，并列出候选成员类型。",
+      "评估数据特征与容错需求：是否需要严格按声明顺序匹配，还是允许智能模式按成员适配度选择。",
+      "若成员之间存在可区分的标识字段，评估改用可辨识联合以提升确定性与错误质量。",
+      "确定最终验证模式与成员顺序，并说明验证失败时的错误处理预期。",
+      "输出可直接落地的 Union 字段配置说明。"
+    ],
+    "constraints": [
+      "联合验证只要求一个成员有效，而非全部成员有效。",
+      "模式与成员顺序的选择必须与数据特征和容错需求一致。",
+      "不得在未说明理由的情况下改变成员顺序。"
+    ],
+    "cautions": [
+      "智能模式在成员类型相近时可能选中非预期成员，需通过顺序或可辨识联合加以约束。",
+      "联合验证失败时可能产生多条成员级错误，需明确期望的错误呈现方式。"
+    ],
+    "output_contract": [
+      "明确指定了验证模式与成员顺序的 Union 字段配置说明，并包含失败时的错误处理预期。"
+    ],
+    "examples": [
+      {
+        "input": "某字段可能为字符串或整数，默认智能模式把数字字符串解析成了整数。",
+        "output": "改用从左到右模式并调整成员顺序，使字符串优先匹配，避免非预期的类型转换。",
+        "notes": "顺序直接影响匹配结果。"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation",
+      "schema_design"
+    ],
+    "support_ids": [
+      "77d34e71-cff0-5411-ae46-b0f9b69e4aa9"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "d8f08baf-3d77-53f8-aeb8-cf9c0903caa4"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为给定 union 字段选定并落地合适的验证模式与顺序|pydantic|union_validation|validation_mode_selection|schema_design|联合类型验证策略选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "45cb6b66-c25d-5832-a610-f8750a68f2e2",
+    "name": "可辨识联合构造",
+    "description": "使用 discriminator 字段（含 str 与可调用 Discriminator 形式）构造可辨识联合，以确定性方式路由到唯一成员并支持嵌套，适用于多态数据模型解析。",
+    "skill_body": "在需要将联合输入确定性映射到单一成员模型时，为联合类型配置 discriminator 字段。优先使用 str 判别字段；当判别逻辑需要自定义时使用可调用 Discriminator。确保判别字段在各成员中取值唯一且稳定，并验证嵌套可辨识联合的路由正确性。\n\n## Objective\n\n通过判别字段将联合输入确定性映射到单一成员模型\n## Applicable Signals\n\n- 输入含明确类型标签字段可用于路由\n- 需要避免智能模式的歧义匹配\n\n## Contraindications\n\n- 数据中不存在可靠判别字段\n- 成员结构高度重叠无法区分\n\n## Intervention Moves\n\n- 识别可用作判别依据的字段\n- 为联合配置 str discriminator 或可调用 Discriminator\n- 验证嵌套可辨识联合的路由结果\n\n## Workflow Steps\n\n- 确认输入中存在稳定且取值唯一的类型标签字段\n- 在联合类型上配置 discriminator（str 形式或可调用 Discriminator）\n- 对嵌套可辨识联合逐层验证路由到唯一成员\n- 检查判别失败时的错误输出\n\n## Constraints\n\n- 判别字段在各成员中取值必须唯一\n- 仅在存在可靠判别字段时使用\n\n## Cautions\n\n- 成员结构高度重叠时判别可能失效\n- 判别字段取值缺失或重复会导致路由歧义\n\n## Output Contract\n\n- 带 discriminator 配置的联合模型定义",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "通过判别字段将联合输入确定性映射到单一成员模型",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "discriminated_union",
+    "stage": "schema_design",
+    "applicable_signals": [
+      "输入含明确类型标签字段可用于路由",
+      "需要避免智能模式的歧义匹配"
+    ],
+    "contraindications": [
+      "数据中不存在可靠判别字段",
+      "成员结构高度重叠无法区分"
+    ],
+    "intervention_moves": [
+      "识别可用作判别依据的字段",
+      "为联合配置 str discriminator 或可调用 Discriminator",
+      "验证嵌套可辨识联合的路由结果"
+    ],
+    "triggers": [
+      "输入含明确类型标签字段可用于路由",
+      "需要避免智能模式的歧义匹配",
+      "多态数据模型解析"
+    ],
+    "workflow_steps": [
+      "确认输入中存在稳定且取值唯一的类型标签字段",
+      "在联合类型上配置 discriminator（str 形式或可调用 Discriminator）",
+      "对嵌套可辨识联合逐层验证路由到唯一成员",
+      "检查判别失败时的错误输出"
+    ],
+    "constraints": [
+      "判别字段在各成员中取值必须唯一",
+      "仅在存在可靠判别字段时使用"
+    ],
+    "cautions": [
+      "成员结构高度重叠时判别可能失效",
+      "判别字段取值缺失或重复会导致路由歧义"
+    ],
+    "output_contract": [
+      "带 discriminator 配置的联合模型定义"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union_validation",
+      "discriminated_union",
+      "schema_design"
+    ],
+    "support_ids": [
+      "5fbe051c-f043-5831-a470-19b3066e62fd"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "c4c45b30-769b-5092-b358-a44e2ada8c6a"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|通过判别字段将联合输入确定性映射到单一成员模型|pydantic|union_validation|discriminated_union|schema_design|可辨识联合构造"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "34e846d2-8617-55e1-8cff-900488bac5fb",
+    "name": "联合验证错误汇总",
+    "description": "在 Pydantic 联合（Union）校验失败并抛出 ValidationError 时，逐成员收集校验错误并按成员分组，产出可诊断的结构化错误汇总，帮助定位为何没有任何联合成员匹配。",
+    "skill_body": "当联合校验抛出 ValidationError 时，按以下步骤处理：1) 确认失败发生在联合字段上，而非其他字段；2) 收集每个联合成员各自的校验错误，而不是只保留最后一个成员的错误；3) 将错误按成员分组，标注成员类型/名称与对应错误原因；4) 输出结构化错误汇总，说明为何无成员匹配。不要在校验成功时执行本技能。\n\n## Objective\n\n在联合校验失败时产出可诊断的成员级错误汇总\n## Applicable Signals\n\n- 联合字段校验失败并抛出 ValidationError\n- 调用方需要了解每个成员为何不匹配\n- 需要结构化错误输出用于调试\n\n## Contraindications\n\n- 验证已成功，无需错误处理\n- 失败与联合类型无关\n\n## Intervention Moves\n\n- 识别失败字段是否为联合类型\n- 逐成员收集校验错误\n- 按成员分组并标注成员类型与错误原因\n- 汇总为结构化错误输出\n\n## Workflow Steps\n\n- 确认 ValidationError 来源于联合字段\n- 对每个联合成员分别收集其校验错误\n- 将错误按成员分组，记录成员标识与错误原因\n- 生成结构化错误汇总，说明无成员匹配的原因\n- 将汇总返回给调用方\n\n## Constraints\n\n- 仅处理联合校验失败路径，不涉及成功路径的模式选择或判别路由\n- 错误汇总需保留成员级信息，不能只保留单一成员错误\n\n## Cautions\n\n- 联合成员较多时错误输出可能冗长，需保持可读性\n- 避免将非联合字段的错误混入联合错误汇总\n\n## Output Contract\n\n- 包含各成员失败原因的结构化错误输出，可用于定位为何无成员匹配",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在联合校验失败时产出可诊断的成员级错误汇总",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "error_reporting",
+    "stage": "validation_debugging",
+    "applicable_signals": [
+      "联合字段校验失败并抛出 ValidationError",
+      "调用方需要了解每个成员为何不匹配",
+      "需要结构化错误输出用于调试"
+    ],
+    "contraindications": [
+      "验证已成功，无需错误处理",
+      "失败与联合类型无关"
+    ],
+    "intervention_moves": [
+      "识别失败字段是否为联合类型",
+      "逐成员收集校验错误",
+      "按成员分组并标注成员类型与错误原因",
+      "汇总为结构化错误输出"
+    ],
+    "triggers": [
+      "联合验证抛出 ValidationError 需定位原因",
+      "需要向调用方返回结构化错误",
+      "需要判断为何没有任何联合成员匹配"
+    ],
+    "workflow_steps": [
+      "确认 ValidationError 来源于联合字段",
+      "对每个联合成员分别收集其校验错误",
+      "将错误按成员分组，记录成员标识与错误原因",
+      "生成结构化错误汇总，说明无成员匹配的原因",
+      "将汇总返回给调用方"
+    ],
+    "constraints": [
+      "仅处理联合校验失败路径，不涉及成功路径的模式选择或判别路由",
+      "错误汇总需保留成员级信息，不能只保留单一成员错误"
+    ],
+    "cautions": [
+      "联合成员较多时错误输出可能冗长，需保持可读性",
+      "避免将非联合字段的错误混入联合错误汇总"
+    ],
+    "output_contract": [
+      "包含各成员失败原因的结构化错误输出，可用于定位为何无成员匹配"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation_error",
+      "error_reporting",
+      "debugging"
+    ],
+    "support_ids": [
+      "f743b0ed-b607-57d4-b9c9-514137ec21c4"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "a3dc03b8-f8e0-5698-969a-1915c42c88b9"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|在联合校验失败时产出可诊断的成员级错误汇总|pydantic|union_validation|error_reporting|validation_debugging|联合验证错误汇总"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "ccf84a62-df1c-514d-8440-47d8828febb6",
+    "name": "Pydantic 联合类型验证模式选择",
+    "description": "为 Pydantic 模型中的 Union 字段在 left-to-right、smart、discriminated 三种验证模式之间做出选择，并给出可落地的字段配置说明。适用于定义或审查含多个候选类型的字段，或现有 Union 验证行为不可预测、性能不足时。",
+    "skill_body": "针对给定的 Union 字段，先确认是否真的需要联合类型；若需要，按可预测性与性能优先的原则评估三种模式：left-to-right（按顺序尝试，返回首个匹配）、smart（按顺序尝试但会越过首个匹配寻找更优匹配，是多数联合验证的默认模式）、discriminated（依据判别器只尝试一个成员）。一般推荐 discriminated unions，因为其更高效且更可预测，能明确控制针对哪个成员进行验证。输出所选模式及对应字段配置说明。\n\n## Objective\n\n为给定 Union 字段选择并落地最合适的验证模式\n## Applicable Signals\n\n- 字段存在多个候选类型\n- 联合验证结果与预期不符\n- 需要控制联合成员的匹配顺序或匹配方式\n\n## Contraindications\n\n- 字段类型唯一、无联合需求\n\n## Intervention Moves\n\n- 确认是否必须使用联合类型\n- 对比 left-to-right、smart、discriminated 三种模式的适用性\n- 在可预测性与性能优先时优先选择 discriminated unions\n- 给出所选模式对应的字段配置说明\n\n## Workflow Steps\n\n- 确认字段是否确实需要联合类型；若类型唯一则不应使用 Union。\n- 评估 left-to-right 模式：按顺序尝试成员并返回首个匹配，适用于简单且顺序明确的场景。\n- 评估 smart 模式：按顺序尝试但会越过首个匹配寻找更优匹配，是多数联合验证的默认模式。\n- 评估 discriminated 模式：依据判别器只尝试一个成员，更高效、更可预测，可明确控制验证目标。\n- 在无特殊约束时优先推荐 discriminated unions。\n- 输出所选模式及对应字段配置说明。\n\n## Constraints\n\n- 仅在字段确实存在多个候选类型时使用本技能\n- 选择模式时需同时考虑可预测性与性能\n- 推荐 discriminated unions 时需说明其依赖判别器\n\n## Cautions\n\n- smart 模式可能越过首个匹配，导致结果与按顺序直觉不一致\n- untagged unions 的可预测性与性能通常弱于 discriminated unions\n\n## Output Contract\n\n- 给出选定的验证模式（left-to-right / smart / discriminated）及对应字段配置说明，并说明选择理由。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 某字段可能是多个结构之一，且各结构带有可区分的类型标识。\n- Therapist/Output: 选择 discriminated unions，依据判别器只验证对应成员，并配置判别字段。\n- Notes: 更高效、更可预测。\n\n### Example 2\n\n- Client/Input: 字段候选类型简单且顺序明确，首个匹配即为期望结果。\n- Therapist/Output: 选择 left-to-right 模式，按顺序尝试并返回首个匹配。\n- Notes: 最简单的方案。",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为给定 Union 字段选择并落地最合适的验证模式",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "validation_mode_selection",
+    "stage": "model_design",
+    "applicable_signals": [
+      "字段存在多个候选类型",
+      "联合验证结果与预期不符",
+      "需要控制联合成员的匹配顺序或匹配方式"
+    ],
+    "contraindications": [
+      "字段类型唯一、无联合需求"
+    ],
+    "intervention_moves": [
+      "确认是否必须使用联合类型",
+      "对比 left-to-right、smart、discriminated 三种模式的适用性",
+      "在可预测性与性能优先时优先选择 discriminated unions",
+      "给出所选模式对应的字段配置说明"
+    ],
+    "triggers": [
+      "需要定义含多个候选类型的字段",
+      "现有 Union 验证行为不可预测",
+      "Union 验证性能不足",
+      "审查 Pydantic 模型中的 Union 字段"
+    ],
+    "workflow_steps": [
+      "确认字段是否确实需要联合类型；若类型唯一则不应使用 Union。",
+      "评估 left-to-right 模式：按顺序尝试成员并返回首个匹配，适用于简单且顺序明确的场景。",
+      "评估 smart 模式：按顺序尝试但会越过首个匹配寻找更优匹配，是多数联合验证的默认模式。",
+      "评估 discriminated 模式：依据判别器只尝试一个成员，更高效、更可预测，可明确控制验证目标。",
+      "在无特殊约束时优先推荐 discriminated unions。",
+      "输出所选模式及对应字段配置说明。"
+    ],
+    "constraints": [
+      "仅在字段确实存在多个候选类型时使用本技能",
+      "选择模式时需同时考虑可预测性与性能",
+      "推荐 discriminated unions 时需说明其依赖判别器"
+    ],
+    "cautions": [
+      "smart 模式可能越过首个匹配，导致结果与按顺序直觉不一致",
+      "untagged unions 的可预测性与性能通常弱于 discriminated unions"
+    ],
+    "output_contract": [
+      "给出选定的验证模式（left-to-right / smart / discriminated）及对应字段配置说明，并说明选择理由。"
+    ],
+    "examples": [
+      {
+        "input": "某字段可能是多个结构之一，且各结构带有可区分的类型标识。",
+        "output": "选择 discriminated unions，依据判别器只验证对应成员，并配置判别字段。",
+        "notes": "更高效、更可预测。"
+      },
+      {
+        "input": "字段候选类型简单且顺序明确，首个匹配即为期望结果。",
+        "output": "选择 left-to-right 模式，按顺序尝试并返回首个匹配。",
+        "notes": "最简单的方案。"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation",
+      "model_design"
+    ],
+    "support_ids": [
+      "d0c06fe2-9590-55af-ab8d-851a0eaad670"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "ac3874e7-caf4-5f89-8fe1-ccd1ea02949d"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为给定 union 字段选择并落地最合适的验证模式|pydantic|union_validation|validation_mode_selection|model_design|pydantic 联合类型验证模式选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "3b4f6a2f-0caa-59a9-b3b4-62b91aeb6281",
+    "name": "判别式联合类型建模",
+    "description": "使用 discriminator 字段构建判别式联合，使 Pydantic 仅按判别值验证单一成员，提升验证性能与可预测性；适用于多态数据建模。",
+    "skill_body": "当多态数据存在稳定的类型标识字段时，优先采用判别式联合而非无标签联合：为每个成员定义固定的判别字段字面值，用 discriminator 参数声明该字段，使验证只尝试匹配的单一成员。若候选类型缺少稳定判别字段，则不要强行使用判别式联合。\n\n## Objective\n\n用判别器将 Union 收敛为单一成员验证\n## Applicable Signals\n\n- 多态数据有明确类型标识字段\n- 需要可预测的联合验证\n- 希望避免无标签联合的歧义匹配\n\n## Contraindications\n\n- 候选类型无稳定判别字段\n- 判别值不唯一或缺失\n\n## Intervention Moves\n\n- 为每个联合成员定义固定的判别字段字面值\n- 在联合类型上声明 discriminator 指向该字段\n- 确认判别值唯一且覆盖所有成员\n\n## Workflow Steps\n\n- 识别多态数据中的类型标识字段\n- 为每个成员模型固定判别字段的字面值\n- 使用 discriminator 声明判别式联合\n- 验证判别值唯一且覆盖全部成员\n\n## Constraints\n\n- 仅在存在稳定判别字段时使用\n- 判别字段取值需在各成员间唯一\n\n## Cautions\n\n- 判别值缺失或重复会导致验证失败或歧义\n\n## Output Contract\n\n- 带 discriminator 的联合模型定义",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "用判别器将 Union 收敛为单一成员验证",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "discriminated_union",
+    "stage": "model_design",
+    "applicable_signals": [
+      "多态数据有明确类型标识字段",
+      "需要可预测的联合验证",
+      "希望避免无标签联合的歧义匹配"
+    ],
+    "contraindications": [
+      "候选类型无稳定判别字段",
+      "判别值不唯一或缺失"
+    ],
+    "intervention_moves": [
+      "为每个联合成员定义固定的判别字段字面值",
+      "在联合类型上声明 discriminator 指向该字段",
+      "确认判别值唯一且覆盖所有成员"
+    ],
+    "triggers": [
+      "多态数据有明确类型标识字段",
+      "需要可预测的联合验证",
+      "在无标签联合与判别式联合之间做模式选择"
+    ],
+    "workflow_steps": [
+      "识别多态数据中的类型标识字段",
+      "为每个成员模型固定判别字段的字面值",
+      "使用 discriminator 声明判别式联合",
+      "验证判别值唯一且覆盖全部成员"
+    ],
+    "constraints": [
+      "仅在存在稳定判别字段时使用",
+      "判别字段取值需在各成员间唯一"
+    ],
+    "cautions": [
+      "判别值缺失或重复会导致验证失败或歧义"
+    ],
+    "output_contract": [
+      "带 discriminator 的联合模型定义"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminated-union",
+      "model-design"
+    ],
+    "support_ids": [
+      "6c2fad0c-9e40-5052-ba92-740efde6ca97"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "511f0b4d-7649-5d81-b3fd-b01cda45f0d1"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|用判别器将 union 收敛为单一成员验证|pydantic|union_validation|discriminated_union|model_design|判别式联合类型建模"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "19179025-1364-5242-9370-63e07064eed8",
+    "name": "联合类型验证模式选择",
+    "description": "在 Pydantic 中为 Union 字段选择 left-to-right 或 smart 验证模式，并说明各模式下成员匹配顺序与结果差异；用于定义含 Union 字段的模型或排查联合字段意外类型转换。",
+    "skill_body": "针对含 Union 字段的模型，先确认当前验证模式（left-to-right 或 smart），再按成员顺序推演输入会匹配到哪个成员，指出可能的意外类型转换，最后明确选定模式并说明成员匹配顺序与预期输出类型。\n\n## Objective\n\n为 Union 字段选定合适的验证模式并预测成员匹配结果\n## Applicable Signals\n\n- 模型字段声明为 Union 类型\n- 输入值被解析成非预期成员类型\n- 需要明确联合成员的尝试顺序\n\n## Contraindications\n\n- 字段类型单一无需联合\n- 仅需序列化输出不涉及验证\n\n## Intervention Moves\n\n- 确认当前验证模式\n- 按成员声明顺序推演匹配结果\n- 识别 lax 模式下跨成员的类型转换\n- 明确选定模式并记录预期输出类型\n\n## Workflow Steps\n\n- 确认 Union 字段的成员列表及其声明顺序\n- 确认当前验证模式（left-to-right 或 smart）\n- 按顺序推演给定输入会匹配到的成员，注意 lax 模式下数值字符串可被 int 成员接受\n- 指出与直觉不符的匹配结果及其原因\n- 明确选定验证模式，并说明成员匹配顺序与预期输出类型\n\n## Constraints\n\n- 结论必须基于成员声明顺序与实际验证模式\n- 需显式说明 lax 模式下的隐式类型转换风险\n\n## Cautions\n\n- left-to-right 模式下先声明的成员优先，可能导致 id 被解析为 int 而非 str 等意外结果\n\n## Output Contract\n\n- 明确指定验证模式并说明成员匹配顺序与预期输出类型\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: Union[int, str] 字段在 left-to-right 模式下输入 '456'\n- Therapist/Output: 匹配到首个成员 int，结果为 int 类型；如需保留字符串应调整成员顺序或改用 smart 模式\n- Notes: lax 模式下数值字符串可被 int 成员接受",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为 Union 字段选定合适的验证模式并预测成员匹配结果",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "validation_mode_selection",
+    "stage": "model_design",
+    "applicable_signals": [
+      "模型字段声明为 Union 类型",
+      "输入值被解析成非预期成员类型",
+      "需要明确联合成员的尝试顺序"
+    ],
+    "contraindications": [
+      "字段类型单一无需联合",
+      "仅需序列化输出不涉及验证"
+    ],
+    "intervention_moves": [
+      "确认当前验证模式",
+      "按成员声明顺序推演匹配结果",
+      "识别 lax 模式下跨成员的类型转换",
+      "明确选定模式并记录预期输出类型"
+    ],
+    "triggers": [
+      "定义含 Union 字段的模型",
+      "联合字段出现意外的类型转换结果",
+      "需要控制联合字段解析优先级"
+    ],
+    "workflow_steps": [
+      "确认 Union 字段的成员列表及其声明顺序",
+      "确认当前验证模式（left-to-right 或 smart）",
+      "按顺序推演给定输入会匹配到的成员，注意 lax 模式下数值字符串可被 int 成员接受",
+      "指出与直觉不符的匹配结果及其原因",
+      "明确选定验证模式，并说明成员匹配顺序与预期输出类型"
+    ],
+    "constraints": [
+      "结论必须基于成员声明顺序与实际验证模式",
+      "需显式说明 lax 模式下的隐式类型转换风险"
+    ],
+    "cautions": [
+      "left-to-right 模式下先声明的成员优先，可能导致 id 被解析为 int 而非 str 等意外结果"
+    ],
+    "output_contract": [
+      "明确指定验证模式并说明成员匹配顺序与预期输出类型"
+    ],
+    "examples": [
+      {
+        "input": "Union[int, str] 字段在 left-to-right 模式下输入 '456'",
+        "output": "匹配到首个成员 int，结果为 int 类型；如需保留字符串应调整成员顺序或改用 smart 模式",
+        "notes": "lax 模式下数值字符串可被 int 成员接受"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation_mode",
+      "model_design"
+    ],
+    "support_ids": [
+      "5049d22a-6fe9-5db7-8251-12737823bd5c"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "51fc5d30-fc1e-5af6-bf68-4c98ae2419d8"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为 union 字段选定合适的验证模式并预测成员匹配结果|pydantic|union_validation|validation_mode_selection|model_design|联合类型验证模式选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "233bd3d5-2fe4-565b-bcbf-5b0391bd1efe",
+    "name": "判别式联合配置",
+    "description": "使用 discriminator 字段（含 str 判别器、可调用 Discriminator 及嵌套判别式联合）配置 Pydantic 联合类型，以实现精确成员分派。适用于多态模型或需要消除歧义的联合字段。",
+    "skill_body": "为联合类型配置判别器以实现确定性成员分派。先确认联合成员存在歧义、需要精确分派，再选择判别器形式：普通 str 判别器字段、可调用 Discriminator，或嵌套判别式联合。定义带 discriminator 的联合模型，并说明分派规则。若联合成员类型互斥或为简单标量联合，则不要使用判别式联合。\n\n## Objective\n\n为联合类型配置判别器以实现确定性成员分派\n## Applicable Signals\n\n- 联合成员存在歧义需精确分派\n- 构建多态模型或嵌套联合结构\n\n## Contraindications\n\n- 联合成员类型互斥无需判别\n- 简单标量联合\n\n## Intervention Moves\n\n- 选择判别器形式：str 判别器字段、可调用 Discriminator 或嵌套判别式联合\n- 定义带 discriminator 的联合模型\n- 说明成员分派规则\n\n## Workflow Steps\n\n- 确认联合成员存在歧义且需要精确分派\n- 选择判别器形式（str 判别器、可调用 Discriminator、嵌套判别式联合）\n- 定义带 discriminator 的联合模型\n- 说明分派规则并验证成员分派结果\n\n## Constraints\n\n- 仅在联合成员存在歧义、需要精确分派时使用\n- 判别器字段须能唯一标识联合成员\n\n## Cautions\n\n- 简单标量联合或成员类型互斥时无需判别式联合\n\n## Output Contract\n\n- 带 discriminator 的联合模型定义及分派规则说明",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为联合类型配置判别器以实现确定性成员分派",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "discriminated_union",
+    "stage": "model_design",
+    "applicable_signals": [
+      "联合成员存在歧义需精确分派",
+      "构建多态模型或嵌套联合结构"
+    ],
+    "contraindications": [
+      "联合成员类型互斥无需判别",
+      "简单标量联合"
+    ],
+    "intervention_moves": [
+      "选择判别器形式：str 判别器字段、可调用 Discriminator 或嵌套判别式联合",
+      "定义带 discriminator 的联合模型",
+      "说明成员分派规则"
+    ],
+    "triggers": [
+      "联合成员存在歧义需精确分派",
+      "构建多态模型或嵌套联合结构"
+    ],
+    "workflow_steps": [
+      "确认联合成员存在歧义且需要精确分派",
+      "选择判别器形式（str 判别器、可调用 Discriminator、嵌套判别式联合）",
+      "定义带 discriminator 的联合模型",
+      "说明分派规则并验证成员分派结果"
+    ],
+    "constraints": [
+      "仅在联合成员存在歧义、需要精确分派时使用",
+      "判别器字段须能唯一标识联合成员"
+    ],
+    "cautions": [
+      "简单标量联合或成员类型互斥时无需判别式联合"
+    ],
+    "output_contract": [
+      "带 discriminator 的联合模型定义及分派规则说明"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union_validation",
+      "discriminated_union",
+      "model_design"
+    ],
+    "support_ids": [
+      "a3944860-ad68-580f-9663-319dfeb7ddc9"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "8d710092-8ef5-558f-93b9-64d286d520f7"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为联合类型配置判别器以实现确定性成员分派|pydantic|union_validation|discriminated_union|model_design|判别式联合配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "7b9984f4-f6d7-511c-9d2d-35a2da36e520",
+    "name": "联合验证错误诊断",
+    "description": "解读 Pydantic 联合类型（Union）验证失败时的错误信息，定位各联合成员的失败原因，并据此调整模型或输入。适用于联合字段校验报错排查。",
+    "skill_body": "当联合字段抛出 ValidationError 时，逐条读取错误信息，识别每个联合成员的失败原因，判断是输入不匹配、模式（lax/strict）不当还是成员顺序/判别器配置问题，最后给出修正建议。\n\n## Objective\n\n从联合验证错误中定位成员失败原因\n## Applicable Signals\n\n- 联合字段抛出 ValidationError\n- 需判断哪个联合成员校验失败\n\n## Contraindications\n\n- 错误与联合类型无关\n- 仅需调整验证模式\n\n## Intervention Moves\n\n- 读取错误信息中每个联合成员对应的失败条目\n- 区分输入不匹配、模式不当与成员顺序/判别器配置问题\n- 给出模型或输入的修正建议\n\n## Workflow Steps\n\n- 捕获并读取 ValidationError 的错误详情\n- 逐条对应到各联合成员，记录每个成员的失败原因\n- 判断根因类别（输入不匹配 / 模式不当 / 成员顺序或判别器配置）\n- 输出各成员失败原因清单及修正建议\n\n## Constraints\n\n- 仅针对联合类型相关错误进行诊断\n- 不扩展到与联合无关的错误排查\n\n## Cautions\n\n- lax 模式下数值字符串可能被首个成员接受，导致结果与预期不符，需注意成员顺序影响\n\n## Output Contract\n\n- 各联合成员失败原因清单及修正建议\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 联合字段 id: int | str 在 lax 模式下输入 '456'，结果被解析为 int 而非 str\n- Therapist/Output: 成员 int 先匹配成功导致结果类型与预期不符；建议调整成员顺序或使用 strict 模式\n- Notes: 左到右模式下的意外结果",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "从联合验证错误中定位成员失败原因",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "error_diagnosis",
+    "stage": "debugging",
+    "applicable_signals": [
+      "联合字段抛出 ValidationError",
+      "需判断哪个联合成员校验失败"
+    ],
+    "contraindications": [
+      "错误与联合类型无关",
+      "仅需调整验证模式"
+    ],
+    "intervention_moves": [
+      "读取错误信息中每个联合成员对应的失败条目",
+      "区分输入不匹配、模式不当与成员顺序/判别器配置问题",
+      "给出模型或输入的修正建议"
+    ],
+    "triggers": [
+      "联合字段抛出 ValidationError",
+      "需判断哪个联合成员校验失败",
+      "联合类型校验结果与预期不符"
+    ],
+    "workflow_steps": [
+      "捕获并读取 ValidationError 的错误详情",
+      "逐条对应到各联合成员，记录每个成员的失败原因",
+      "判断根因类别（输入不匹配 / 模式不当 / 成员顺序或判别器配置）",
+      "输出各成员失败原因清单及修正建议"
+    ],
+    "constraints": [
+      "仅针对联合类型相关错误进行诊断",
+      "不扩展到与联合无关的错误排查"
+    ],
+    "cautions": [
+      "lax 模式下数值字符串可能被首个成员接受，导致结果与预期不符，需注意成员顺序影响"
+    ],
+    "output_contract": [
+      "各联合成员失败原因清单及修正建议"
+    ],
+    "examples": [
+      {
+        "input": "联合字段 id: int | str 在 lax 模式下输入 '456'，结果被解析为 int 而非 str",
+        "output": "成员 int 先匹配成功导致结果类型与预期不符；建议调整成员顺序或使用 strict 模式",
+        "notes": "左到右模式下的意外结果"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation_error",
+      "debugging"
+    ],
+    "support_ids": [
+      "aaacb172-5eff-5d35-96ca-47b1658e4d0d"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "a0a71ef8-4b01-5d30-93af-592c3a17983e"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|从联合验证错误中定位成员失败原因|pydantic|union_validation|error_diagnosis|debugging|联合验证错误诊断"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "7dae7b72-0ebf-5171-be0b-1b304eca8d79",
+    "name": "Union 验证模式选择",
+    "description": "在 Pydantic 中为 Union 字段选择并配置验证模式（left_to_right 或 smart），以控制成员匹配顺序与结果类型。适用于需要明确 Union 解析行为、避免意外类型转换的场景。",
+    "skill_body": "当模型包含 Union 字段且需要控制成员匹配顺序或结果类型时，按以下步骤执行：\n1. 确认目标字段确为 Union 类型，并列出各成员类型及其顺序。\n2. 判断默认 smart 模式是否已满足需求；若无歧义，保持默认即可。\n3. 若需要按声明顺序优先匹配（例如 lax 模式下数字字符串应优先匹配 int 成员），显式设置 union_mode='left_to_right'。\n4. 用代表性输入（如 int 与数字字符串）验证结果类型是否符合预期，注意 left_to_right 可能产生意外类型转换。\n5. 记录所选模式及理由，交付配置明确的模型字段。\n\n## Objective\n\n为 Union 字段选定并应用正确的验证模式，确保成员匹配结果符合预期\n## Applicable Signals\n\n- 模型字段为 Union 类型\n- lax 模式下输入被意外转换为非预期类型\n- 需要按声明顺序优先匹配成员\n\n## Contraindications\n\n- 字段类型非 Union\n- 仅需默认 smart 行为且无歧义\n\n## Intervention Moves\n\n- 列出 Union 成员及顺序\n- 评估默认 smart 模式是否足够\n- 必要时显式设置 union_mode='left_to_right'\n- 用代表性输入验证结果类型\n\n## Workflow Steps\n\n- 确认字段为 Union 并列出成员类型与顺序\n- 判断默认 smart 模式是否满足需求\n- 如需按顺序优先匹配则设置 union_mode='left_to_right'\n- 用代表性输入验证结果类型符合预期\n- 记录所选模式及理由并交付配置\n\n## Constraints\n\n- 仅在字段确为 Union 时应用\n- 显式设置 left_to_right 时须说明其可能带来的意外类型转换风险\n\n## Cautions\n\n- left_to_right 模式下 lax 输入可能优先匹配靠前成员，导致结果类型与直觉不符\n- Pydantic >=2 默认使用 smart 模式，改动前应确认版本行为\n\n## Output Contract\n\n- 模型字段配置了明确的 union_mode 并验证结果符合预期类型\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: Union[int, str] 字段，输入数字字符串 '456'，使用 left_to_right 模式\n- Therapist/Output: id 被解析为 int 类型（456），因 int 成员优先匹配\n- Notes: 展示 left_to_right 可能产生意外类型转换",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为 Union 字段选定并应用正确的验证模式，确保成员匹配结果符合预期",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "validation_mode_configuration",
+    "stage": "model_definition",
+    "applicable_signals": [
+      "模型字段为 Union 类型",
+      "lax 模式下输入被意外转换为非预期类型",
+      "需要按声明顺序优先匹配成员"
+    ],
+    "contraindications": [
+      "字段类型非 Union",
+      "仅需默认 smart 行为且无歧义"
+    ],
+    "intervention_moves": [
+      "列出 Union 成员及顺序",
+      "评估默认 smart 模式是否足够",
+      "必要时显式设置 union_mode='left_to_right'",
+      "用代表性输入验证结果类型"
+    ],
+    "triggers": [
+      "定义含 Union 字段的模型且需控制匹配顺序",
+      "出现 lax 模式下类型被意外转换的问题",
+      "需要明确 Union 解析行为"
+    ],
+    "workflow_steps": [
+      "确认字段为 Union 并列出成员类型与顺序",
+      "判断默认 smart 模式是否满足需求",
+      "如需按顺序优先匹配则设置 union_mode='left_to_right'",
+      "用代表性输入验证结果类型符合预期",
+      "记录所选模式及理由并交付配置"
+    ],
+    "constraints": [
+      "仅在字段确为 Union 时应用",
+      "显式设置 left_to_right 时须说明其可能带来的意外类型转换风险"
+    ],
+    "cautions": [
+      "left_to_right 模式下 lax 输入可能优先匹配靠前成员，导致结果类型与直觉不符",
+      "Pydantic >=2 默认使用 smart 模式，改动前应确认版本行为"
+    ],
+    "output_contract": [
+      "模型字段配置了明确的 union_mode 并验证结果符合预期类型"
+    ],
+    "examples": [
+      {
+        "input": "Union[int, str] 字段，输入数字字符串 '456'，使用 left_to_right 模式",
+        "output": "id 被解析为 int 类型（456），因 int 成员优先匹配",
+        "notes": "展示 left_to_right 可能产生意外类型转换"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation_mode",
+      "left_to_right",
+      "smart"
+    ],
+    "support_ids": [
+      "72955325-1557-5cac-9edb-386070dfd652"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "45e3a11b-bf69-589e-81f8-e1b53e55e0f0"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为 union 字段选定并应用正确的验证模式，确保成员匹配结果符合预期|pydantic|union_validation|validation_mode_configuration|model_definition|union 验证模式选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "f6797ceb-2e94-5ec0-bbb8-9c195cbccc47",
+    "name": "判别式联合建模",
+    "description": "使用 discriminator（str 字段或 callable Discriminator）构建判别式联合，实现基于标签的精确成员分派，支持嵌套判别式联合。适用于多态数据解析与明确类型分派场景。",
+    "skill_body": "当需要将多态数据按标签字段确定性分派到具体模型时，使用判别式联合建模：为联合成员定义稳定的判别字段（str 字面量）或 callable Discriminator，在 Union 上声明 discriminator，并验证输入能正确分派到目标成员；如需嵌套结构，逐层声明判别器。\n\n## Objective\n\n通过判别字段或 callable 判别器实现 Union 成员的确定性分派\n## Applicable Signals\n\n- 多态数据需按标签字段分派到具体模型\n- 需要嵌套判别式联合结构\n\n## Contraindications\n\n- 无稳定判别字段可用\n- 简单二选一 Union 无需判别\n\n## Intervention Moves\n\n- 为每个联合成员定义稳定的判别字段（str 字面量）\n- 在 Union 上声明 discriminator 参数\n- 对嵌套结构逐层声明判别器\n- 验证输入按标签正确分派到目标成员\n\n## Workflow Steps\n\n- 确认数据存在稳定的判别字段或可构造 callable Discriminator\n- 为各联合成员定义对应的判别字段取值\n- 在 Union 上声明 discriminator（str 字段名或 callable Discriminator）\n- 如为嵌套结构，在相应层级分别声明判别器\n- 用样例输入验证分派结果指向预期成员\n\n## Constraints\n\n- 判别字段取值需在各成员间唯一且稳定\n- 仅在存在明确类型分派需求时使用\n\n## Cautions\n\n- 判别字段缺失或不匹配会导致验证错误，需在输入侧保证标签完整\n\n## Output Contract\n\n- 定义了带 discriminator 的 Union 模型并能正确分派到目标成员",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "通过判别字段或 callable 判别器实现 Union 成员的确定性分派",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "discriminated_union",
+    "stage": "model_definition",
+    "applicable_signals": [
+      "多态数据需按标签字段分派到具体模型",
+      "需要嵌套判别式联合结构"
+    ],
+    "contraindications": [
+      "无稳定判别字段可用",
+      "简单二选一 Union 无需判别"
+    ],
+    "intervention_moves": [
+      "为每个联合成员定义稳定的判别字段（str 字面量）",
+      "在 Union 上声明 discriminator 参数",
+      "对嵌套结构逐层声明判别器",
+      "验证输入按标签正确分派到目标成员"
+    ],
+    "triggers": [
+      "多态数据需按标签字段分派到具体模型",
+      "需要嵌套判别式联合结构"
+    ],
+    "workflow_steps": [
+      "确认数据存在稳定的判别字段或可构造 callable Discriminator",
+      "为各联合成员定义对应的判别字段取值",
+      "在 Union 上声明 discriminator（str 字段名或 callable Discriminator）",
+      "如为嵌套结构，在相应层级分别声明判别器",
+      "用样例输入验证分派结果指向预期成员"
+    ],
+    "constraints": [
+      "判别字段取值需在各成员间唯一且稳定",
+      "仅在存在明确类型分派需求时使用"
+    ],
+    "cautions": [
+      "判别字段缺失或不匹配会导致验证错误，需在输入侧保证标签完整"
+    ],
+    "output_contract": [
+      "定义了带 discriminator 的 Union 模型并能正确分派到目标成员"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminated_union",
+      "polymorphic"
+    ],
+    "support_ids": [
+      "681acd89-d26c-54f3-bee3-59a24fd27852"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "9113df5a-6708-5799-a839-8a9e38baf192"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|通过判别字段或 callable 判别器实现 union 成员的确定性分派|pydantic|union_validation|discriminated_union|model_definition|判别式联合建模"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "8b7e024a-d80a-5012-ab92-8878af055d85",
+    "name": "联合验证错误诊断",
+    "description": "当 Pydantic Union 字段校验失败并抛出 ValidationError 时，解析并呈现各成员尝试产生的验证错误，定位为何没有任何成员匹配。适用于调试 Union 校验失败以及向调用方反馈具体失败原因。",
+    "skill_body": "在 Union 字段校验失败后，收集 ValidationError 中针对该 Union 的各成员错误信息，按成员逐一整理失败原因，并给出为何无成员匹配的诊断结论。不要在此步骤中修改模型或模式配置。\n\n## Objective\n\n从 Union 验证失败中提取并呈现各成员的具体错误信息\n## Applicable Signals\n\n- Union 字段校验抛出 ValidationError\n- 需要向调用方解释各成员失败原因\n\n## Contraindications\n\n- 验证已成功\n- 错误与 Union 无关\n\n## Intervention Moves\n\n- 从 ValidationError 中提取针对 Union 字段的错误条目\n- 按 Union 成员分组整理各成员的失败原因\n- 汇总诊断结论，说明为何无成员匹配\n\n## Workflow Steps\n\n- 捕获 Union 字段校验产生的 ValidationError\n- 提取该 Union 字段相关的错误条目\n- 按各 Union 成员归类失败原因\n- 输出各成员失败原因清单与不匹配诊断结论\n\n## Constraints\n\n- 仅处理 Union 校验失败场景\n- 不在此步骤修改模型或模式配置\n\n## Cautions\n\n- 错误信息可能涉及多个成员，需明确区分归属\n\n## Output Contract\n\n- 输出各 Union 成员的失败原因清单以定位不匹配问题",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "从 Union 验证失败中提取并呈现各成员的具体错误信息",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "error_diagnosis",
+    "stage": "validation_feedback",
+    "applicable_signals": [
+      "Union 字段校验抛出 ValidationError",
+      "需要向调用方解释各成员失败原因"
+    ],
+    "contraindications": [
+      "验证已成功",
+      "错误与 Union 无关"
+    ],
+    "intervention_moves": [
+      "从 ValidationError 中提取针对 Union 字段的错误条目",
+      "按 Union 成员分组整理各成员的失败原因",
+      "汇总诊断结论，说明为何无成员匹配"
+    ],
+    "triggers": [
+      "Union 字段校验抛出 ValidationError",
+      "需向调用方说明各成员失败原因",
+      "排查为何 Union 无成员匹配"
+    ],
+    "workflow_steps": [
+      "捕获 Union 字段校验产生的 ValidationError",
+      "提取该 Union 字段相关的错误条目",
+      "按各 Union 成员归类失败原因",
+      "输出各成员失败原因清单与不匹配诊断结论"
+    ],
+    "constraints": [
+      "仅处理 Union 校验失败场景",
+      "不在此步骤修改模型或模式配置"
+    ],
+    "cautions": [
+      "错误信息可能涉及多个成员，需明确区分归属"
+    ],
+    "output_contract": [
+      "输出各 Union 成员的失败原因清单以定位不匹配问题"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation_error",
+      "error_diagnosis"
+    ],
+    "support_ids": [
+      "913df078-6dbf-5625-ab4d-6058ad2d837c"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "ef21a4ad-bce4-5a74-9c4a-fc01e435ad8a"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|从 union 验证失败中提取并呈现各成员的具体错误信息|pydantic|union_validation|error_diagnosis|validation_feedback|联合验证错误诊断"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "449ef517-2728-548a-ad1d-874489b9dd7c",
+    "name": "Union 智能模式最佳匹配选择",
+    "description": "在 Pydantic Union 校验中使用 smart mode 算法，依据有效字段数量与匹配精确度两个指标为输入选择最佳成员类型。适用于需要按输入内容自动路由到最合适 Union 成员的场景。",
+    "skill_body": "当 Union 校验需要自动择优时，按 smart mode 算法评估各成员：先比较有效字段数量（适用于 models、dataclasses、typed dicts），再比较匹配精确度（适用于所有类型），据此选定最佳匹配成员并据此完成校验。\n\n## Objective\n\n为 Union 输入选出最佳匹配成员类型\n## Applicable Signals\n\n- Union 校验存在多个可能匹配的成员\n- 需要按输入内容自动路由到最合适成员\n\n## Contraindications\n\n- 需要严格按声明顺序尝试成员（left-to-right 模式）\n- 已使用 discriminated union 明确区分成员\n\n## Intervention Moves\n\n- 统计各成员的有效字段数量（针对 models、dataclasses、typed dicts）\n- 评估各成员的匹配精确度（针对所有类型）\n- 综合两个指标选定最佳匹配成员\n\n## Workflow Steps\n\n- 确认当前 Union 校验采用 smart mode 而非 left-to-right 模式\n- 对每个候选成员计算有效字段数量\n- 对每个候选成员评估匹配精确度\n- 综合两项指标选出最佳匹配成员\n- 以选定成员完成校验\n\n## Constraints\n\n- 仅在 smart mode 下使用本匹配决策\n- 有效字段数量指标仅适用于 models、dataclasses、typed dicts\n- 匹配精确度指标适用于所有类型\n\n## Cautions\n\n- 若已使用 discriminated union，应改用判别式路由而非 smart mode 择优\n\n## Output Contract\n\n- 选定一个最佳匹配的 Union 成员类型并据此完成校验",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为 Union 输入选出最佳匹配成员类型",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "smart_mode_matching",
+    "stage": "validation",
+    "applicable_signals": [
+      "Union 校验存在多个可能匹配的成员",
+      "需要按输入内容自动路由到最合适成员"
+    ],
+    "contraindications": [
+      "需要严格按声明顺序尝试成员（left-to-right 模式）",
+      "已使用 discriminated union 明确区分成员"
+    ],
+    "intervention_moves": [
+      "统计各成员的有效字段数量（针对 models、dataclasses、typed dicts）",
+      "评估各成员的匹配精确度（针对所有类型）",
+      "综合两个指标选定最佳匹配成员"
+    ],
+    "triggers": [
+      "需要校验 Union 类型且希望自动选择最合适成员",
+      "输入可能匹配多个 Union 成员需要择优"
+    ],
+    "workflow_steps": [
+      "确认当前 Union 校验采用 smart mode 而非 left-to-right 模式",
+      "对每个候选成员计算有效字段数量",
+      "对每个候选成员评估匹配精确度",
+      "综合两项指标选出最佳匹配成员",
+      "以选定成员完成校验"
+    ],
+    "constraints": [
+      "仅在 smart mode 下使用本匹配决策",
+      "有效字段数量指标仅适用于 models、dataclasses、typed dicts",
+      "匹配精确度指标适用于所有类型"
+    ],
+    "cautions": [
+      "若已使用 discriminated union，应改用判别式路由而非 smart mode 择优"
+    ],
+    "output_contract": [
+      "选定一个最佳匹配的 Union 成员类型并据此完成校验"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "smart_mode",
+      "validation"
+    ],
+    "support_ids": [
+      "ddb5a859-8a37-5a07-ba37-e5711632559d"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "e64675ce-f4de-5c4e-b5ee-af445bc37a47"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|为 union 输入选出最佳匹配成员类型|pydantic|union_validation|smart_mode_matching|validation|union 智能模式最佳匹配选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "f7437825-178c-5200-a00e-0862d1237d0b",
+    "name": "Union 有效字段数量评分",
+    "description": "在 Pydantic smart mode 的 Union 匹配中，统计候选模型、数据类或 TypedDict 的有效字段数量，作为选择最佳 Union 成员的评分指标之一。当候选成员具有字段结构且需要比较匹配度时使用。",
+    "skill_body": "针对 Union 的每个候选成员，若其为模型、数据类或 TypedDict，统计其有效字段数量作为评分指标；结合精确度指标共同判断最佳匹配。对无字段概念的标量或简单类型不适用此指标。\n\n## Objective\n\n按有效字段数量为 Union 候选成员打分\n## Applicable Signals\n\n- 候选成员为模型、数据类或 TypedDict\n- 需要比较多个 Union 成员的匹配度\n\n## Contraindications\n\n- 候选成员为标量或简单类型，无字段概念\n\n## Intervention Moves\n\n- 识别候选成员是否为模型、数据类或 TypedDict\n- 统计每个候选成员的有效字段数量\n- 将有效字段数量作为评分指标之一参与最佳匹配判断\n\n## Workflow Steps\n\n- 确认 Union 处于 smart mode 匹配场景\n- 对每个候选成员判断是否具有字段结构（模型、数据类、TypedDict）\n- 对具有字段结构的候选统计有效字段数量\n- 将有效字段数量评分与精确度指标结合，选出最佳匹配成员\n\n## Constraints\n\n- 仅对模型、数据类或 TypedDict 等具有字段概念的候选成员应用此指标\n- 该指标是 smart mode 两个指标之一，需与精确度指标配合使用\n\n## Cautions\n\n- 对无字段概念的标量或简单类型不应套用有效字段数量评分\n\n## Output Contract\n\n- 每个候选成员的有效字段数量评分，用于与精确度指标共同确定最佳 Union 成员",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "按有效字段数量为 Union 候选成员打分",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "smart_mode_matching",
+    "stage": "validation",
+    "applicable_signals": [
+      "候选成员为模型、数据类或 TypedDict",
+      "需要比较多个 Union 成员的匹配度"
+    ],
+    "contraindications": [
+      "候选成员为标量或简单类型，无字段概念"
+    ],
+    "intervention_moves": [
+      "识别候选成员是否为模型、数据类或 TypedDict",
+      "统计每个候选成员的有效字段数量",
+      "将有效字段数量作为评分指标之一参与最佳匹配判断"
+    ],
+    "triggers": [
+      "候选成员为模型、数据类或 TypedDict 且需比较匹配度",
+      "smart mode 下需要为 Union 候选成员打分"
+    ],
+    "workflow_steps": [
+      "确认 Union 处于 smart mode 匹配场景",
+      "对每个候选成员判断是否具有字段结构（模型、数据类、TypedDict）",
+      "对具有字段结构的候选统计有效字段数量",
+      "将有效字段数量评分与精确度指标结合，选出最佳匹配成员"
+    ],
+    "constraints": [
+      "仅对模型、数据类或 TypedDict 等具有字段概念的候选成员应用此指标",
+      "该指标是 smart mode 两个指标之一，需与精确度指标配合使用"
+    ],
+    "cautions": [
+      "对无字段概念的标量或简单类型不应套用有效字段数量评分"
+    ],
+    "output_contract": [
+      "每个候选成员的有效字段数量评分，用于与精确度指标共同确定最佳 Union 成员"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "smart_mode",
+      "validation"
+    ],
+    "support_ids": [
+      "9de25644-c9e0-528e-b28b-f7a080217f8e"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "26ddcf93-6ad2-5738-b196-39fbef7ae64b"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|按有效字段数量为 union 候选成员打分|pydantic|union_validation|smart_mode_matching|validation|union 有效字段数量评分"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "7682daf1-12b5-5b2e-9d2b-53750659601d",
+    "name": "Union 匹配精确度评分",
+    "description": "在 Pydantic smart mode 的 Union 匹配中，按输入与候选类型的匹配精确度（exactness of the match）为每个候选成员打分，作为选择最佳 Union 成员的评分指标之一，适用于所有类型。",
+    "skill_body": "当需要在 smart mode 下比较输入与各候选 Union 成员的匹配精确程度时，对每个候选类型评估其与输入的匹配精确度（exactness of the match），产出每个候选成员的精确度评分，供与字段数量指标共同决定最佳匹配。\n\n## Objective\n\n按匹配精确度为 Union 候选成员打分\n## Applicable Signals\n\n- smart mode 匹配需要评估候选类型的匹配精确度\n- 候选类型适用于所有类型而非仅模型/数据类/typed dict\n\n## Contraindications\n\n- 仅需按有效字段数量区分候选成员时\n\n## Intervention Moves\n\n- 对每个候选成员评估输入与其匹配的精确度\n- 输出每个候选成员的匹配精确度评分\n\n## Workflow Steps\n\n- 确认当前处于 smart mode 的 Union 匹配场景\n- 对每个候选成员评估输入匹配的精确度（exactness of the match）\n- 记录每个候选成员的匹配精确度评分，作为选择最佳 Union 成员的指标之一\n\n## Constraints\n\n- 精确度指标适用于所有类型\n- 该指标是 smart mode 两个指标之一，需与有效字段数量指标区分使用\n\n## Cautions\n\n- 精确度评分仅作为评分指标之一，不应单独替代字段数量指标\n\n## Output Contract\n\n- 每个候选成员的匹配精确度评分",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "按匹配精确度为 Union 候选成员打分",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "smart_mode_matching",
+    "stage": "validation",
+    "applicable_signals": [
+      "smart mode 匹配需要评估候选类型的匹配精确度",
+      "候选类型适用于所有类型而非仅模型/数据类/typed dict"
+    ],
+    "contraindications": [
+      "仅需按有效字段数量区分候选成员时"
+    ],
+    "intervention_moves": [
+      "对每个候选成员评估输入与其匹配的精确度",
+      "输出每个候选成员的匹配精确度评分"
+    ],
+    "triggers": [
+      "需要比较输入与各候选类型的匹配精确程度",
+      "在 smart mode 下为 Union 候选成员排序或选择最佳匹配"
+    ],
+    "workflow_steps": [
+      "确认当前处于 smart mode 的 Union 匹配场景",
+      "对每个候选成员评估输入匹配的精确度（exactness of the match）",
+      "记录每个候选成员的匹配精确度评分，作为选择最佳 Union 成员的指标之一"
+    ],
+    "constraints": [
+      "精确度指标适用于所有类型",
+      "该指标是 smart mode 两个指标之一，需与有效字段数量指标区分使用"
+    ],
+    "cautions": [
+      "精确度评分仅作为评分指标之一，不应单独替代字段数量指标"
+    ],
+    "output_contract": [
+      "每个候选成员的匹配精确度评分"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "smart_mode",
+      "exactness",
+      "scoring"
+    ],
+    "support_ids": [
+      "defed657-14f2-5c00-a89d-2894788f377e"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "41e23798-c418-535a-ab83-e259e462a0b5"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|按匹配精确度为 union 候选成员打分|pydantic|union_validation|smart_mode_matching|validation|union 匹配精确度评分"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "8e275c6b-39f0-50d9-8ad8-01fd27db6349",
+    "name": "Union 精确度匹配选择",
+    "description": "在 Pydantic 联合类型校验中，按 exactness 评分规则（精确类型匹配 > strict 模式可成功 > lax 模式可成功）为各候选成员打分，并选出最佳匹配成员。适用于联合类型有多个成员可能通过校验、需要判定最终命中哪个成员时。",
+    "skill_body": "当联合类型存在多个可能通过的成员时，对每个成员按 exactness 三档评分：1) 精确类型匹配（如 int 输入对 float | int 联合中的 int 成员）；2) 在 strict 模式下校验可成功；3) 在 lax 模式下校验可成功。取最高分档位作为该成员得分，选择得分最高的成员作为最佳匹配，并说明其评分依据。\n\n## Objective\n\n按 exactness 评分规则选出联合类型的最佳匹配成员\n## Applicable Signals\n\n- 联合类型有多个成员可能通过校验\n- 需要判定哪个成员是最佳匹配\n\n## Contraindications\n\n- 非联合类型校验\n- 已明确唯一成员无需比较\n\n## Intervention Moves\n\n- 对每个联合成员判定是否构成精确类型匹配\n- 判定成员在 strict 模式下是否可成功校验\n- 判定成员在 lax 模式下是否可成功校验\n- 按三档评分取最高分并选出最佳匹配成员\n\n## Workflow Steps\n\n- 枚举联合类型的所有候选成员\n- 对每个成员判定 exactness 档位：精确类型匹配 > strict 模式可成功 > lax 模式可成功\n- 为每个成员赋予其命中的最高档位得分\n- 选择得分最高的成员作为最佳匹配\n- 输出选定成员及其 exactness 评分依据\n\n## Constraints\n\n- 评分档位顺序固定：精确类型匹配高于 strict 模式可成功，strict 高于 lax\n- 仅依据 exactness 评分选择，不引入其他选择标准\n\n## Cautions\n\n- 当多个成员处于同一档位时，需说明并列情况而非臆断唯一最佳匹配\n\n## Output Contract\n\n- 选定的最佳匹配成员及其 exactness 评分依据\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 联合类型 float | int，输入为 int 值\n- Therapist/Output: 最佳匹配为 int 成员，依据：精确类型匹配（最高档）\n- Notes: 精确类型匹配优先于 strict/lax 可成功",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "按 exactness 评分规则选出联合类型的最佳匹配成员",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "exactness_scoring",
+    "stage": "member_selection",
+    "applicable_signals": [
+      "联合类型有多个成员可能通过校验",
+      "需要判定哪个成员是最佳匹配"
+    ],
+    "contraindications": [
+      "非联合类型校验",
+      "已明确唯一成员无需比较"
+    ],
+    "intervention_moves": [
+      "对每个联合成员判定是否构成精确类型匹配",
+      "判定成员在 strict 模式下是否可成功校验",
+      "判定成员在 lax 模式下是否可成功校验",
+      "按三档评分取最高分并选出最佳匹配成员"
+    ],
+    "triggers": [
+      "联合类型有多个成员可能通过校验",
+      "需要判定哪个成员是最佳匹配",
+      "需要解释联合类型最终命中哪个成员"
+    ],
+    "workflow_steps": [
+      "枚举联合类型的所有候选成员",
+      "对每个成员判定 exactness 档位：精确类型匹配 > strict 模式可成功 > lax 模式可成功",
+      "为每个成员赋予其命中的最高档位得分",
+      "选择得分最高的成员作为最佳匹配",
+      "输出选定成员及其 exactness 评分依据"
+    ],
+    "constraints": [
+      "评分档位顺序固定：精确类型匹配高于 strict 模式可成功，strict 高于 lax",
+      "仅依据 exactness 评分选择，不引入其他选择标准"
+    ],
+    "cautions": [
+      "当多个成员处于同一档位时，需说明并列情况而非臆断唯一最佳匹配"
+    ],
+    "output_contract": [
+      "选定的最佳匹配成员及其 exactness 评分依据"
+    ],
+    "examples": [
+      {
+        "input": "联合类型 float | int，输入为 int 值",
+        "output": "最佳匹配为 int 成员，依据：精确类型匹配（最高档）",
+        "notes": "精确类型匹配优先于 strict/lax 可成功"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "exactness",
+      "member_selection"
+    ],
+    "support_ids": [
+      "c301af72-398f-531a-9878-c8c99598f85c"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "56fdcceb-514e-51c8-9212-8c7daf68e768"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|按 exactness 评分规则选出联合类型的最佳匹配成员|pydantic|union_validation|exactness_scoring|member_selection|union 精确度匹配选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "2ec3c8ee-2be6-5d41-b846-e048696d0a0a",
+    "name": "Union 智能模式成员选择",
+    "description": "按 Pydantic 智能模式规则对 Union 成员进行验证与择优：先左到右尝试，统计有效字段数与精确度评分，平局时用精确度打破，全部失败则返回全部错误。适用于需要从多个候选模型（BaseModel/dataclass/TypedDict）中选出最匹配结果时。",
+    "skill_body": "当需要对一个值在多个候选模型（BaseModel、dataclass、TypedDict）之间做 Union 验证并择优时，按智能模式执行：\n1. 从左到右依次尝试每个 Union 成员，记录成功匹配的成员，并按精确度类别打分，同时统计每个成功成员的有效字段数（valid fields set count）。\n2. 全部成员评估完成后，返回有效字段数最高的成员。\n3. 若有效字段数出现平局，用精确度评分作为打破平局的依据，返回精确度最高的成员。\n4. 若所有成员均验证失败，返回全部错误。\n注意：智能模式与左到右模式不同，左到右模式在精确类型匹配时立即返回，而智能模式需评估全部成员后再择优。\n\n## Objective\n\n在 Union 验证中按有效字段数与精确度评分选出最佳匹配成员\n## Applicable Signals\n\n- 值可能匹配多个结构化模型成员\n- 需要基于字段匹配程度而非声明顺序做选择\n- 成员为 BaseModel、dataclass 或 TypedDict\n\n## Contraindications\n\n- 需要严格按声明顺序取第一个成功匹配时（应使用左到右模式）\n- 成员为简单标量类型且无字段计数意义时\n\n## Intervention Moves\n\n- 左到右尝试每个成员并记录成功匹配\n- 统计每个成功成员的有效字段数\n- 按精确度类别为成功匹配打分\n- 以有效字段数为主、精确度为平局打破依据选出最佳成员\n- 全部失败时汇总返回所有错误\n\n## Workflow Steps\n\n- 从左到右依次尝试每个 Union 成员进行验证\n- 对成功匹配的成员按精确度类别打分并统计有效字段数\n- 全部成员评估完成后，选出有效字段数最高的成员\n- 若有效字段数平局，用精确度评分打破平局，返回精确度最高者\n- 若所有成员均失败，返回全部错误\n\n## Constraints\n\n- 智能模式需评估全部成员后再择优，不可在首个成功匹配时立即返回\n- 平局打破仅使用精确度评分\n- 全部失败时必须返回所有成员的错误，而非仅第一个错误\n\n## Cautions\n\n- 智能模式与左到右模式的返回策略不同，勿混用\n- 有效字段数统计仅对结构化成员有意义，标量成员不适用\n\n## Output Contract\n\n- 返回评分最高的成员实例，或全部成员的错误列表\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 一个值同时匹配两个 BaseModel 成员，其中一个有效字段数更多\n- Therapist/Output: 返回有效字段数更高的成员实例\n- Notes: 有效字段数为主排序依据\n\n### Example 2\n\n- Client/Input: 两个成员有效字段数相同但精确度不同\n- Therapist/Output: 返回精确度评分更高的成员实例\n- Notes: 精确度作为平局打破依据\n\n### Example 3\n\n- Client/Input: 所有 Union 成员均验证失败\n- Therapist/Output: 返回全部成员的错误列表\n- Notes: 不遗漏任何成员的错误",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "在 Union 验证中按有效字段数与精确度评分选出最佳匹配成员",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "smart_mode_scoring",
+    "stage": "validation",
+    "applicable_signals": [
+      "值可能匹配多个结构化模型成员",
+      "需要基于字段匹配程度而非声明顺序做选择",
+      "成员为 BaseModel、dataclass 或 TypedDict"
+    ],
+    "contraindications": [
+      "需要严格按声明顺序取第一个成功匹配时（应使用左到右模式）",
+      "成员为简单标量类型且无字段计数意义时"
+    ],
+    "intervention_moves": [
+      "左到右尝试每个成员并记录成功匹配",
+      "统计每个成功成员的有效字段数",
+      "按精确度类别为成功匹配打分",
+      "以有效字段数为主、精确度为平局打破依据选出最佳成员",
+      "全部失败时汇总返回所有错误"
+    ],
+    "triggers": [
+      "需要验证一个值可能属于多个 BaseModel/dataclass/TypedDict 之一",
+      "希望按字段匹配程度而非仅顺序选择成员",
+      "Union 成员为结构化模型且需要评分择优"
+    ],
+    "workflow_steps": [
+      "从左到右依次尝试每个 Union 成员进行验证",
+      "对成功匹配的成员按精确度类别打分并统计有效字段数",
+      "全部成员评估完成后，选出有效字段数最高的成员",
+      "若有效字段数平局，用精确度评分打破平局，返回精确度最高者",
+      "若所有成员均失败，返回全部错误"
+    ],
+    "constraints": [
+      "智能模式需评估全部成员后再择优，不可在首个成功匹配时立即返回",
+      "平局打破仅使用精确度评分",
+      "全部失败时必须返回所有成员的错误，而非仅第一个错误"
+    ],
+    "cautions": [
+      "智能模式与左到右模式的返回策略不同，勿混用",
+      "有效字段数统计仅对结构化成员有意义，标量成员不适用"
+    ],
+    "output_contract": [
+      "返回评分最高的成员实例，或全部成员的错误列表"
+    ],
+    "examples": [
+      {
+        "input": "一个值同时匹配两个 BaseModel 成员，其中一个有效字段数更多",
+        "output": "返回有效字段数更高的成员实例",
+        "notes": "有效字段数为主排序依据"
+      },
+      {
+        "input": "两个成员有效字段数相同但精确度不同",
+        "output": "返回精确度评分更高的成员实例",
+        "notes": "精确度作为平局打破依据"
+      },
+      {
+        "input": "所有 Union 成员均验证失败",
+        "output": "返回全部成员的错误列表",
+        "notes": "不遗漏任何成员的错误"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "smart_mode",
+      "validation",
+      "scoring"
+    ],
+    "support_ids": [
+      "17e34fa8-2f15-5ea8-b24e-b8fe51dc20fb"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "48136655-eba6-57c7-bb22-509c7624764e"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|在 union 验证中按有效字段数与精确度评分选出最佳匹配成员|pydantic|union_validation|smart_mode_scoring|validation|union 智能模式成员选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "735ee277-07d4-5548-b3a0-b37e5b4b5125",
+    "name": "Union 左到右模式验证",
+    "description": "按声明顺序依次尝试 Union 成员：精确类型匹配立即返回，否则返回最左侧的 strict 匹配，再否则返回最左侧的 lax 匹配，全部失败则返回所有错误。适用于需要确定性顺序优先的 Union 验证。",
+    "skill_body": "当需要按声明顺序优先解析 Union 时使用本技能。按以下顺序执行：1) 从左到右依次尝试每个 Union 成员；2) 若某成员以精确类型匹配成功，立即返回该成员，不再尝试后续成员；3) 若没有精确匹配但至少有一个成员以 strict 模式成功，返回最左侧的 strict 匹配；4) 若仅有 lax 模式成功，返回最左侧的 lax 匹配；5) 若所有成员均失败，返回全部错误。不要在此模式下引入按字段匹配度择优的评分逻辑。\n\n## Objective\n\n按声明顺序与匹配严格度优先返回 Union 成员验证结果\n## Applicable Signals\n\n- 需要确定性、顺序优先的 Union 解析结果\n- 成员类型简单、可依赖声明顺序表达优先级\n- 期望精确匹配时立即返回而不继续尝试\n\n## Contraindications\n\n- 需要按字段匹配度择优时（应使用智能模式）\n- 需要 discriminated union 快速分派时\n\n## Intervention Moves\n\n- 按声明顺序从左到右尝试成员\n- 精确类型匹配成功即立即返回\n- 无精确匹配时取最左侧 strict 匹配\n- 仅有 lax 匹配时取最左侧 lax 匹配\n- 全部失败时汇总返回所有错误\n\n## Workflow Steps\n\n- 从左到右依次尝试每个 Union 成员\n- 若某成员以精确类型匹配成功，立即返回该成员并停止\n- 若无精确匹配但存在 strict 匹配，返回最左侧的 strict 匹配\n- 若仅有 lax 模式匹配，返回最左侧的 lax 匹配\n- 若所有成员均验证失败，返回全部错误\n\n## Constraints\n\n- 严格遵循声明顺序作为优先级\n- 精确匹配必须短路，不再尝试后续成员\n- tie 处理遵循 strict 优先于 lax、最左侧优先\n\n## Cautions\n\n- 顺序敏感：调整成员声明顺序会改变解析结果\n- 对复杂模型成员，顺序优先可能不如智能模式或 discriminated union 合适\n\n## Output Contract\n\n- 返回首个精确匹配成员，或最左侧 strict 匹配，或最左侧 lax 匹配；若全部失败则返回所有错误。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: Union[int, str] 输入精确匹配 int 的值\n- Therapist/Output: 立即返回 int 成员，不再尝试 str\n- Notes: 精确类型匹配短路\n\n### Example 2\n\n- Client/Input: 无精确匹配但存在多个 strict 匹配\n- Therapist/Output: 返回最左侧的 strict 匹配\n- Notes: 顺序优先\n\n### Example 3\n\n- Client/Input: 所有成员均验证失败\n- Therapist/Output: 返回全部错误\n- Notes: 汇总错误",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "按声明顺序与匹配严格度优先返回 Union 成员验证结果",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "left_to_right_mode",
+    "stage": "validation",
+    "applicable_signals": [
+      "需要确定性、顺序优先的 Union 解析结果",
+      "成员类型简单、可依赖声明顺序表达优先级",
+      "期望精确匹配时立即返回而不继续尝试"
+    ],
+    "contraindications": [
+      "需要按字段匹配度择优时（应使用智能模式）",
+      "需要 discriminated union 快速分派时"
+    ],
+    "intervention_moves": [
+      "按声明顺序从左到右尝试成员",
+      "精确类型匹配成功即立即返回",
+      "无精确匹配时取最左侧 strict 匹配",
+      "仅有 lax 匹配时取最左侧 lax 匹配",
+      "全部失败时汇总返回所有错误"
+    ],
+    "triggers": [
+      "需要可预测的按顺序优先的 Union 解析",
+      "Union 成员为标量或简单类型",
+      "希望精确类型匹配时立即短路返回"
+    ],
+    "workflow_steps": [
+      "从左到右依次尝试每个 Union 成员",
+      "若某成员以精确类型匹配成功，立即返回该成员并停止",
+      "若无精确匹配但存在 strict 匹配，返回最左侧的 strict 匹配",
+      "若仅有 lax 模式匹配，返回最左侧的 lax 匹配",
+      "若所有成员均验证失败，返回全部错误"
+    ],
+    "constraints": [
+      "严格遵循声明顺序作为优先级",
+      "精确匹配必须短路，不再尝试后续成员",
+      "tie 处理遵循 strict 优先于 lax、最左侧优先"
+    ],
+    "cautions": [
+      "顺序敏感：调整成员声明顺序会改变解析结果",
+      "对复杂模型成员，顺序优先可能不如智能模式或 discriminated union 合适"
+    ],
+    "output_contract": [
+      "返回首个精确匹配成员，或最左侧 strict 匹配，或最左侧 lax 匹配；若全部失败则返回所有错误。"
+    ],
+    "examples": [
+      {
+        "input": "Union[int, str] 输入精确匹配 int 的值",
+        "output": "立即返回 int 成员，不再尝试 str",
+        "notes": "精确类型匹配短路"
+      },
+      {
+        "input": "无精确匹配但存在多个 strict 匹配",
+        "output": "返回最左侧的 strict 匹配",
+        "notes": "顺序优先"
+      },
+      {
+        "input": "所有成员均验证失败",
+        "output": "返回全部错误",
+        "notes": "汇总错误"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "left-to-right",
+      "validation"
+    ],
+    "support_ids": [
+      "0e8f976f-b45d-550b-981a-803c25c3f0d7"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "34d32ef9-6838-5959-8ecc-a8d7e1f48b6b"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|按声明顺序与匹配严格度优先返回 union 成员验证结果|pydantic|union_validation|left_to_right_mode|validation|union 左到右模式验证"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "ef2d6400-bf80-5bd0-ae52-537908712667",
+    "name": "判别式 Union 分派",
+    "description": "使用 discriminator 字段（含 str 判别器、可调用 Discriminator 及嵌套判别式 Union）将输入快速分派到唯一成员模型进行验证。适用于成员可由单一标签字段区分的场景。",
+    "skill_body": "当 Union 的成员可由一个稳定的标签字段区分时，使用判别式 Union 分派：读取判别器字段的值，将其映射到唯一成员模型，然后仅对该成员执行字段验证。若判别值缺失或不在可枚举集合内，不要猜测成员，应报告分派失败。\n\n## Objective\n\n依据判别器字段将输入路由到对应 Union 成员\n## Applicable Signals\n\n- Union 成员各自带有可枚举的标签字段\n- 判别器为 str 字面量或可调用 Discriminator\n- 嵌套 Union 需要按层分派到唯一成员\n\n## Contraindications\n\n- 成员间无稳定判别字段时\n- 判别值缺失或不可枚举时\n- 成员无法由单一标签字段区分\n\n## Intervention Moves\n\n- 读取判别器字段值\n- 将判别值映射到唯一成员模型\n- 仅对选中成员执行字段验证\n- 嵌套判别式 Union 逐层分派\n\n## Workflow Steps\n\n- 确认 Union 成员共享一个可枚举的判别器字段\n- 读取输入中的判别器值\n- 将判别值映射到对应成员模型\n- 对选中成员执行字段验证\n- 若为嵌套判别式 Union，按层重复分派\n- 判别值缺失或无效时返回分派失败而非猜测成员\n\n## Constraints\n\n- 仅在判别器字段稳定且可枚举时使用\n- 不得在判别值无效时回退到任意成员\n- 分派后只验证选中成员\n\n## Cautions\n\n- 判别值缺失或不可枚举时应报告错误，而非静默选择成员\n\n## Output Contract\n\n- 选中唯一成员并完成其字段验证；若无法分派则返回明确的失败信息",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "依据判别器字段将输入路由到对应 Union 成员",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "discriminated_union",
+    "stage": "validation",
+    "applicable_signals": [
+      "Union 成员各自带有可枚举的标签字段",
+      "判别器为 str 字面量或可调用 Discriminator",
+      "嵌套 Union 需要按层分派到唯一成员"
+    ],
+    "contraindications": [
+      "成员间无稳定判别字段时",
+      "判别值缺失或不可枚举时",
+      "成员无法由单一标签字段区分"
+    ],
+    "intervention_moves": [
+      "读取判别器字段值",
+      "将判别值映射到唯一成员模型",
+      "仅对选中成员执行字段验证",
+      "嵌套判别式 Union 逐层分派"
+    ],
+    "triggers": [
+      "Union 成员有可区分的标签字段",
+      "需要高效且明确的成员分派",
+      "使用 str 判别器或可调用 Discriminator 定义 Union",
+      "存在嵌套判别式 Union 需要逐层分派"
+    ],
+    "workflow_steps": [
+      "确认 Union 成员共享一个可枚举的判别器字段",
+      "读取输入中的判别器值",
+      "将判别值映射到对应成员模型",
+      "对选中成员执行字段验证",
+      "若为嵌套判别式 Union，按层重复分派",
+      "判别值缺失或无效时返回分派失败而非猜测成员"
+    ],
+    "constraints": [
+      "仅在判别器字段稳定且可枚举时使用",
+      "不得在判别值无效时回退到任意成员",
+      "分派后只验证选中成员"
+    ],
+    "cautions": [
+      "判别值缺失或不可枚举时应报告错误，而非静默选择成员"
+    ],
+    "output_contract": [
+      "选中唯一成员并完成其字段验证；若无法分派则返回明确的失败信息"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminated-union",
+      "validation",
+      "discriminator"
+    ],
+    "support_ids": [
+      "a1732c83-a901-527a-a8ec-f2285346c703"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "e3297566-c60c-50b7-b382-59ddeb634c30"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|micro_skill_node|依据判别器字段将输入路由到对应 union 成员|pydantic|union_validation|discriminated_union|validation|判别式 union 分派"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "514f0955-b0b3-505f-a986-f1c89e7f92eb",
+    "name": "Union 验证错误聚合",
+    "description": "当 Union 的所有成员均验证失败时，收集并返回全部成员的错误信息，用于诊断与调用方反馈。适用于需要完整错误集合而非仅首个错误的场景。",
+    "skill_body": "在 Union 验证流程中，当所有成员均验证失败时，聚合每个成员的验证错误并一次性返回完整错误集合，而不是只返回首个错误。\n\n## Objective\n\n聚合所有 Union 成员的验证失败错误\n## Applicable Signals\n\n- Union 各成员依次尝试后均未通过验证\n- 调用方需要完整错误报告以定位问题\n\n## Contraindications\n\n- 已有任一成员验证成功时\n- 仅需返回首个错误时\n\n## Intervention Moves\n\n- 按成员顺序收集每个成员的验证错误\n- 将所有成员错误合并为单一聚合错误列表返回\n\n## Workflow Steps\n\n- 依次尝试 Union 各成员验证\n- 确认所有成员均验证失败\n- 收集每个成员的验证错误\n- 返回包含各成员错误的聚合错误列表\n\n## Constraints\n\n- 仅在全部成员验证失败时触发聚合\n- 不得在存在成功成员时返回错误集合\n\n## Cautions\n\n- 聚合错误可能较大，需保持结构清晰便于诊断\n\n## Output Contract\n\n- 返回包含各成员错误的聚合错误列表",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "聚合所有 Union 成员的验证失败错误",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "error_aggregation",
+    "stage": "error_reporting",
+    "applicable_signals": [
+      "Union 各成员依次尝试后均未通过验证",
+      "调用方需要完整错误报告以定位问题"
+    ],
+    "contraindications": [
+      "已有任一成员验证成功时",
+      "仅需返回首个错误时"
+    ],
+    "intervention_moves": [
+      "按成员顺序收集每个成员的验证错误",
+      "将所有成员错误合并为单一聚合错误列表返回"
+    ],
+    "triggers": [
+      "所有 Union 成员均验证失败",
+      "需要向调用方提供完整错误集合"
+    ],
+    "workflow_steps": [
+      "依次尝试 Union 各成员验证",
+      "确认所有成员均验证失败",
+      "收集每个成员的验证错误",
+      "返回包含各成员错误的聚合错误列表"
+    ],
+    "constraints": [
+      "仅在全部成员验证失败时触发聚合",
+      "不得在存在成功成员时返回错误集合"
+    ],
+    "cautions": [
+      "聚合错误可能较大，需保持结构清晰便于诊断"
+    ],
+    "output_contract": [
+      "返回包含各成员错误的聚合错误列表"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "error_aggregation",
+      "error_reporting"
+    ],
+    "support_ids": [
+      "5ba164cf-2ed9-5a1d-a09a-a3786f01b4a7"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "8241c66c-b493-5295-bc7c-649caba8d7ee"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|聚合所有 union 成员的验证失败错误|pydantic|union_validation|error_aggregation|error_reporting|union 验证错误聚合"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "2563cebe-8b69-5fc4-8612-706e77e84c09",
+    "name": "可调用 Discriminator 联合类型校验与序列化",
+    "description": "当联合类型各成员没有统一的可判别字段时，使用可调用 Discriminator 根据输入内容动态选择成员模型；该可调用对象需同时兼容 dict 与模型实例输入，以支持校验与序列化两个阶段。",
+    "skill_body": "在 Union 的多个模型之间不存在单一统一判别字段时，为 Union 配置可调用 Discriminator。编写该可调用对象时，必须同时处理 dict 输入与模型实例输入：校验阶段输入通常是 dict，序列化阶段输入很可能是模型实例。若只处理 dict，序列化时可能产生警告，最坏情况下在校验或序列化时出现运行时错误。完成后确认校验与序列化均无警告或运行时错误。\n\n## Objective\n\n用可调用 Discriminator 为无统一判别字段的 Union 实现可靠的成员选择与序列化\n## Applicable Signals\n\n- Union 成员模型缺少共享的 Literal 判别字段\n- 需要自定义成员选择逻辑而非依赖 Left-to-Right 或 Smart 模式\n\n## Contraindications\n\n- 所有成员已共享同一 Literal 判别字段，可直接用 Field(discriminator=...)\n- 仅需简单 Left-to-Right 或 Smart 模式校验，无需自定义选择逻辑\n\n## Intervention Moves\n\n- 为 Union 配置可调用 Discriminator\n- 在可调用对象中同时处理 dict 与模型实例输入\n- 校验并确认序列化阶段无警告或运行时错误\n\n## Workflow Steps\n\n- 确认 Union 各成员之间不存在单一统一判别字段。\n- 编写可调用 Discriminator，根据输入内容选择成员模型。\n- 在可调用对象中同时兼容 dict 输入与模型实例输入。\n- 验证校验阶段与序列化阶段均无警告或运行时错误。\n\n## Constraints\n\n- 可调用 Discriminator 必须同时处理 dict 与模型实例输入\n- 不得仅针对 dict 输入实现而忽略序列化阶段的模型实例输入\n\n## Cautions\n\n- 只处理 dict 输入时，序列化阶段最坏情况会出现运行时错误，最好情况也会产生警告\n\n## Output Contract\n\n- 一个同时处理 dict 与模型实例输入的可调用 Discriminator，校验与序列化均无警告或运行时错误",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "用可调用 Discriminator 为无统一判别字段的 Union 实现可靠的成员选择与序列化",
+    "domain": "pydantic",
+    "task_family": "联合类型校验",
+    "method_family": "可调用判别器",
+    "stage": "模型定义与校验",
+    "applicable_signals": [
+      "Union 成员模型缺少共享的 Literal 判别字段",
+      "需要自定义成员选择逻辑而非依赖 Left-to-Right 或 Smart 模式"
+    ],
+    "contraindications": [
+      "所有成员已共享同一 Literal 判别字段，可直接用 Field(discriminator=...)",
+      "仅需简单 Left-to-Right 或 Smart 模式校验，无需自定义选择逻辑"
+    ],
+    "intervention_moves": [
+      "为 Union 配置可调用 Discriminator",
+      "在可调用对象中同时处理 dict 与模型实例输入",
+      "校验并确认序列化阶段无警告或运行时错误"
+    ],
+    "triggers": [
+      "Union 的多个模型之间没有单一统一字段可作为判别器",
+      "需要在校验和序列化两个阶段都正确选择联合成员"
+    ],
+    "workflow_steps": [
+      "确认 Union 各成员之间不存在单一统一判别字段。",
+      "编写可调用 Discriminator，根据输入内容选择成员模型。",
+      "在可调用对象中同时兼容 dict 输入与模型实例输入。",
+      "验证校验阶段与序列化阶段均无警告或运行时错误。"
+    ],
+    "constraints": [
+      "可调用 Discriminator 必须同时处理 dict 与模型实例输入",
+      "不得仅针对 dict 输入实现而忽略序列化阶段的模型实例输入"
+    ],
+    "cautions": [
+      "只处理 dict 输入时，序列化阶段最坏情况会出现运行时错误，最好情况也会产生警告"
+    ],
+    "output_contract": [
+      "一个同时处理 dict 与模型实例输入的可调用 Discriminator，校验与序列化均无警告或运行时错误"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminator",
+      "serialization",
+      "validation"
+    ],
+    "support_ids": [
+      "4f767f91-968b-5e4c-abf0-6d02cf6dcf4b"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "71c0fec8-f6fc-569a-8ac3-3723f74aecd7"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|用可调用 discriminator 为无统一判别字段的 union 实现可靠的成员选择与序列化|pydantic|联合类型校验|可调用判别器|模型定义与校验|可调用 discriminator 联合类型校验与序列化"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "a65b579c-acc5-53dd-b92c-aa4603c91c8a",
+    "name": "基于 Literal 字段的判别联合配置",
+    "description": "在各联合成员模型中设置同一 Literal 判别字段，并在 Union 字段上用 Field(discriminator=...) 指定该字段，使 Pydantic 按判别值精确选择成员模型。适用于各成员模型可共享一个静态 Literal 判别字段、希望避免 Left-to-Right 模式歧义匹配的场景。",
+    "skill_body": "为共享判别字段的 Union 配置判别式校验：\n1. 确认各联合成员模型都能声明同一个判别字段，且该字段取值为静态 Literal。\n2. 在每个成员模型中声明该判别字段，类型为 Literal，取值为该成员对应的判别值（一个或多个）。\n3. 在包含 Union 的字段上使用 Field(discriminator='<判别字段名>') 指定判别字段。\n4. 校验：构造带判别值的输入，确认能按判别值路由到对应成员模型；对不匹配的判别值应产生校验错误。\n5. 若成员间不存在可统一的判别字段，或判别值需运行时动态计算，则改用可调用 Discriminator 方案，不要强行套用本技能。\n\n## Objective\n\n为共享判别字段的 Union 配置判别式校验\n## Applicable Signals\n\n- 各联合成员模型可共享一个 Literal 判别字段\n- 希望避免 Left-to-Right 模式的歧义匹配\n- 需要按判别值精确选择成员模型\n\n## Contraindications\n\n- 成员模型之间不存在可统一的判别字段\n- 判别值需要运行时动态计算而非静态 Literal\n\n## Intervention Moves\n\n- 在每个成员模型中声明同一判别字段，类型为 Literal\n- 在 Union 字段上使用 Field(discriminator='<判别字段名>') 指定判别字段\n- 用带判别值的输入验证路由是否正确\n\n## Workflow Steps\n\n- 确认各成员模型可共享同一判别字段且取值为静态 Literal\n- 在每个成员模型中声明该判别字段为 Literal 类型\n- 在 Union 字段上用 Field(discriminator=...) 指定判别字段\n- 构造带判别值的输入验证路由，并确认不匹配判别值产生校验错误\n\n## Constraints\n\n- 判别字段在各成员模型中必须为 Literal 类型\n- 判别字段名需与 Field(discriminator=...) 中指定的名称一致\n\n## Cautions\n\n- 若成员间无统一判别字段或判别值需动态计算，应改用可调用 Discriminator 方案\n\n## Output Contract\n\n- 带 discriminator 的 Union 字段，能按判别值（如 pet_type）正确路由到对应成员模型\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: class Cat(BaseModel): pet_type: Literal['cat']; meows: int\nclass Dog(BaseModel): pet_type: Literal['dog']; barks: float\nclass Model(BaseModel): pet: Union[Cat, Dog] = Field(discriminator='pet_type')\n- Therapist/Output: 带 discriminator='pet_type' 的 Union 字段，按 pet_type 判别值路由到 Cat 或 Dog\n- Notes: 判别字段在各成员模型中为 Literal 类型",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为共享判别字段的 Union 配置判别式校验",
+    "domain": "pydantic",
+    "task_family": "联合类型校验",
+    "method_family": "判别联合",
+    "stage": "模型定义",
+    "applicable_signals": [
+      "各联合成员模型可共享一个 Literal 判别字段",
+      "希望避免 Left-to-Right 模式的歧义匹配",
+      "需要按判别值精确选择成员模型"
+    ],
+    "contraindications": [
+      "成员模型之间不存在可统一的判别字段",
+      "判别值需要运行时动态计算而非静态 Literal"
+    ],
+    "intervention_moves": [
+      "在每个成员模型中声明同一判别字段，类型为 Literal",
+      "在 Union 字段上使用 Field(discriminator='<判别字段名>') 指定判别字段",
+      "用带判别值的输入验证路由是否正确"
+    ],
+    "triggers": [
+      "各联合成员模型可共享一个 Literal 判别字段",
+      "希望避免 Left-to-Right 模式的歧义匹配",
+      "需要按判别值精确路由到对应成员模型"
+    ],
+    "workflow_steps": [
+      "确认各成员模型可共享同一判别字段且取值为静态 Literal",
+      "在每个成员模型中声明该判别字段为 Literal 类型",
+      "在 Union 字段上用 Field(discriminator=...) 指定判别字段",
+      "构造带判别值的输入验证路由，并确认不匹配判别值产生校验错误"
+    ],
+    "constraints": [
+      "判别字段在各成员模型中必须为 Literal 类型",
+      "判别字段名需与 Field(discriminator=...) 中指定的名称一致"
+    ],
+    "cautions": [
+      "若成员间无统一判别字段或判别值需动态计算，应改用可调用 Discriminator 方案"
+    ],
+    "output_contract": [
+      "带 discriminator 的 Union 字段，能按判别值（如 pet_type）正确路由到对应成员模型"
+    ],
+    "examples": [
+      {
+        "input": "class Cat(BaseModel): pet_type: Literal['cat']; meows: int\nclass Dog(BaseModel): pet_type: Literal['dog']; barks: float\nclass Model(BaseModel): pet: Union[Cat, Dog] = Field(discriminator='pet_type')",
+        "output": "带 discriminator='pet_type' 的 Union 字段，按 pet_type 判别值路由到 Cat 或 Dog",
+        "notes": "判别字段在各成员模型中为 Literal 类型"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminated-union",
+      "literal",
+      "validation"
+    ],
+    "support_ids": [
+      "a5591d8c-37f2-5b97-a9dc-c14813a7f9f4"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "cb93c2a2-b48a-5bf0-893f-2b4cdc5931ab"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|为共享判别字段的 union 配置判别式校验|pydantic|联合类型校验|判别联合|模型定义|基于 literal 字段的判别联合配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "9d5631e8-39ba-56f7-87bb-4fc58e089444",
+    "name": "可调用 Discriminator 的联合类型校验",
+    "description": "使用 Annotated + Tag + Discriminator(可调用函数) 为 Union 成员打标签，并通过自定义判别函数从输入中提取判别值，从而在验证时选择正确的联合成员。适用于联合成员无法用单一字面量字段区分、需要自定义逻辑提取判别键的场景。",
+    "skill_body": "当 Union 成员无法用单一 Literal 字段区分时，为每个成员用 Annotated[Model, Tag('...')] 打标签，并在 Union 外层用 Annotated[..., Discriminator(callable)] 指定判别函数。判别函数需同时兼容 dict 输入与对象输入：dict 用 .get 提取判别键，对象用 getattr 提取。配置完成后用 model_validate 验证输入能正确路由到对应成员实例。\n\n## Objective\n\n为 Union 类型配置可调用判别器，使验证能正确路由到匹配的成员模型\n## Applicable Signals\n\n- 联合成员没有统一的字面量判别字段\n- 需要根据输入内容动态决定判别值\n- 联合成员包含模型与原始类型的组合\n\n## Contraindications\n\n- 联合成员已有单一 Literal 字段可直接作为判别器\n- 仅需简单从左到右尝试校验\n\n## Intervention Moves\n\n- 为每个 Union 成员用 Annotated[Model, Tag('...')] 打标签\n- 定义判别函数，兼容 dict 与对象两种输入形态\n- 在 Union 外层用 Annotated[..., Discriminator(callable)] 绑定判别函数\n- 用 model_validate 验证输入路由到正确成员\n\n## Workflow Steps\n\n- 确认联合成员无法用单一字面量字段区分，需要自定义判别逻辑\n- 为每个成员模型添加 Annotated[Model, Tag('标签值')]\n- 编写判别函数：dict 输入用 .get 提取判别键，对象输入用 getattr 提取\n- 在 Union 外层包裹 Annotated[Union[...], Discriminator(判别函数)]\n- 调用 model_validate 验证输入被正确解析为对应成员实例\n\n## Constraints\n\n- 判别函数必须对 dict 与对象两种输入形态都返回判别值\n- 每个 Union 成员必须带有唯一 Tag\n- Tag 值与判别函数返回值需一致对应\n\n## Cautions\n\n- 判别函数返回 None 或未知值时会导致校验失败\n- 成员间字段重叠时需确保判别键能唯一区分\n\n## Output Contract\n\n- 带有 Discriminator 与 Tag 注解的 Union 字段，且 model_validate 能正确返回对应成员实例\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: Union[Annotated[ApplePie, Tag('apple')], Annotated[PumpkinPie, Tag('pumpkin')]] 配合 Discriminator(get_discriminator_value)\n- Therapist/Output: model_validate({'dessert': {'fruit': 'apple', 'time_to_cook': 60, 'num_ingredients': 8}}) 返回 dessert=ApplePie(...)\n- Notes: 判别函数从 fruit/filling 字段提取判别值",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为 Union 类型配置可调用判别器，使验证能正确路由到匹配的成员模型",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "discriminated_union",
+    "stage": "model_definition",
+    "applicable_signals": [
+      "联合成员没有统一的字面量判别字段",
+      "需要根据输入内容动态决定判别值",
+      "联合成员包含模型与原始类型的组合"
+    ],
+    "contraindications": [
+      "联合成员已有单一 Literal 字段可直接作为判别器",
+      "仅需简单从左到右尝试校验"
+    ],
+    "intervention_moves": [
+      "为每个 Union 成员用 Annotated[Model, Tag('...')] 打标签",
+      "定义判别函数，兼容 dict 与对象两种输入形态",
+      "在 Union 外层用 Annotated[..., Discriminator(callable)] 绑定判别函数",
+      "用 model_validate 验证输入路由到正确成员"
+    ],
+    "triggers": [
+      "联合成员没有统一的字面量判别字段",
+      "需要根据输入内容动态决定判别值",
+      "联合成员包含模型与原始类型的组合"
+    ],
+    "workflow_steps": [
+      "确认联合成员无法用单一字面量字段区分，需要自定义判别逻辑",
+      "为每个成员模型添加 Annotated[Model, Tag('标签值')]",
+      "编写判别函数：dict 输入用 .get 提取判别键，对象输入用 getattr 提取",
+      "在 Union 外层包裹 Annotated[Union[...], Discriminator(判别函数)]",
+      "调用 model_validate 验证输入被正确解析为对应成员实例"
+    ],
+    "constraints": [
+      "判别函数必须对 dict 与对象两种输入形态都返回判别值",
+      "每个 Union 成员必须带有唯一 Tag",
+      "Tag 值与判别函数返回值需一致对应"
+    ],
+    "cautions": [
+      "判别函数返回 None 或未知值时会导致校验失败",
+      "成员间字段重叠时需确保判别键能唯一区分"
+    ],
+    "output_contract": [
+      "带有 Discriminator 与 Tag 注解的 Union 字段，且 model_validate 能正确返回对应成员实例"
+    ],
+    "examples": [
+      {
+        "input": "Union[Annotated[ApplePie, Tag('apple')], Annotated[PumpkinPie, Tag('pumpkin')]] 配合 Discriminator(get_discriminator_value)",
+        "output": "model_validate({'dessert': {'fruit': 'apple', 'time_to_cook': 60, 'num_ingredients': 8}}) 返回 dessert=ApplePie(...)",
+        "notes": "判别函数从 fruit/filling 字段提取判别值"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminator",
+      "tag",
+      "validation"
+    ],
+    "support_ids": [
+      "4d19a66a-5ec4-54ce-973e-0d8892d6f00e"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "d592fba5-e4aa-503d-a099-14b1ec88fc3e"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为 union 类型配置可调用判别器，使验证能正确路由到匹配的成员模型|pydantic|union_validation|discriminated_union|model_definition|可调用 discriminator 的联合类型校验"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "fcf4cd0b-fadf-5f07-a69c-155c6afcf46e",
+    "name": "联合类型校验模式选择",
+    "description": "根据联合成员特征，为 Union 类型选择 left-to-right 模式或 smart 模式进行校验，并说明两种模式在匹配顺序与严格度上的差异。适用于需要决定 Union 校验策略的设计场景。",
+    "skill_body": "在需要为 Union 类型确定校验策略时使用本参考：先判断联合成员是否存在重叠或宽泛类型，再在 left-to-right 模式与 smart 模式之间做出选择，并给出选择理由。若已采用判别式联合（Discriminator），则无需进行模式选择。\n\n## Objective\n\n为给定 Union 类型选择合适的校验模式\n## Applicable Signals\n\n- 联合成员存在重叠或宽泛类型\n- 需要明确 Union 校验的匹配顺序与严格度\n\n## Contraindications\n\n- 已使用判别式联合，无需模式选择\n\n## Intervention Moves\n\n- 识别联合成员是否重叠或包含宽泛类型\n- 在 left-to-right 模式与 smart 模式之间选择\n- 记录选择理由\n\n## Workflow Steps\n\n- 分析 Union 各成员的类型特征与重叠情况\n- 判断是否需要按声明顺序优先匹配（left-to-right）或需要更智能的匹配（smart）\n- 确定校验模式并记录理由\n\n## Constraints\n\n- 仅在未使用判别式联合时进行模式选择\n\n## Cautions\n\n- 联合成员重叠或宽泛时，模式选择会影响匹配结果\n\n## Output Contract\n\n- 明确的校验模式选择及理由",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为给定 Union 类型选择合适的校验模式",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "validation_mode_selection",
+    "stage": "design",
+    "applicable_signals": [
+      "联合成员存在重叠或宽泛类型",
+      "需要明确 Union 校验的匹配顺序与严格度"
+    ],
+    "contraindications": [
+      "已使用判别式联合，无需模式选择"
+    ],
+    "intervention_moves": [
+      "识别联合成员是否重叠或包含宽泛类型",
+      "在 left-to-right 模式与 smart 模式之间选择",
+      "记录选择理由"
+    ],
+    "triggers": [
+      "需要决定 Union 使用 left-to-right 还是 smart 模式",
+      "联合成员存在重叠或宽泛类型"
+    ],
+    "workflow_steps": [
+      "分析 Union 各成员的类型特征与重叠情况",
+      "判断是否需要按声明顺序优先匹配（left-to-right）或需要更智能的匹配（smart）",
+      "确定校验模式并记录理由"
+    ],
+    "constraints": [
+      "仅在未使用判别式联合时进行模式选择"
+    ],
+    "cautions": [
+      "联合成员重叠或宽泛时，模式选择会影响匹配结果"
+    ],
+    "output_contract": [
+      "明确的校验模式选择及理由"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation-mode",
+      "design"
+    ],
+    "support_ids": [
+      "706321d9-7bd7-5c1a-ae33-4e48724ef57e"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "0ba40453-6513-5bf3-a133-5d300a72f57e"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|knowledge_reference|session|knowledge_reference_node|为给定 union 类型选择合适的校验模式|pydantic|union_validation|validation_mode_selection|design|联合类型校验模式选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "caa85df1-aadf-5fe0-b3b1-3e5ee0283929",
+    "name": "可调用判别器联合类型验证",
+    "description": "使用 Discriminator 配合可调用判别函数，在联合类型中按运行时值类型或结构选择匹配成员并完成验证。适用于联合成员无法用简单字符串标签区分、需要自定义判别逻辑的场景。",
+    "skill_body": "当联合类型字段的成员无法用简单字符串标签区分时，为字段定义可调用判别函数：根据输入值的运行时类型或结构返回对应 Tag 标签；若无法识别则返回 None。将判别函数通过 Discriminator 与带 Tag 的联合成员绑定，然后执行模型验证。验证成功返回对应联合成员实例；判别函数返回 None 时抛出 union_tag_not_found 错误。\n\n## Objective\n\n通过可调用判别函数为联合类型字段选择正确成员并完成验证\n## Applicable Signals\n\n- 联合成员需要按运行时类型或结构区分\n- 字符串判别器不足以表达判别逻辑\n\n## Contraindications\n\n- 联合成员可用简单字符串标签直接区分时优先用 str 判别器\n- 判别函数无法覆盖所有输入类型时不应使用\n\n## Intervention Moves\n\n- 定义可调用判别函数，按输入类型或结构返回对应 Tag 标签\n- 判别函数无法识别时返回 None\n- 用 Annotated 将带 Tag 的联合成员与 Discriminator(判别函数) 绑定\n- 执行模型验证并检查返回的联合成员实例\n\n## Workflow Steps\n\n- 编写判别函数：对输入值判断类型或结构，返回对应标签字符串\n- 在判别函数中为无法识别的输入返回 None\n- 为每个联合成员用 Tag 标注标签，并用 Annotated 与 Discriminator(判别函数) 组合\n- 调用模型验证方法，确认返回对应联合成员实例\n- 若判别函数返回 None，捕获并处理 union_tag_not_found 错误\n\n## Constraints\n\n- 判别函数返回值必须与联合成员的 Tag 标签一致\n- 判别函数需覆盖所有预期输入类型，否则应返回 None\n\n## Cautions\n\n- 判别函数返回 None 时会触发 union_tag_not_found 错误，需在调用侧处理\n- 可用 Annotated 模式将 Union 与 discriminator 信息归组以提升可读性\n\n## Output Contract\n\n- 模型成功验证并返回对应联合成员实例，或抛出 union_tag_not_found 错误\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: value 字段联合 int 与 SpecialValue，判别函数对 int 返回 'int'、对 dict/BaseModel 返回 'model'；输入 {'value': {'value': 1}}\n- Therapist/Output: 验证成功，返回 value=SpecialValue(value=1)\n- Notes: 按结构区分联合成员\n\n### Example 2\n\n- Client/Input: 同上模型，输入 {'value': 123}\n- Therapist/Output: 验证成功，返回 value=123\n- Notes: 按运行时类型区分联合成员",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "通过可调用判别函数为联合类型字段选择正确成员并完成验证",
+    "domain": "pydantic",
+    "task_family": "联合类型验证",
+    "method_family": "判别器联合",
+    "stage": "字段类型定义与验证",
+    "applicable_signals": [
+      "联合成员需要按运行时类型或结构区分",
+      "字符串判别器不足以表达判别逻辑"
+    ],
+    "contraindications": [
+      "联合成员可用简单字符串标签直接区分时优先用 str 判别器",
+      "判别函数无法覆盖所有输入类型时不应使用"
+    ],
+    "intervention_moves": [
+      "定义可调用判别函数，按输入类型或结构返回对应 Tag 标签",
+      "判别函数无法识别时返回 None",
+      "用 Annotated 将带 Tag 的联合成员与 Discriminator(判别函数) 绑定",
+      "执行模型验证并检查返回的联合成员实例"
+    ],
+    "triggers": [
+      "联合成员需要按运行时类型或结构区分",
+      "字符串判别器不足以表达判别逻辑",
+      "需要为联合类型字段自定义判别函数"
+    ],
+    "workflow_steps": [
+      "编写判别函数：对输入值判断类型或结构，返回对应标签字符串",
+      "在判别函数中为无法识别的输入返回 None",
+      "为每个联合成员用 Tag 标注标签，并用 Annotated 与 Discriminator(判别函数) 组合",
+      "调用模型验证方法，确认返回对应联合成员实例",
+      "若判别函数返回 None，捕获并处理 union_tag_not_found 错误"
+    ],
+    "constraints": [
+      "判别函数返回值必须与联合成员的 Tag 标签一致",
+      "判别函数需覆盖所有预期输入类型，否则应返回 None"
+    ],
+    "cautions": [
+      "判别函数返回 None 时会触发 union_tag_not_found 错误，需在调用侧处理",
+      "可用 Annotated 模式将 Union 与 discriminator 信息归组以提升可读性"
+    ],
+    "output_contract": [
+      "模型成功验证并返回对应联合成员实例，或抛出 union_tag_not_found 错误"
+    ],
+    "examples": [
+      {
+        "input": "value 字段联合 int 与 SpecialValue，判别函数对 int 返回 'int'、对 dict/BaseModel 返回 'model'；输入 {'value': {'value': 1}}",
+        "output": "验证成功，返回 value=SpecialValue(value=1)",
+        "notes": "按结构区分联合成员"
+      },
+      {
+        "input": "同上模型，输入 {'value': 123}",
+        "output": "验证成功，返回 value=123",
+        "notes": "按运行时类型区分联合成员"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminator",
+      "callable-discriminator",
+      "validation"
+    ],
+    "support_ids": [
+      "ff1105aa-fd46-5bc6-bc50-afc32e640419"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "3b7ba9f9-e343-577b-9443-0c4b09404d28"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|通过可调用判别函数为联合类型字段选择正确成员并完成验证|pydantic|联合类型验证|判别器联合|字段类型定义与验证|可调用判别器联合类型验证"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "5ab4b945-0a61-5f34-b612-0ad6a1a75315",
+    "name": "联合类型判别失败错误处理",
+    "description": "当可调用判别函数（Discriminator）返回 None 表示未找到判别值时，Pydantic 会抛出 union_tag_not_found 错误。本技能用于在判别器存在返回 None 分支时，正确捕获并处理该错误，确保判别器覆盖所有输入分支并提供明确的失败反馈。",
+    "skill_body": "在实现可调用判别函数时，检查是否存在返回 None 的分支。若存在，明确该分支会触发 union_tag_not_found 错误，并在调用方捕获该错误、给出可读的失败信息；同时审查判别器是否覆盖所有预期输入分支。\n\n## Objective\n\n在判别器无法确定标签时正确抛出并处理 union_tag_not_found 错误\n## Applicable Signals\n\n- 判别函数存在返回 None 的分支\n- 需要为未匹配输入提供明确错误\n\n## Contraindications\n\n- 判别函数保证对所有输入返回有效标签时无需额外处理\n\n## Intervention Moves\n\n- 检查判别函数是否对所有输入返回有效标签\n- 确认返回 None 时触发 union_tag_not_found\n- 在调用方捕获该错误并给出可读信息\n\n## Workflow Steps\n\n- 审查可调用判别函数的所有返回分支，识别返回 None 的路径\n- 确认该路径会触发 union_tag_not_found 错误\n- 在验证调用处捕获该错误并转换为可读的失败反馈\n- 补充或调整判别器以覆盖预期输入分支\n\n## Constraints\n\n- 判别函数返回 None 时必须视为未找到判别值\n- 错误处理不得吞掉 union_tag_not_found 而不提供反馈\n\n## Cautions\n\n- 若判别器遗漏输入分支，将导致本可验证的输入报错\n\n## Output Contract\n\n- 捕获 union_tag_not_found 并给出可读错误信息\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 判别函数对非 int 且非 dict/BaseModel 的输入返回 None\n- Therapist/Output: 验证时抛出 union_tag_not_found 错误\n- Notes: 返回 None 表示未找到判别值",
+    "asset_type": "safety_rule",
+    "granularity": "micro",
+    "asset_node_id": "safety_rule_node",
+    "asset_path": "family_root/safety_module/safety_rule_node",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在判别器无法确定标签时正确抛出并处理 union_tag_not_found 错误",
+    "domain": "pydantic",
+    "task_family": "联合类型验证",
+    "method_family": "错误处理",
+    "stage": "验证失败处理",
+    "applicable_signals": [
+      "判别函数存在返回 None 的分支",
+      "需要为未匹配输入提供明确错误"
+    ],
+    "contraindications": [
+      "判别函数保证对所有输入返回有效标签时无需额外处理"
+    ],
+    "intervention_moves": [
+      "检查判别函数是否对所有输入返回有效标签",
+      "确认返回 None 时触发 union_tag_not_found",
+      "在调用方捕获该错误并给出可读信息"
+    ],
+    "triggers": [
+      "判别函数存在返回 None 的分支",
+      "需要为未匹配输入提供明确错误",
+      "使用 Discriminator 可调用判别器验证联合类型"
+    ],
+    "workflow_steps": [
+      "审查可调用判别函数的所有返回分支，识别返回 None 的路径",
+      "确认该路径会触发 union_tag_not_found 错误",
+      "在验证调用处捕获该错误并转换为可读的失败反馈",
+      "补充或调整判别器以覆盖预期输入分支"
+    ],
+    "constraints": [
+      "判别函数返回 None 时必须视为未找到判别值",
+      "错误处理不得吞掉 union_tag_not_found 而不提供反馈"
+    ],
+    "cautions": [
+      "若判别器遗漏输入分支，将导致本可验证的输入报错"
+    ],
+    "output_contract": [
+      "捕获 union_tag_not_found 并给出可读错误信息"
+    ],
+    "examples": [
+      {
+        "input": "判别函数对非 int 且非 dict/BaseModel 的输入返回 None",
+        "output": "验证时抛出 union_tag_not_found 错误",
+        "notes": "返回 None 表示未找到判别值"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminator",
+      "error-handling",
+      "union_tag_not_found"
+    ],
+    "support_ids": [
+      "051a0dcf-67bd-5235-8a38-5a9e60a138ff"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "a486ce2c-647c-56f3-a72f-740c15637fae"
+      ],
+      "support_summary": {
+        "support": 0,
+        "constraint": 1,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|safety_rule|micro|safety_rule_node|在判别器无法确定标签时正确抛出并处理 union_tag_not_found 错误|pydantic|联合类型验证|错误处理|验证失败处理|联合类型判别失败错误处理"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "f72bc4ea-e9af-5920-81d0-84633052e75c",
+    "name": "联合类型判别器配置参考",
+    "description": "为 Pydantic 联合字段选择并应用判别器配置写法的语法参考，涵盖 str 判别器（Field(discriminator=...) 与 Annotated 两种写法）以及可调用 Discriminator 写法。",
+    "skill_body": "当需要为联合字段选择判别器配置写法时，参考本知识条目：\n1. 若判别器为字符串标签，可用 `some_field: Union[...] = Field(discriminator='my_discriminator')`，或用 Annotated 模式 `some_field: Annotated[Union[...], Field(discriminator='my_discriminator')]` 聚合 Union 与 discriminator 信息。\n2. 若判别逻辑需自定义，使用可调用 Discriminator：为各成员加 Tag，并在 Annotated 中传入 `Discriminator(callable)`；callable 返回标签字符串，找不到时返回 None（将触发 union_tag_not_found 错误）。\n3. 根据场景选定一种写法并应用到字段定义。\n\n## Objective\n\n提供判别器字段配置的语法参考\n## Applicable Signals\n\n- 联合字段需要判别器\n- 判别器为字符串标签\n- 判别逻辑需自定义可调用函数\n\n## Contraindications\n\n- 需要具体验证执行逻辑而非语法参考时\n\n## Intervention Moves\n\n- 选择 Field(discriminator=...) 写法\n- 选择 Annotated 聚合写法\n- 使用 Tag 与 Discriminator(callable) 自定义判别\n\n## Workflow Steps\n\n- 判断判别器是字符串标签还是自定义可调用逻辑\n- 字符串标签：使用 Field(discriminator='...') 或 Annotated[Union[...], Field(discriminator='...')]\n- 自定义逻辑：为成员加 Tag，并在 Annotated 中传入 Discriminator(callable)\n- 将选定写法应用到字段定义\n\n## Constraints\n\n- 可调用判别器在找不到判别值时返回 None，会触发 union_tag_not_found 错误\n\n## Cautions\n\n- 本条目为语法参考，不直接执行验证逻辑\n\n## Output Contract\n\n- 选定并应用一种判别器配置写法\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: some_field: Union[...] = Field(discriminator='my_discriminator')\n- Therapist/Output: 使用 str 判别器的 Field 写法\n- Notes: 字符串判别器写法之一\n\n### Example 2\n\n- Client/Input: some_field: Annotated[Union[...], Field(discriminator='my_discriminator')]\n- Therapist/Output: 使用 Annotated 聚合 Union 与 discriminator\n- Notes: 字符串判别器写法之二",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "提供判别器字段配置的语法参考",
+    "domain": "pydantic",
+    "task_family": "联合类型验证",
+    "method_family": "判别器联合",
+    "stage": "字段类型定义",
+    "applicable_signals": [
+      "联合字段需要判别器",
+      "判别器为字符串标签",
+      "判别逻辑需自定义可调用函数"
+    ],
+    "contraindications": [
+      "需要具体验证执行逻辑而非语法参考时"
+    ],
+    "intervention_moves": [
+      "选择 Field(discriminator=...) 写法",
+      "选择 Annotated 聚合写法",
+      "使用 Tag 与 Discriminator(callable) 自定义判别"
+    ],
+    "triggers": [
+      "需要为联合字段选择判别器配置写法",
+      "希望用 Annotated 模式聚合 Union 与 discriminator 信息",
+      "需要自定义判别逻辑（可调用 Discriminator）"
+    ],
+    "workflow_steps": [
+      "判断判别器是字符串标签还是自定义可调用逻辑",
+      "字符串标签：使用 Field(discriminator='...') 或 Annotated[Union[...], Field(discriminator='...')]",
+      "自定义逻辑：为成员加 Tag，并在 Annotated 中传入 Discriminator(callable)",
+      "将选定写法应用到字段定义"
+    ],
+    "constraints": [
+      "可调用判别器在找不到判别值时返回 None，会触发 union_tag_not_found 错误"
+    ],
+    "cautions": [
+      "本条目为语法参考，不直接执行验证逻辑"
+    ],
+    "output_contract": [
+      "选定并应用一种判别器配置写法"
+    ],
+    "examples": [
+      {
+        "input": "some_field: Union[...] = Field(discriminator='my_discriminator')",
+        "output": "使用 str 判别器的 Field 写法",
+        "notes": "字符串判别器写法之一"
+      },
+      {
+        "input": "some_field: Annotated[Union[...], Field(discriminator='my_discriminator')]",
+        "output": "使用 Annotated 聚合 Union 与 discriminator",
+        "notes": "字符串判别器写法之二"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminator",
+      "annotated",
+      "语法参考"
+    ],
+    "support_ids": [
+      "05e5f9fb-c7dc-5322-b5b1-5753f9c3e233"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "67d9ec15-6368-5312-a16b-0f9a2b74da0b"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|knowledge_reference|session|knowledge_reference_node|提供判别器字段配置的语法参考|pydantic|联合类型验证|判别器联合|字段类型定义|联合类型判别器配置参考"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "7c98e7e4-c6b3-5e83-90dd-8b5eb80010f0",
+    "name": "可调用 Discriminator 的联合类型声明",
+    "description": "使用 callable Discriminator 在 Union 字段上声明判别式联合，支持 Field(discriminator=...) 与 Annotated 两种写法。适用于需要按自定义函数区分联合成员的场景。",
+    "skill_body": "在字段定义阶段，为需要按自定义函数逻辑区分的联合类型声明判别式联合。\n\n执行步骤：\n1. 确认联合成员无法用单一字面量字段区分，且联合至少有两个成员。\n2. 选择声明写法之一：\n   - some_field: Union[...] = Field(discriminator=Discriminator(...))\n   - some_field: Annotated[Union[...], Discriminator(...)]\n   - some_field: Annotated[Union[...], Field(discriminator=Discriminator(...))]\n3. 提供 callable Discriminator 函数，返回用于区分成员的判别值。\n4. 校验联合成员数量大于一；若为 Union[T] 单成员，Python 会在解释期将其折叠为 T，pydantic 无法区分，应避免。\n\n输出：可被 pydantic 正确解析的判别式联合字段声明。\n\n## Objective\n\n正确声明基于 callable Discriminator 的判别式联合字段\n## Applicable Signals\n\n- 需要按自定义函数逻辑区分联合成员\n- 联合成员无法用单一字面量字段区分\n\n## Contraindications\n\n- 联合只有一个成员\n- 可用简单 str 判别字段直接区分\n\n## Intervention Moves\n\n- 选择 Field(discriminator=Discriminator(...)) 或 Annotated 写法声明判别式联合\n- 提供 callable Discriminator 返回判别值\n- 确认联合成员数量大于一\n\n## Workflow Steps\n\n- 确认联合成员无法用单一字面量字段区分且成员数大于一\n- 选择声明写法：Field(discriminator=Discriminator(...)) 或 Annotated[Union[...], Discriminator(...)] 或 Annotated[Union[...], Field(discriminator=Discriminator(...))]\n- 提供 callable Discriminator 函数返回判别值\n- 校验声明可被 pydantic 正确解析\n\n## Constraints\n\n- 判别式联合不能只含单一变体，如 Union[Cat]\n- Python 会将 Union[T] 折叠为 T，pydantic 无法区分 Union[T] 与 T\n\n## Cautions\n\n- 单成员 Union 会被 Python 在解释期折叠，导致判别式联合失效\n\n## Output Contract\n\n- 可被 pydantic 正确解析的判别式联合字段声明",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确声明基于 callable Discriminator 的判别式联合字段",
+    "domain": "pydantic",
+    "task_family": "联合类型建模",
+    "method_family": "判别式联合声明",
+    "stage": "字段定义",
+    "applicable_signals": [
+      "需要按自定义函数逻辑区分联合成员",
+      "联合成员无法用单一字面量字段区分"
+    ],
+    "contraindications": [
+      "联合只有一个成员",
+      "可用简单 str 判别字段直接区分"
+    ],
+    "intervention_moves": [
+      "选择 Field(discriminator=Discriminator(...)) 或 Annotated 写法声明判别式联合",
+      "提供 callable Discriminator 返回判别值",
+      "确认联合成员数量大于一"
+    ],
+    "triggers": [
+      "需要按自定义函数逻辑区分联合成员",
+      "联合成员无法用单一字面量字段区分",
+      "需要在 Union 字段上声明判别式联合"
+    ],
+    "workflow_steps": [
+      "确认联合成员无法用单一字面量字段区分且成员数大于一",
+      "选择声明写法：Field(discriminator=Discriminator(...)) 或 Annotated[Union[...], Discriminator(...)] 或 Annotated[Union[...], Field(discriminator=Discriminator(...))]",
+      "提供 callable Discriminator 函数返回判别值",
+      "校验声明可被 pydantic 正确解析"
+    ],
+    "constraints": [
+      "判别式联合不能只含单一变体，如 Union[Cat]",
+      "Python 会将 Union[T] 折叠为 T，pydantic 无法区分 Union[T] 与 T"
+    ],
+    "cautions": [
+      "单成员 Union 会被 Python 在解释期折叠，导致判别式联合失效"
+    ],
+    "output_contract": [
+      "可被 pydantic 正确解析的判别式联合字段声明"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminator",
+      "字段定义"
+    ],
+    "support_ids": [
+      "6e004b06-3c3a-5dcf-8845-eabc8cc88cbf"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "3aaae2e6-7d6a-5435-b55d-5333b3495013"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|正确声明基于 callable discriminator 的判别式联合字段|pydantic|联合类型建模|判别式联合声明|字段定义|可调用 discriminator 的联合类型声明"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "7d3790c7-eafb-5f12-b70f-32078d87061d",
+    "name": "单成员联合禁用校验",
+    "description": "在字段定义阶段识别并拦截将判别式联合（discriminated union）用于单一变体（如 Union[Cat]）的写法；因为 Python 在解释期会把 Union[T] 折叠为 T，pydantic 无法区分该字段与普通类型 T，此类声明无效。",
+    "skill_body": "当准备为联合字段添加 discriminator 时，先检查字段注解是否为联合类型并统计联合成员数量。若联合仅包含一个成员（如 Union[Cat]），不要使用判别式联合；提示调用方改用普通类型（直接写 Cat），因为 Python 会将 Union[T] 折叠为 T，pydantic 无法区分二者。若联合包含两个及以上成员，则本规则不适用，交由常规判别式联合声明流程处理。\n\n## Objective\n\n防止无效的单成员判别式联合声明\n## Applicable Signals\n\n- 字段类型注解为 Union[...] 且仅含一个类型参数\n- 字段使用 Field(discriminator=...) 或 Annotated[..., Discriminator(...)]\n- 调用方询问单成员联合能否使用判别式\n\n## Contraindications\n\n- 联合包含两个及以上成员\n- 字段并非联合类型\n\n## Intervention Moves\n\n- 统计联合成员数量\n- 若仅一个成员，拒绝判别式联合写法\n- 提示改用普通类型 T 替代 Union[T]\n\n## Workflow Steps\n\n- 检查字段注解是否为联合类型\n- 统计联合成员数量\n- 若成员数为 1，标记为无效判别式联合并拦截\n- 提示调用方将 Union[T] 改为普通类型 T\n- 若成员数 ≥ 2，本规则不适用，转常规判别式联合流程\n\n## Constraints\n\n- 判别式联合不得仅含单一变体\n- 不得尝试通过 pydantic 区分 Union[T] 与 T\n\n## Cautions\n\n- Python 在解释期折叠 Union[T] 为 T，运行时无法区分，故此类配置无法生效\n\n## Output Contract\n\n- 拦截单成员判别式联合声明，并给出改用普通类型 T 的提示\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: some_field: Union[Cat] = Field(discriminator=Discriminator(...))\n- Therapist/Output: 拒绝该声明：判别式联合不能仅含单一变体，请改用 some_field: Cat\n- Notes: Python 会将 Union[Cat] 折叠为 Cat",
+    "asset_type": "safety_rule",
+    "granularity": "micro",
+    "asset_node_id": "safety_rule_node",
+    "asset_path": "family_root/safety_module/safety_rule_node",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "防止无效的单成员判别式联合声明",
+    "domain": "pydantic",
+    "task_family": "联合类型建模",
+    "method_family": "声明约束校验",
+    "stage": "字段定义",
+    "applicable_signals": [
+      "字段类型注解为 Union[...] 且仅含一个类型参数",
+      "字段使用 Field(discriminator=...) 或 Annotated[..., Discriminator(...)]",
+      "调用方询问单成员联合能否使用判别式"
+    ],
+    "contraindications": [
+      "联合包含两个及以上成员",
+      "字段并非联合类型"
+    ],
+    "intervention_moves": [
+      "统计联合成员数量",
+      "若仅一个成员，拒绝判别式联合写法",
+      "提示改用普通类型 T 替代 Union[T]"
+    ],
+    "triggers": [
+      "准备为联合字段添加 discriminator",
+      "联合类型仅包含一个成员",
+      "字段声明形如 Union[Cat] 且计划使用 Discriminator"
+    ],
+    "workflow_steps": [
+      "检查字段注解是否为联合类型",
+      "统计联合成员数量",
+      "若成员数为 1，标记为无效判别式联合并拦截",
+      "提示调用方将 Union[T] 改为普通类型 T",
+      "若成员数 ≥ 2，本规则不适用，转常规判别式联合流程"
+    ],
+    "constraints": [
+      "判别式联合不得仅含单一变体",
+      "不得尝试通过 pydantic 区分 Union[T] 与 T"
+    ],
+    "cautions": [
+      "Python 在解释期折叠 Union[T] 为 T，运行时无法区分，故此类配置无法生效"
+    ],
+    "output_contract": [
+      "拦截单成员判别式联合声明，并给出改用普通类型 T 的提示"
+    ],
+    "examples": [
+      {
+        "input": "some_field: Union[Cat] = Field(discriminator=Discriminator(...))",
+        "output": "拒绝该声明：判别式联合不能仅含单一变体，请改用 some_field: Cat",
+        "notes": "Python 会将 Union[Cat] 折叠为 Cat"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminated-union",
+      "声明约束",
+      "字段定义"
+    ],
+    "support_ids": [
+      "7bc7e0f0-f3cd-5f72-9ea3-2ce359164f63"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "afc130d1-62bf-54c3-80ef-744f15af5677"
+      ],
+      "support_summary": {
+        "support": 0,
+        "constraint": 1,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|safety_rule|micro|safety_rule_node|防止无效的单成员判别式联合声明|pydantic|联合类型建模|声明约束校验|字段定义|单成员联合禁用校验"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "45a12509-6709-5e58-94ee-2f33e4ab72d7",
+    "name": "嵌套判别联合建模",
+    "description": "通过嵌套 Annotated 类型组合多个判别器，为同一字段构建多级判别联合模型；当单一判别器不足以区分成员、且联合成员可按层级分组并各自拥有独立判别键时使用。",
+    "skill_body": "当需要在一个字段上组合多个判别器时，按层级构建嵌套 Annotated 判别联合：先为每个子组定义成员模型并设置组内判别字段，用 Annotated[Union[...], Field(discriminator=...)] 封装为子联合类型；再将子联合与其它成员组合，用外层判别字段再次封装为顶层联合类型；最后在 BaseModel 字段或 TypeAdapter 上使用该顶层类型进行校验。\n\n## Objective\n\n用嵌套判别器构建可复用的多级判别联合类型\n## Applicable Signals\n\n- 同一字段存在多个可区分维度\n- 成员集合可先按一个判别键分组，组内再按另一判别键细分\n- 希望获得比普通 Union 更简洁的校验错误信息\n\n## Contraindications\n\n- 单一判别器已能唯一区分所有成员\n- 成员之间无稳定的判别字段\n\n## Intervention Moves\n\n- 为每个子组成员模型声明组内 Literal 判别字段\n- 用 Annotated[Union[子组成员...], Field(discriminator=组内判别键)] 定义子联合类型\n- 将子联合与其它成员组合，用外层判别字段再次封装为顶层联合类型\n- 在 BaseModel 字段或 TypeAdapter 上引用顶层联合类型进行校验\n\n## Workflow Steps\n\n- 识别联合成员的层级分组及各组的判别键\n- 为每个子组成员模型声明对应的 Literal 判别字段\n- 用 Annotated[Union[...], Field(discriminator=...)] 封装每个子联合\n- 将子联合与其它成员组合，用外层判别字段封装为顶层联合类型\n- 在 BaseModel 字段或 TypeAdapter 上使用顶层类型并验证校验行为\n\n## Constraints\n\n- 每个字段只能设置一个判别器，多判别器需通过嵌套 Annotated 实现\n- 各层判别字段需为稳定的 Literal 值\n- 仅当需要单独校验联合本身时才使用 TypeAdapter，否则在 BaseModel 字段中引用\n\n## Cautions\n\n- 嵌套层级过深会增加模型复杂度，应仅在确有分组必要时使用\n- 判别字段缺失或取值不在 Literal 集合内会导致校验失败\n\n## Output Contract\n\n- 可复用的嵌套 Annotated 判别联合类型定义，可在 BaseModel 字段或 TypeAdapter 中直接引用校验。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要区分 pet_type 为 cat 时再按 color 区分 black/white，dog 则单独一类\n- Therapist/Output: Cat = Annotated[Union[BlackCat, WhiteCat], Field(discriminator='color')]；Pet = Annotated[Union[Cat, Dog], Field(discriminator='pet_type')]\n- Notes: 外层按 pet_type 分组，内层按 color 细分\n\n### Example 2\n\n- Client/Input: 仅需对联合本身校验：{'pet_type': 'cat', 'color': 'black', 'black_name': 'felix'}\n- Therapist/Output: TypeAdapter(Pet).validate_python(...) 返回 BlackCat 实例\n- Notes: 使用 TypeAdapter 而非 BaseModel 继承",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "用嵌套判别器构建可复用的多级判别联合类型",
+    "domain": "pydantic",
+    "task_family": "union_modeling",
+    "method_family": "discriminated_union",
+    "stage": "model_construction",
+    "applicable_signals": [
+      "同一字段存在多个可区分维度",
+      "成员集合可先按一个判别键分组，组内再按另一判别键细分",
+      "希望获得比普通 Union 更简洁的校验错误信息"
+    ],
+    "contraindications": [
+      "单一判别器已能唯一区分所有成员",
+      "成员之间无稳定的判别字段"
+    ],
+    "intervention_moves": [
+      "为每个子组成员模型声明组内 Literal 判别字段",
+      "用 Annotated[Union[子组成员...], Field(discriminator=组内判别键)] 定义子联合类型",
+      "将子联合与其它成员组合，用外层判别字段再次封装为顶层联合类型",
+      "在 BaseModel 字段或 TypeAdapter 上引用顶层联合类型进行校验"
+    ],
+    "triggers": [
+      "需要在一个字段上组合多个判别器",
+      "联合成员可按层级分组且每组有独立判别键",
+      "单一判别器无法唯一区分所有联合成员"
+    ],
+    "workflow_steps": [
+      "识别联合成员的层级分组及各组的判别键",
+      "为每个子组成员模型声明对应的 Literal 判别字段",
+      "用 Annotated[Union[...], Field(discriminator=...)] 封装每个子联合",
+      "将子联合与其它成员组合，用外层判别字段封装为顶层联合类型",
+      "在 BaseModel 字段或 TypeAdapter 上使用顶层类型并验证校验行为"
+    ],
+    "constraints": [
+      "每个字段只能设置一个判别器，多判别器需通过嵌套 Annotated 实现",
+      "各层判别字段需为稳定的 Literal 值",
+      "仅当需要单独校验联合本身时才使用 TypeAdapter，否则在 BaseModel 字段中引用"
+    ],
+    "cautions": [
+      "嵌套层级过深会增加模型复杂度，应仅在确有分组必要时使用",
+      "判别字段缺失或取值不在 Literal 集合内会导致校验失败"
+    ],
+    "output_contract": [
+      "可复用的嵌套 Annotated 判别联合类型定义，可在 BaseModel 字段或 TypeAdapter 中直接引用校验。"
+    ],
+    "examples": [
+      {
+        "input": "需要区分 pet_type 为 cat 时再按 color 区分 black/white，dog 则单独一类",
+        "output": "Cat = Annotated[Union[BlackCat, WhiteCat], Field(discriminator='color')]；Pet = Annotated[Union[Cat, Dog], Field(discriminator='pet_type')]",
+        "notes": "外层按 pet_type 分组，内层按 color 细分"
+      },
+      {
+        "input": "仅需对联合本身校验：{'pet_type': 'cat', 'color': 'black', 'black_name': 'felix'}",
+        "output": "TypeAdapter(Pet).validate_python(...) 返回 BlackCat 实例",
+        "notes": "使用 TypeAdapter 而非 BaseModel 继承"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "discriminated_union",
+      "nested_annotated",
+      "union_modeling"
+    ],
+    "support_ids": [
+      "73083737-dd82-59c8-9f63-c1895797a800"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "9f8316ae-b599-5481-8925-66c5cedd3bf0"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|用嵌套判别器构建可复用的多级判别联合类型|pydantic|union_modeling|discriminated_union|model_construction|嵌套判别联合建模"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "09f26f38-49ec-5289-8ff0-6c33db904d0a",
+    "name": "TypeAdapter 联合独立校验",
+    "description": "当待校验对象是联合类型本身而非完整 BaseModel 时，使用 TypeAdapter 构造器执行 validate_python，返回判别后的具体成员实例。",
+    "skill_body": "确认待校验目标是联合类型（而非承载该字段的 BaseModel）。用 TypeAdapter(联合类型) 构造适配器，调用 validate_python 传入数据，返回判别后的具体成员模型实例。若已有完整 BaseModel 承载该字段，或需要模型级配置/序列化行为，则改用模型校验而非本技能。\n\n## Objective\n\n对纯联合类型执行独立校验并得到具体成员对象\n## Applicable Signals\n\n- 待校验对象是联合类型而非 BaseModel\n- 需要直接获得判别后的具体成员实例\n\n## Contraindications\n\n- 已有完整 BaseModel 承载该字段\n- 需要模型级配置或序列化行为\n\n## Intervention Moves\n\n- 用 TypeAdapter 包装联合类型构造适配器\n- 调用 validate_python 传入待校验数据\n- 返回判别后的具体成员模型实例\n\n## Workflow Steps\n\n- 确认待校验目标是联合类型而非 BaseModel\n- 构造 TypeAdapter(联合类型)\n- 调用 type_adapter.validate_python(数据)\n- 返回具体成员模型实例\n\n## Constraints\n\n- 仅用于联合类型本身的独立校验\n- 不替代 BaseModel 的模型级配置与序列化\n\n## Cautions\n\n- 校验失败时抛出 ValidationError，需由调用方处理\n\n## Output Contract\n\n- 校验通过后返回的具体成员模型实例\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: type_adapter = TypeAdapter(Pet); type_adapter.validate_python({'pet_type': 'cat', 'color': 'black', 'black_name': 'felix'})\n- Therapist/Output: BlackCat(pet_type='cat', color='black', black_name='felix')",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "对纯联合类型执行独立校验并得到具体成员对象",
+    "domain": "pydantic",
+    "task_family": "union_validation",
+    "method_family": "type_adapter",
+    "stage": "validation_execution",
+    "applicable_signals": [
+      "待校验对象是联合类型而非 BaseModel",
+      "需要直接获得判别后的具体成员实例"
+    ],
+    "contraindications": [
+      "已有完整 BaseModel 承载该字段",
+      "需要模型级配置或序列化行为"
+    ],
+    "intervention_moves": [
+      "用 TypeAdapter 包装联合类型构造适配器",
+      "调用 validate_python 传入待校验数据",
+      "返回判别后的具体成员模型实例"
+    ],
+    "triggers": [
+      "待校验对象是联合类型而非 BaseModel",
+      "需要直接获得判别后的具体成员实例"
+    ],
+    "workflow_steps": [
+      "确认待校验目标是联合类型而非 BaseModel",
+      "构造 TypeAdapter(联合类型)",
+      "调用 type_adapter.validate_python(数据)",
+      "返回具体成员模型实例"
+    ],
+    "constraints": [
+      "仅用于联合类型本身的独立校验",
+      "不替代 BaseModel 的模型级配置与序列化"
+    ],
+    "cautions": [
+      "校验失败时抛出 ValidationError，需由调用方处理"
+    ],
+    "output_contract": [
+      "校验通过后返回的具体成员模型实例"
+    ],
+    "examples": [
+      {
+        "input": "type_adapter = TypeAdapter(Pet); type_adapter.validate_python({'pet_type': 'cat', 'color': 'black', 'black_name': 'felix'})",
+        "output": "BlackCat(pet_type='cat', color='black', black_name='felix')",
+        "notes": null
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "type_adapter",
+      "validation"
+    ],
+    "support_ids": [
+      "eb6b0a4b-f26c-53b0-a968-91e26a741a50"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "7c311c43-1284-55fd-bfc1-343afa4c74cc"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|对纯联合类型执行独立校验并得到具体成员对象|pydantic|union_validation|type_adapter|validation_execution|typeadapter 联合独立校验"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "dbd191ee-3409-50eb-aca2-2f881105d19f",
+    "name": "自定义判别器错误信息",
+    "description": "通过向 Discriminator 构造器传入自定义错误类型、消息与上下文，并配合 callable 判别函数，使联合校验错误更简洁可读。适用于普通联合校验错误过于冗长、或需要按输入类型自定义判别逻辑与错误提示的场景。",
+    "skill_body": "当普通联合（Union）的校验错误过于冗长、或需要按输入类型区分联合成员并定制错误提示时，使用本技能：\n1. 定义一个 callable 判别函数，根据输入值的类型（如 str、dict、BaseModel）返回对应的成员标签。\n2. 使用 Annotated 将该判别函数与 Union 组合，通过 Discriminator 构造器传入自定义错误类型、消息与上下文参数。\n3. 用 model_validate 或 TypeAdapter 触发校验，确认错误信息简洁且指向正确的成员路径。\n仅在默认联合错误已足够清晰或无需按输入类型区分成员时避免使用。\n\n## Objective\n\n定制判别联合的错误类型、消息与上下文以简化报错\n## Applicable Signals\n\n- 普通联合的校验错误过于冗长\n- 需要按输入类型自定义判别逻辑与错误提示\n\n## Contraindications\n\n- 默认联合错误信息已足够清晰\n- 无需按输入类型区分联合成员\n\n## Intervention Moves\n\n- 编写 callable 判别函数，按输入类型返回成员标签\n- 用 Annotated 将判别函数与 Union 组合\n- 通过 Discriminator 构造器传入自定义错误类型、消息与上下文\n- 用 model_validate 或 TypeAdapter 触发校验并检查错误输出\n\n## Workflow Steps\n\n- 识别普通联合错误冗长的具体场景\n- 定义 callable 判别函数，按输入类型返回成员标签\n- 用 Annotated 组合判别函数与 Union，并通过 Discriminator 传入自定义错误类型、消息与上下文\n- 用 model_validate 或 TypeAdapter 触发校验，确认错误信息简洁且路径正确\n\n## Constraints\n\n- 判别函数需覆盖所有预期输入类型\n- 自定义错误配置需通过 Discriminator 构造器参数传入\n\n## Cautions\n\n- 判别函数未覆盖的输入类型可能导致意外错误\n- 自定义错误消息应保持与成员语义一致\n\n## Output Contract\n\n- 带自定义错误类型与消息的 Discriminator 配置，且校验错误输出简洁可读\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 普通联合 Union[str, 'Model'] 校验嵌套数据时报错冗长\n- Therapist/Output: 使用 callable 判别函数配合 Discriminator 自定义错误，报错简化为 Invalid union member 或 Field required 并指向正确路径\n- Notes: 判别函数按 str 与 dict/BaseModel 返回不同成员标签",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "定制判别联合的错误类型、消息与上下文以简化报错",
+    "domain": "pydantic",
+    "task_family": "union_error_handling",
+    "method_family": "custom_discriminator",
+    "stage": "error_configuration",
+    "applicable_signals": [
+      "普通联合的校验错误过于冗长",
+      "需要按输入类型自定义判别逻辑与错误提示"
+    ],
+    "contraindications": [
+      "默认联合错误信息已足够清晰",
+      "无需按输入类型区分联合成员"
+    ],
+    "intervention_moves": [
+      "编写 callable 判别函数，按输入类型返回成员标签",
+      "用 Annotated 将判别函数与 Union 组合",
+      "通过 Discriminator 构造器传入自定义错误类型、消息与上下文",
+      "用 model_validate 或 TypeAdapter 触发校验并检查错误输出"
+    ],
+    "triggers": [
+      "普通联合的校验错误过于冗长",
+      "需要按输入类型自定义判别逻辑与错误提示",
+      "希望简化嵌套联合的报错路径"
+    ],
+    "workflow_steps": [
+      "识别普通联合错误冗长的具体场景",
+      "定义 callable 判别函数，按输入类型返回成员标签",
+      "用 Annotated 组合判别函数与 Union，并通过 Discriminator 传入自定义错误类型、消息与上下文",
+      "用 model_validate 或 TypeAdapter 触发校验，确认错误信息简洁且路径正确"
+    ],
+    "constraints": [
+      "判别函数需覆盖所有预期输入类型",
+      "自定义错误配置需通过 Discriminator 构造器参数传入"
+    ],
+    "cautions": [
+      "判别函数未覆盖的输入类型可能导致意外错误",
+      "自定义错误消息应保持与成员语义一致"
+    ],
+    "output_contract": [
+      "带自定义错误类型与消息的 Discriminator 配置，且校验错误输出简洁可读"
+    ],
+    "examples": [
+      {
+        "input": "普通联合 Union[str, 'Model'] 校验嵌套数据时报错冗长",
+        "output": "使用 callable 判别函数配合 Discriminator 自定义错误，报错简化为 Invalid union member 或 Field required 并指向正确路径",
+        "notes": "判别函数按 str 与 dict/BaseModel 返回不同成员标签"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "discriminator",
+      "error-handling",
+      "validation"
+    ],
+    "support_ids": [
+      "0e917687-7a14-5097-af00-f51be9c999ab"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "a331e4c6-eb36-5e44-a731-d3cb6e26a3a0"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|定制判别联合的错误类型、消息与上下文以简化报错|pydantic|union_error_handling|custom_discriminator|error_configuration|自定义判别器错误信息"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "1c23f12a-778b-5c08-ab3e-c39b1bb5323e",
+    "name": "联合类型验证与模式选择",
+    "description": "使用 Pydantic 的 Union 类型对输入进行验证，并根据场景选择 left-to-right 或 smart 模式，使仅需一个成员有效即可通过验证。适用于输入可能匹配多种类型之一、需要决定联合匹配模式的场景。",
+    "skill_body": "为多候选类型输入建立可复用的联合验证流程：先确认输入只需一个成员有效，再选择 left-to-right 或 smart 模式，构建 Union 模型或 TypeAdapter，并说明所选模式及验证结果。\n\n## Objective\n\n为多候选类型输入建立可复用的联合验证流程并选定合适的匹配模式\n## Applicable Signals\n\n- 输入可能匹配多种类型之一\n- 需要决定使用 left-to-right 还是 smart 联合模式\n\n## Contraindications\n\n- 所有字段都必须同时有效\n- 需要按固定字段区分类型时（应改用判别联合）\n\n## Intervention Moves\n\n- 确认联合语义：仅需一个成员有效即可通过\n- 选择 left-to-right 模式（按声明顺序尝试）或 smart 模式（按匹配质量选择）\n- 构建 Union 模型或 TypeAdapter 并运行验证\n- 记录所选模式及验证结果\n\n## Workflow Steps\n\n- 确认输入语义为“仅需一个成员有效”，否则改用其他验证结构\n- 根据场景选择 left-to-right 或 smart 模式\n- 构建 Union 模型或 TypeAdapter\n- 运行验证并检查结果\n- 输出所选模式说明与可运行代码\n\n## Constraints\n\n- 联合验证仅要求一个成员有效，不应要求全部成员同时有效\n- 需要按固定字段区分类型时应改用判别联合\n\n## Cautions\n\n- 不同模式对多成员同时匹配时的选择结果不同，需明确说明所选模式\n\n## Output Contract\n\n- 可运行的 Union 模型或 TypeAdapter 及所选验证模式说明",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为多候选类型输入建立可复用的联合验证流程并选定合适的匹配模式",
+    "domain": "pydantic",
+    "task_family": "类型验证",
+    "method_family": "Union 验证",
+    "stage": "验证建模",
+    "applicable_signals": [
+      "输入可能匹配多种类型之一",
+      "需要决定使用 left-to-right 还是 smart 联合模式"
+    ],
+    "contraindications": [
+      "所有字段都必须同时有效",
+      "需要按固定字段区分类型时（应改用判别联合）"
+    ],
+    "intervention_moves": [
+      "确认联合语义：仅需一个成员有效即可通过",
+      "选择 left-to-right 模式（按声明顺序尝试）或 smart 模式（按匹配质量选择）",
+      "构建 Union 模型或 TypeAdapter 并运行验证",
+      "记录所选模式及验证结果"
+    ],
+    "triggers": [
+      "输入可能匹配多种类型之一",
+      "需要决定使用 left-to-right 还是 smart 联合模式",
+      "需要为多候选类型建立联合验证"
+    ],
+    "workflow_steps": [
+      "确认输入语义为“仅需一个成员有效”，否则改用其他验证结构",
+      "根据场景选择 left-to-right 或 smart 模式",
+      "构建 Union 模型或 TypeAdapter",
+      "运行验证并检查结果",
+      "输出所选模式说明与可运行代码"
+    ],
+    "constraints": [
+      "联合验证仅要求一个成员有效，不应要求全部成员同时有效",
+      "需要按固定字段区分类型时应改用判别联合"
+    ],
+    "cautions": [
+      "不同模式对多成员同时匹配时的选择结果不同，需明确说明所选模式"
+    ],
+    "output_contract": [
+      "可运行的 Union 模型或 TypeAdapter 及所选验证模式说明"
+    ],
+    "examples": [],
+    "tags": [
+      "pydantic",
+      "union",
+      "类型验证",
+      "模式选择"
+    ],
+    "support_ids": [
+      "2b9d4ab6-c804-588c-8eeb-af08280b4bcc"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "49dfe413-7573-5178-9688-c9d1c4930961"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|session_skill|session|workflow_skill|为多候选类型输入建立可复用的联合验证流程并选定合适的匹配模式|pydantic|类型验证|union 验证|验证建模|联合类型验证与模式选择"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "fd40e99f-92b1-5829-920e-2c26a80120bb",
+    "name": "判别联合建模",
+    "description": "使用 discriminator（含 str 判别字段、callable Discriminator、嵌套判别）构建判别联合，实现按标签高效且明确的类型分派。适用于各候选类型存在可区分标签字段、需要避免联合验证歧义或性能问题的场景。",
+    "skill_body": "为多态输入建立基于判别字段的精确类型分派：确认各候选类型存在可靠判别字段，使用 discriminator 构建判别联合模型，必要时支持 str 判别字段、callable Discriminator 与嵌套判别，并验证有效数据能被正确分派与序列化。\n\n## Objective\n\n为多态输入建立基于判别字段的精确类型分派\n## Applicable Signals\n\n- 各候选类型有可区分的标签字段\n- 需要避免联合验证的歧义或性能问题\n- 存在嵌套多态结构需要逐层分派\n\n## Contraindications\n\n- 候选类型之间没有可靠判别字段\n- 仅需简单二选一且无标签\n\n## Intervention Moves\n\n- 识别并确认判别字段\n- 使用 discriminator 定义判别联合模型\n- 对嵌套结构逐层设置判别\n- 用有效数据验证分派与序列化结果\n\n## Workflow Steps\n\n- 确认各候选类型存在稳定且唯一的判别字段\n- 使用 discriminator 构建判别联合模型定义\n- 按需支持 str 判别字段、callable Discriminator 或嵌套判别\n- 用有效数据执行 model_validate 并检查 model_dump 输出符合预期\n\n## Constraints\n\n- 判别字段必须在各候选类型中可靠区分\n- 判别联合仅要求一个成员有效，需确保分派明确\n\n## Cautions\n\n- 无可靠判别字段时不应强行使用判别联合\n- 嵌套判别需保证每层判别字段一致可用\n\n## Output Contract\n\n- 带 discriminator 的判别联合模型定义，且有效数据能被正确分派与序列化\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: data = {'x': {'x': {'x': 'a'}}}\n- Therapist/Output: DiscriminatedModel.model_validate(data).model_dump() 返回 {'x': {'x': {'x': 'a'}}}\n- Notes: 嵌套判别结构在有效数据下正确分派与序列化",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为多态输入建立基于判别字段的精确类型分派",
+    "domain": "pydantic",
+    "task_family": "类型验证",
+    "method_family": "判别联合",
+    "stage": "验证建模",
+    "applicable_signals": [
+      "各候选类型有可区分的标签字段",
+      "需要避免联合验证的歧义或性能问题",
+      "存在嵌套多态结构需要逐层分派"
+    ],
+    "contraindications": [
+      "候选类型之间没有可靠判别字段",
+      "仅需简单二选一且无标签"
+    ],
+    "intervention_moves": [
+      "识别并确认判别字段",
+      "使用 discriminator 定义判别联合模型",
+      "对嵌套结构逐层设置判别",
+      "用有效数据验证分派与序列化结果"
+    ],
+    "triggers": [
+      "各候选类型有可区分的标签字段",
+      "需要避免联合验证的歧义或性能问题",
+      "多态输入需要按标签进行类型分派"
+    ],
+    "workflow_steps": [
+      "确认各候选类型存在稳定且唯一的判别字段",
+      "使用 discriminator 构建判别联合模型定义",
+      "按需支持 str 判别字段、callable Discriminator 或嵌套判别",
+      "用有效数据执行 model_validate 并检查 model_dump 输出符合预期"
+    ],
+    "constraints": [
+      "判别字段必须在各候选类型中可靠区分",
+      "判别联合仅要求一个成员有效，需确保分派明确"
+    ],
+    "cautions": [
+      "无可靠判别字段时不应强行使用判别联合",
+      "嵌套判别需保证每层判别字段一致可用"
+    ],
+    "output_contract": [
+      "带 discriminator 的判别联合模型定义，且有效数据能被正确分派与序列化"
+    ],
+    "examples": [
+      {
+        "input": "data = {'x': {'x': {'x': 'a'}}}",
+        "output": "DiscriminatedModel.model_validate(data).model_dump() 返回 {'x': {'x': {'x': 'a'}}}",
+        "notes": "嵌套判别结构在有效数据下正确分派与序列化"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "判别联合",
+      "discriminator",
+      "类型分派",
+      "验证建模"
+    ],
+    "support_ids": [
+      "bef0a73e-e070-5a06-aede-795a27742385"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "fa9cfd11-0c68-5434-8057-3d01ea6af0a5"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|为多态输入建立基于判别字段的精确类型分派|pydantic|类型验证|判别联合|验证建模|判别联合建模"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "ff5f43df-2fdd-515a-b135-1f8ef524b394",
+    "name": "联合验证错误定制与标签化",
+    "description": "当联合（Union）验证失败且错误信息难以理解，或复杂类型需要区分各分支错误来源时，使用 custom_error_type/custom_error_message/custom_error_context 定制联合验证失败信息，并用 Tag 标注各联合分支以简化错误消息，提升错误可读性与可诊断性。",
+    "skill_body": "针对联合（Union）验证失败场景，先判断错误信息是否难以理解或需要区分分支来源；若是，则通过 custom_error_type/custom_error_message/custom_error_context 定制 ValidationError 的 type/msg/ctx 属性，或为每个联合分支用 Annotated[..., Tag('名称')] 标注以简化复杂类型的错误消息；最后确认联合定义与 ValidationError 输出更清晰可诊断。\n\n## Objective\n\n提升联合验证失败时的错误可读性与可诊断性\n## Applicable Signals\n\n- 联合验证失败信息难以理解\n- 复杂类型需要区分各分支错误来源\n\n## Contraindications\n\n- 验证已通过无需诊断\n- 错误信息已足够清晰\n\n## Intervention Moves\n\n- 使用 custom_error_type 定制 ValidationError 的 type 属性\n- 使用 custom_error_message 定制 ValidationError 的 msg 属性\n- 使用 custom_error_context 定制 ValidationError 的 ctx 属性\n- 用 Annotated[..., Tag('名称')] 为每个联合分支标注以简化错误消息\n\n## Workflow Steps\n\n- 判断联合验证失败信息是否难以理解或需区分分支来源\n- 选择定制方式：custom_error_type/message/context 或 Tag 标注\n- 为复杂类型各分支添加 Tag 标注或定制错误属性\n- 验证联合定义并确认 ValidationError 输出更清晰可诊断\n\n## Constraints\n\n- 仅在联合验证失败且错误信息不足时使用\n- 定制错误属性需对应 ValidationError 的 type/msg/ctx 语义\n\n## Cautions\n\n- Tag 标注主要用于简化复杂类型的错误消息，不改变验证匹配逻辑\n\n## Output Contract\n\n- 带定制错误或 Tag 标注的联合定义及更清晰的 ValidationError 输出\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: Union[DoubledList, StringsMap] 验证失败，错误信息难以阅读\n- Therapist/Output: Union[Annotated[DoubledList, Tag('DoubledList')], Annotated[StringsMap, Tag('StringsMap')]]，错误消息按分支标签区分\n- Notes: Tag 标注简化复杂类型的错误消息",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "提升联合验证失败时的错误可读性与可诊断性",
+    "domain": "pydantic",
+    "task_family": "错误处理",
+    "method_family": "验证错误定制",
+    "stage": "错误诊断",
+    "applicable_signals": [
+      "联合验证失败信息难以理解",
+      "复杂类型需要区分各分支错误来源"
+    ],
+    "contraindications": [
+      "验证已通过无需诊断",
+      "错误信息已足够清晰"
+    ],
+    "intervention_moves": [
+      "使用 custom_error_type 定制 ValidationError 的 type 属性",
+      "使用 custom_error_message 定制 ValidationError 的 msg 属性",
+      "使用 custom_error_context 定制 ValidationError 的 ctx 属性",
+      "用 Annotated[..., Tag('名称')] 为每个联合分支标注以简化错误消息"
+    ],
+    "triggers": [
+      "联合验证失败信息难以理解",
+      "复杂类型需要区分各分支错误来源",
+      "需要定制 ValidationError 的 type/msg/ctx"
+    ],
+    "workflow_steps": [
+      "判断联合验证失败信息是否难以理解或需区分分支来源",
+      "选择定制方式：custom_error_type/message/context 或 Tag 标注",
+      "为复杂类型各分支添加 Tag 标注或定制错误属性",
+      "验证联合定义并确认 ValidationError 输出更清晰可诊断"
+    ],
+    "constraints": [
+      "仅在联合验证失败且错误信息不足时使用",
+      "定制错误属性需对应 ValidationError 的 type/msg/ctx 语义"
+    ],
+    "cautions": [
+      "Tag 标注主要用于简化复杂类型的错误消息，不改变验证匹配逻辑"
+    ],
+    "output_contract": [
+      "带定制错误或 Tag 标注的联合定义及更清晰的 ValidationError 输出"
+    ],
+    "examples": [
+      {
+        "input": "Union[DoubledList, StringsMap] 验证失败，错误信息难以阅读",
+        "output": "Union[Annotated[DoubledList, Tag('DoubledList')], Annotated[StringsMap, Tag('StringsMap')]]，错误消息按分支标签区分",
+        "notes": "Tag 标注简化复杂类型的错误消息"
+      }
+    ],
+    "tags": [
+      "pydantic",
+      "union",
+      "validation-error",
+      "tag",
+      "错误诊断"
+    ],
+    "support_ids": [
+      "bf1b08cc-f91f-59b1-8d30-2e153e8754e3"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "6c3a29b0-3156-5b1d-bcd2-d917d7f11591"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "pydantic",
+      "taxonomy_id": "pydantic",
+      "family_name": "Pydantic 验证与序列化",
+      "family_id": "pydantic-validation",
+      "profile_id": "pydantic::pydantic_验证与序列化",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "pydantic|pydantic::pydantic_验证与序列化|pydantic-validation|micro_skill|micro|micro_skill_node|提升联合验证失败时的错误可读性与可诊断性|pydantic|错误处理|验证错误定制|错误诊断|联合验证错误定制与标签化"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  }
+]

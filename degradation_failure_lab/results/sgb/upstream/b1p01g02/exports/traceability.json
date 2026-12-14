@@ -1,0 +1,1483 @@
+[
+  {
+    "skill_id": "da5daeb9-96c2-5457-9772-9febae6b19f5",
+    "name": "Pydantic 字段验证器模式选择",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "8ddba578-dfdf-5ed1-bbaf-ec00f657e9f8"
+    ],
+    "support_ids": [
+      "fcc96cc8-9aa4-525e-bb61-1fc5c57c1ac0"
+    ],
+    "window_ids": [
+      "c7a087bc-69c7-55d3-9f9e-11f3ab65b0de"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认校验目标为单个字段",
+      "判断校验应在字段解析前还是解析后执行",
+      "判断是否需要访问原始输入或包装后续校验",
+      "在 field after / before / plain / wrap 中选择一种模式",
+      "按选定模式给出字段验证器实现代码"
+    ]
+  },
+  {
+    "skill_id": "3e900415-163f-5dcb-993e-3e97aa07bd1d",
+    "name": "Pydantic 模型级验证器模式选择与实现",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "853caed1-b7e6-56fb-a4b3-0ed9af6754b2"
+    ],
+    "support_ids": [
+      "122a6e29-bdc8-5de5-a609-8a164e6ed266"
+    ],
+    "window_ids": [
+      "c7a087bc-69c7-55d3-9f9e-11f3ab65b0de"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认校验是否依赖多个字段或整体模型数据",
+      "判断介入时机：构造前（before）、构造后（after）、或需包裹默认校验流程（wrap）",
+      "选择对应的 model_validator 模式",
+      "编写实现代码，必要时抛出验证错误",
+      "核对所选模式与介入时机一致"
+    ]
+  },
+  {
+    "skill_id": "5218fe16-8226-57c8-8f13-41120a185d94",
+    "name": "Pydantic 验证器错误抛出与上下文读取",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-验证器错误抛出与上下文读取\\SKILL.md",
+    "source_draft_ids": [
+      "f3019b90-4960-5508-9060-3cc42496c16b"
+    ],
+    "support_ids": [
+      "aea3fbaf-0b33-5bb4-b15f-66e40455e9c8"
+    ],
+    "window_ids": [
+      "c7a087bc-69c7-55d3-9f9e-11f3ab65b0de"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验失败条件",
+      "在验证器中抛出验证错误并给出清晰错误信息",
+      "如需上下文，通过 ValidationInfo 读取 data 或 context"
+    ]
+  },
+  {
+    "skill_id": "35a350ef-b58a-5b7c-bda3-f70bd5db0f89",
+    "name": "Pydantic 验证器执行顺序控制",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-验证器执行顺序控制\\SKILL.md",
+    "source_draft_ids": [
+      "0b90628f-6002-5c9a-b139-c9e2c973e737"
+    ],
+    "support_ids": [
+      "c1eac6d4-fd22-5ed7-b236-a00b9674ef57"
+    ],
+    "window_ids": [
+      "c7a087bc-69c7-55d3-9f9e-11f3ab65b0de"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "列出同一字段或模型上的全部验证器及其类型",
+      "按类型与声明顺序推断执行次序",
+      "输出顺序说明或调整方案"
+    ]
+  },
+  {
+    "skill_id": "07a259a2-e9d6-5e15-b305-453417b82127",
+    "name": "字段验证器实现（Annotated 与装饰器模式）",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\字段验证器实现-annotated-与装饰器模式\\SKILL.md",
+    "source_draft_ids": [
+      "d4dba3a2-5ef8-529f-9a7f-95519c778815"
+    ],
+    "support_ids": [
+      "6dc1cd64-12eb-580f-9735-a5e11e5be015"
+    ],
+    "window_ids": [
+      "5e6b27c3-7513-5ec6-9a16-e950d109176c"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认目标字段需要内置约束之外的自定义检查或值转换",
+      "选择实现模式：Annotated 模式或装饰器模式",
+      "编写验证器：接收待验证值作为参数，执行条件检查或值转换，并返回验证后的值",
+      "在不满足条件时抛出验证错误",
+      "优先使用 after 验证器（在 Pydantic 内部验证之后运行）"
+    ]
+  },
+  {
+    "skill_id": "5880741c-e766-5430-8726-b62964b2afcd",
+    "name": "Pydantic 模型级验证器实现",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "1323540e-dbef-50d0-be19-a933f7bd0ac4"
+    ],
+    "support_ids": [
+      "115881f6-3265-5407-ac25-1d793ed5f2bd"
+    ],
+    "window_ids": [
+      "5e6b27c3-7513-5ec6-9a16-e950d109176c"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认校验需求为模型整体或多个字段的联合校验",
+      "在模型中实现模型级验证器",
+      "在验证器中执行联合条件检查与必要的数据转换",
+      "校验通过则返回处理后的模型数据，否则抛出验证错误"
+    ]
+  },
+  {
+    "skill_id": "1bc70c3e-524f-542e-910a-8311c7cdbabe",
+    "name": "验证错误抛出与上下文读取",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "cba50d8e-ddb4-58f6-9fef-66b917407bf0"
+    ],
+    "support_ids": [
+      "4d7c152d-db7b-5cbb-ba0f-d1ca25b1d783"
+    ],
+    "window_ids": [
+      "5e6b27c3-7513-5ec6-9a16-e950d109176c"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认当前校验条件及失败时应给出的原因",
+      "在验证器中判断条件，不满足则抛出验证错误并附可读信息",
+      "若校验依赖验证信息、数据或上下文，先读取相应内容再判断",
+      "确认错误信息对调用方可读且指向具体失败原因"
+    ]
+  },
+  {
+    "skill_id": "5390a98b-da17-5daf-a0c8-8d399452c403",
+    "name": "验证器模式选择与执行顺序参考",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "66cc4dd2-00c6-5fbe-80f1-e371e228d86b"
+    ],
+    "support_ids": [
+      "81983473-fbb4-5590-86cc-51fdb23d0e98"
+    ],
+    "window_ids": [
+      "5e6b27c3-7513-5ec6-9a16-e950d109176c"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认调用方的问题是模式选择还是执行顺序",
+      "说明 after 验证器相对内置验证的执行顺序及其类型安全优势",
+      "说明字段验证器的输入输出契约：接收待验证值、返回已验证值，可做条件检查与值变更",
+      "对比 Annotated 模式与装饰器模式，给出选用建议",
+      "输出模式选择与顺序说明，指向后续实现"
+    ]
+  },
+  {
+    "skill_id": "67ef8bbc-e12c-5b17-a5f7-bc299012f6eb",
+    "name": "字段校验器返回值契约",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\字段校验器返回值契约\\SKILL.md",
+    "source_draft_ids": [
+      "b51cfd97-3e43-568c-a001-922d2965f785"
+    ],
+    "support_ids": [
+      "b6ce7b9f-7bc5-5f10-a229-048699f97e76"
+    ],
+    "window_ids": [
+      "207acbd8-a564-565f-9aec-d195a7f65492"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "实现字段校验逻辑（检查或转换）",
+      "校验通过时 return 校验后的值（原值或转换值）",
+      "校验失败时抛出 ValueError"
+    ]
+  },
+  {
+    "skill_id": "63e69794-d23c-571a-ac71-9eccb03ca1cc",
+    "name": "捕获并展示 Pydantic 校验错误",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\捕获并展示-pydantic-校验错误\\SKILL.md",
+    "source_draft_ids": [
+      "2d1ba35c-bcd7-5890-ae27-2f3c224b0b09"
+    ],
+    "support_ids": [
+      "8643c7d7-10e8-5218-8a2d-f4ef21a04228"
+    ],
+    "window_ids": [
+      "207acbd8-a564-565f-9aec-d195a7f65492"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "用 try 块包裹模型实例化或校验调用",
+      "在 except ValidationError as err 中捕获异常",
+      "打印 err，输出包含字段名、错误类型与输入值的结构化信息"
+    ]
+  },
+  {
+    "skill_id": "c333f939-667d-5eeb-9eb7-02129332f591",
+    "name": "字段校验器模式选择与实现",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "5cf2e9ee-cdde-52c2-91d0-c7b9e0bd7d84"
+    ],
+    "support_ids": [
+      "0677fbf8-759d-583e-82d0-22071ade27fb"
+    ],
+    "window_ids": [
+      "52b7a83d-0d27-5157-a3bb-949966e39f8d"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认校验需求仅针对单个字段",
+      "在 annotated 模式与 decorator 模式之间选择实现方式",
+      "实现校验逻辑，确保返回校验后的值",
+      "校验失败时抛出 ValidationError，错误信息包含字段名、错误类型与输入值",
+      "运行验证，确认校验器可正常运行并返回正确结果"
+    ]
+  },
+  {
+    "skill_id": "d66b2b8a-ef25-5a28-a3e7-9e6a40737a7b",
+    "name": "模型校验器实现",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "84abe543-5388-5f3e-8863-739980c82e3a"
+    ],
+    "support_ids": [
+      "edc96efb-a672-56a5-9985-eea0bd2b612e"
+    ],
+    "window_ids": [
+      "52b7a83d-0d27-5157-a3bb-949966e39f8d"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认校验逻辑确实需要访问多个字段或整个模型数据",
+      "实现模型校验器，读取所需字段或模型数据",
+      "执行校验或转换，校验失败时抛出校验错误",
+      "返回校验或转换后的模型数据"
+    ]
+  },
+  {
+    "skill_id": "10b3a30e-27da-5b1f-9ce5-f8446ba06799",
+    "name": "校验错误抛出与上下文传递",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "01b7ae3c-c329-5e2e-8816-dc7fcb240f2a"
+    ],
+    "support_ids": [
+      "da32620a-9773-54e1-8d9b-efd9a91acc5d"
+    ],
+    "window_ids": [
+      "52b7a83d-0d27-5157-a3bb-949966e39f8d"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "在校验器中检测非法输入",
+      "抛出携带明确原因的错误（如 ValueError）",
+      "由 Pydantic 包装为 ValidationError，附带 type 与 input_value",
+      "必要时通过 validation info/data/context 传递上下文",
+      "校验成功时返回已校验的值"
+    ]
+  },
+  {
+    "skill_id": "682490c4-cf47-5c20-8db5-1d6108b594fd",
+    "name": "Pydantic 验证器模式选择",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "d117a04b-ec57-5f4a-b476-32c110d34548"
+    ],
+    "support_ids": [
+      "c8cdee61-5c90-5aaf-928e-9b74a1dbe200"
+    ],
+    "window_ids": [
+      "18f1fc0e-cb09-5452-9ef0-eab14b5f4e80"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认内置约束不足",
+      "判断校验对象：单字段用字段验证器，多字段或整体用模型验证器",
+      "字段验证器选择 annotated 或 decorator 模式",
+      "确定 before 或 after 时机",
+      "输出模式与时机及理由"
+    ]
+  },
+  {
+    "skill_id": "c4b7ccf3-92e5-54e0-ac4d-7c74f1abbf65",
+    "name": "编写 before 验证器",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "63ddb26b-c013-5399-ab82-8d561f9ed1e1"
+    ],
+    "support_ids": [
+      "33b294a7-cf05-5591-b3d0-e73a92ef2c16"
+    ],
+    "window_ids": [
+      "18f1fc0e-cb09-5452-9ef0-eab14b5f4e80"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认需要访问原始输入或做前置转换，选择 before 模式",
+      "编写验证器函数接收原始输入",
+      "在函数内进行前置规范化或转换并返回结果",
+      "确保返回值交由 Pydantic 按类型注解校验",
+      "若后续会抛出校验错误，避免直接修改原值"
+    ]
+  },
+  {
+    "skill_id": "d765e400-3db6-5a34-9b84-54155d4d2977",
+    "name": "Pydantic 验证器模式选择",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-验证器模式选择\\SKILL.md",
+    "source_draft_ids": [
+      "60391ebd-bef3-5120-9bba-cc68e7e0bb35"
+    ],
+    "support_ids": [
+      "678d8777-1429-5e1d-8d2d-1a1d2a29228f"
+    ],
+    "window_ids": [
+      "6544961a-04e8-5e0c-b340-df08c25267e9"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "识别校验目标：单字段、跨字段还是整体模型。",
+      "单字段：优先 annotated 模式；需复用或逻辑复杂时用 @field_validator 装饰器模式。",
+      "跨字段或整体模型：使用 @model_validator。",
+      "确定 before/after：before 处理原始输入（类型可为 Any，需覆盖所有可能输入形态），after 处理已校验值。",
+      "给出选定模式的代码骨架，并说明为何匹配需求。"
+    ]
+  },
+  {
+    "skill_id": "9ee20f81-ef21-5cd0-98e8-444d8e6b973d",
+    "name": "Before 验证器处理原始输入",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "94705cd0-9494-5420-a2ed-52b5cfe41c99"
+    ],
+    "support_ids": [
+      "5863e64b-6fdd-5a21-b942-6cfb784ac796"
+    ],
+    "window_ids": [
+      "6544961a-04e8-5e0c-b340-df08c25267e9"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认字段目标类型与可能出现的原始输入形态",
+      "编写 mode='before' 字段验证器，value 标注为 Any",
+      "在验证器内覆盖所有可能的输入形态并规范化为目标形态",
+      "返回规范化值，依赖 Pydantic 继续执行目标类型校验",
+      "用合法与非法的原始输入分别测试，确认错误仍以 ValidationError 暴露"
+    ]
+  },
+  {
+    "skill_id": "23f2ae11-665f-5d6a-a05f-22fcf237a8dd",
+    "name": "验证错误抛出与 ValidationInfo 上下文读取",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "ad842489-92b8-513a-8499-263523c39bfc"
+    ],
+    "support_ids": [
+      "292bd9e7-b34b-53d8-b100-f5b6507e1dd2"
+    ],
+    "window_ids": [
+      "6544961a-04e8-5e0c-b340-df08c25267e9"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验失败是否需要自定义错误信息或依赖其他字段/上下文",
+      "在验证器签名中接收 ValidationInfo 参数（如需依赖信息）",
+      "读取 info.data 或 info.context 获取所需依赖值",
+      "校验失败时抛出 ValidationError 并附带明确错误信息"
+    ]
+  },
+  {
+    "skill_id": "7a9aef97-1809-5e97-91f6-dd20d01ebf0f",
+    "name": "Pydantic 验证器模式选择",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "c18a09df-74fc-5f6b-8e4f-1e9d1c2a9bfc"
+    ],
+    "support_ids": [
+      "8afd4f26-09bc-5cee-8b87-738164324a88"
+    ],
+    "window_ids": [
+      "9ac9c443-3e2e-579d-b541-981d86be0ca3"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认内置字段约束是否已能满足需求",
+      "确定验证器类型：before（类型校验前处理原始输入）、after（类型校验后处理值）或 plain（返回后立即终止验证并跳过内部类型校验）",
+      "确定写法：annotated 模式或 decorator 模式",
+      "列出所选模式需自行处理的边界情况（如 before 验证器需覆盖 tuple 等其他序列类型）",
+      "输出选定的验证器模式及理由说明"
+    ]
+  },
+  {
+    "skill_id": "73e2e6ef-f022-5471-b9fb-c81ee580f007",
+    "name": "Before 验证器输入规范化",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "c303ae0a-66ce-515a-a9a8-3a1de9a25800"
+    ],
+    "support_ids": [
+      "1332429e-3e07-5e3c-8d0f-6826bc478ce2"
+    ],
+    "window_ids": [
+      "9ac9c443-3e2e-579d-b541-981d86be0ca3"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认该字段需要在类型校验前做规范化预处理",
+      "定义 before 验证器，value 参数类型标注为 Any",
+      "在验证器内枚举并处理所有可能的输入类型",
+      "返回规范化结果，交由 Pydantic 内部类型校验",
+      "对无法规范化的输入抛出清晰的校验错误"
+    ]
+  },
+  {
+    "skill_id": "02fc7c8c-8161-5b5a-9bcd-b6993726c31b",
+    "name": "Plain 验证器完全接管字段校验",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\plain-验证器完全接管字段校验\\SKILL.md",
+    "source_draft_ids": [
+      "d5377105-a922-59b2-a03b-45136a7d41c9"
+    ],
+    "support_ids": [
+      "976d41af-0e6f-52c4-a711-afdb3392a1cd"
+    ],
+    "window_ids": [
+      "9ac9c443-3e2e-579d-b541-981d86be0ca3"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断字段是否需要完全接管校验（跳过内置类型校验）",
+      "使用 plain 验证器模式声明验证器",
+      "在验证器中实现完整校验逻辑并返回字段结果",
+      "确认验证器返回后校验立即终止，无后续验证器或内部类型校验"
+    ]
+  },
+  {
+    "skill_id": "83df3413-a8b7-5b3c-bce1-f4ef847c223f",
+    "name": "Pydantic 验证器模式选择",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "126681d7-596a-54ab-9429-6ab22ae4bc9e"
+    ],
+    "support_ids": [
+      "15be4e4d-1090-52ea-92f2-1b3df00c9fab"
+    ],
+    "window_ids": [
+      "4d42921b-be93-5c72-9b23-6ffdf0d489d4"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "明确校验目标：单字段校验、跨字段/模型级校验，或需要前后处理与提前终止",
+      "若为单字段校验，选择字段验证器",
+      "若为跨字段或模型整体校验，选择模型验证器",
+      "若需在 Pydantic 及其他验证器处理前后运行代码，或需提前返回/抛错终止校验，选择 wrap 验证器",
+      "根据复用性与项目风格选择 Annotated 写法或装饰器写法",
+      "输出选定的验证器类型与声明方式及简要理由"
+    ]
+  },
+  {
+    "skill_id": "dea7f084-0591-5516-8c3b-0cf0a8cf246c",
+    "name": "字段验证器实现",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\字段验证器实现\\SKILL.md",
+    "source_draft_ids": [
+      "ffe96fd5-3e79-5b37-b270-7aa49313cbe7"
+    ],
+    "support_ids": [
+      "3d0e73d7-16e7-59e5-bc18-f9ee4caa9bca"
+    ],
+    "window_ids": [
+      "4d42921b-be93-5c72-9b23-6ffdf0d489d4"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认校验逻辑仅作用于单个字段",
+      "选择 Annotated 模式或装饰器模式实现字段验证器",
+      "在验证器中编写前置或后置校验逻辑",
+      "按需通过提前返回或抛出错误终止验证",
+      "验证字段验证器可正常运行"
+    ]
+  },
+  {
+    "skill_id": "668e8262-537b-577d-b4a6-db2bcaf73963",
+    "name": "Pydantic 模型级跨字段验证器",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "4291a7d3-c564-5273-b03a-f232fb2b2e3f"
+    ],
+    "support_ids": [
+      "0fd032da-0a12-5f27-b701-3463b7cb168c"
+    ],
+    "window_ids": [
+      "4d42921b-be93-5c72-9b23-6ffdf0d489d4"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认校验规则依赖多个字段的组合关系",
+      "在模型中定义模型级验证器",
+      "在字段解析完成后对整体数据执行联合校验",
+      "校验失败时抛出验证错误，通过时返回数据"
+    ]
+  },
+  {
+    "skill_id": "47a57d27-3092-518c-ad81-c8c58c0259cd",
+    "name": "验证错误抛出与上下文传递",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "4f27b594-2ead-556f-a79f-e78dceb83b12"
+    ],
+    "support_ids": [
+      "cd385e52-a05b-5039-b67b-ee175402e06b"
+    ],
+    "window_ids": [
+      "4d42921b-be93-5c72-9b23-6ffdf0d489d4"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验失败条件",
+      "在验证器中抛出验证错误并附明确错误信息",
+      "如需其他字段数据，通过 validation info 的 data 访问",
+      "如需外部上下文，通过 validation info 的 context 访问",
+      "确认错误信息清晰且上下文访问正确"
+    ]
+  },
+  {
+    "skill_id": "54fb46b3-615d-559e-b450-d1e833e287a1",
+    "name": "字段级校验器选择与注解式校验",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\字段级校验器选择与注解式校验\\SKILL.md",
+    "source_draft_ids": [
+      "638b7b45-de3a-50a2-a53c-5a04b0b7ae1c"
+    ],
+    "support_ids": [
+      "5decf036-93ce-584c-b598-13518290f59d"
+    ],
+    "window_ids": [
+      "97ee68bc-e787-5917-99b4-7447a8900109"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "明确校验目标（字段或注解子部分）",
+      "选择注解式或装饰器式校验器模式",
+      "对列表元素校验时将校验器应用于元素类型",
+      "确认校验作用范围符合预期"
+    ]
+  },
+  {
+    "skill_id": "f0266666-aee7-5ba1-a80f-76062c7bb6d2",
+    "name": "装饰器式字段校验器通配符与字段检查配置",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\装饰器式字段校验器通配符与字段检查配置\\SKILL.md",
+    "source_draft_ids": [
+      "4b0fa875-0d3f-5bf2-9dce-2dfa5be61fff"
+    ],
+    "support_ids": [
+      "831ac845-1b38-557c-bfdb-8fa6602f530e"
+    ],
+    "window_ids": [
+      "605d118f-dd37-511e-bab9-24bc21eac599"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验器需要覆盖的字段范围",
+      "若需覆盖所有字段（含子类字段），将字段名参数设为 '*'",
+      "若校验器定义在基类且字段由子类提供，传入 check_fields=False",
+      "确认校验器作用于预期字段集合且类创建无字段存在性报错"
+    ]
+  },
+  {
+    "skill_id": "35b8d5e9-a46f-592f-9757-09dc1de0c0d5",
+    "name": "Pydantic 验证器选型与实现",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "0bfe50ab-5659-5a7a-98e5-ec941e47ae09"
+    ],
+    "support_ids": [
+      "73ffe4e3-3986-5c8e-a0ee-4ab1e6090339"
+    ],
+    "window_ids": [
+      "e5539465-7791-5f7a-9baa-73087c8cfdf2"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "明确校验目标：字段级还是模型级",
+      "选择验证器类型：字段验证器或模型验证器（before/after/wrap）",
+      "选择实现模式：annotated 模式或 decorator 模式",
+      "实现验证逻辑，模型级 after 验证器定义为实例方法并返回实例",
+      "确认触发时机与返回行为符合预期"
+    ]
+  },
+  {
+    "skill_id": "747bc30c-3f71-5f97-97f1-cdc3988a0e5a",
+    "name": "After 模型验证器实现",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "01f17d51-a954-5fbe-acd7-c4143f5f97af"
+    ],
+    "support_ids": [
+      "3f284b36-e032-5071-88ca-1b10cc5d91a2"
+    ],
+    "window_ids": [
+      "e5539465-7791-5f7a-9baa-73087c8cfdf2"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认需求属于整模型后置校验或 post-initialization 钩子",
+      "将 after 验证器定义为实例方法",
+      "在方法内基于已校验的完整模型数据执行校验或转换",
+      "确保方法返回校验后的实例"
+    ]
+  },
+  {
+    "skill_id": "3e77bfe7-e62a-5055-9d6e-bf112ed597e2",
+    "name": "验证错误抛出与 ValidationInfo 使用",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "fb1949ac-8aba-5bb1-b951-5a32d8a5a2e3"
+    ],
+    "support_ids": [
+      "0098006b-2389-5699-9223-dc74fe672bcc"
+    ],
+    "window_ids": [
+      "e5539465-7791-5f7a-9baa-73087c8cfdf2"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认场景确实需要自定义错误信息或 ValidationInfo 访问",
+      "在验证器中检测失败条件并抛出验证错误，附带清晰错误信息",
+      "需要字段或上下文时通过 ValidationInfo 参数读取",
+      "核对错误在正确阶段抛出且验证器返回值符合要求"
+    ]
+  },
+  {
+    "skill_id": "4d669810-6ec0-5864-aa79-ce4e7f97f4cd",
+    "name": "Pydantic 验证器模式选择",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-验证器模式选择-2\\SKILL.md",
+    "source_draft_ids": [
+      "73e250c9-2d1a-5ecc-a09c-703053fdd7a8",
+      "8714d225-ec95-54d6-9487-cc77bd36b88c"
+    ],
+    "support_ids": [
+      "5f55b900-0b00-5050-9643-14a48c93f5e9",
+      "b333438f-3d50-5b9f-bb0c-eaa76be36ea6"
+    ],
+    "window_ids": [
+      "3adbd1ad-91b2-5b04-96c7-68ec5d2d7fee",
+      "dad3eed3-500d-501e-a94e-57883e639f6c"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      },
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "识别校验目标：单字段、跨字段还是整个模型",
+      "识别校验时机：输入处理前、处理后或需要包裹式处理",
+      "若为单字段，选择字段验证器，并决定 annotated 或装饰器写法",
+      "若为跨字段或模型级，选择模型验证器，并决定 before、after 或 wrap",
+      "说明选择理由与注意事项",
+      "给出对应模式的最小代码骨架"
+    ]
+  },
+  {
+    "skill_id": "775864c5-6ef5-5605-b275-b3e9cde38ad5",
+    "name": "Pydantic after 模型级跨字段校验",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-after-模型级跨字段校验\\SKILL.md",
+    "source_draft_ids": [
+      "e1ed413e-6555-55c2-af86-e111a61c52c7"
+    ],
+    "support_ids": [
+      "1f715595-d764-555b-a00e-d883f5b53d97"
+    ],
+    "window_ids": [
+      "dad3eed3-500d-501e-a94e-57883e639f6c"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验是否依赖完整模型实例",
+      "定义带 @model_validator(mode='after') 的方法",
+      "编写跨字段比较逻辑",
+      "失败时抛出 ValueError 并说明原因",
+      "成功时返回 self"
+    ]
+  },
+  {
+    "skill_id": "ec59a0be-3446-50a5-bd70-409d3915add3",
+    "name": "before 验证器安全实现",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\before-验证器安全实现\\SKILL.md",
+    "source_draft_ids": [
+      "988b10e6-6f5b-5d25-9caa-f0991c7358ee"
+    ],
+    "support_ids": [
+      "03741f7d-c9ac-5794-89f7-0ac895a15c7e"
+    ],
+    "window_ids": [
+      "dad3eed3-500d-501e-a94e-57883e639f6c"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验是否必须在实例化前对原始输入执行",
+      "编写 before 验证器，接收并检查原始输入",
+      "如需转换，基于副本或新对象生成结果，不直接修改原值",
+      "在校验失败时抛出明确的校验错误"
+    ]
+  },
+  {
+    "skill_id": "32c608ca-5626-593c-975b-7b777abf7103",
+    "name": "模型 before 验证器实现",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\模型-before-验证器实现\\SKILL.md",
+    "source_draft_ids": [
+      "c9cc96b1-1363-5595-9811-671801f1f7b1"
+    ],
+    "support_ids": [
+      "b550e31a-561f-5dfb-9c84-f0c232482826"
+    ],
+    "window_ids": [
+      "3adbd1ad-91b2-5b04-96c7-68ec5d2d7fee"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "定义 @model_validator(mode='before') 装饰的 @classmethod",
+      "将 data 参数类型标注为 Any",
+      "判断 data 是否为 dict，仅在为 dict 时检查目标字段",
+      "若存在不应出现的字段则抛出 ValueError",
+      "返回原始 data"
+    ]
+  },
+  {
+    "skill_id": "affa0c57-0269-5256-b5d6-99a888e1cc05",
+    "name": "验证错误抛出规范",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "87489bbe-3cbf-5234-b0af-626f5f124dfc"
+    ],
+    "support_ids": [
+      "c1e3fd8e-0c18-5584-ba35-3ac8431dc4a1"
+    ],
+    "window_ids": [
+      "3adbd1ad-91b2-5b04-96c7-68ec5d2d7fee"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "在验证器中判断输入是否非法",
+      "若非法，抛出 ValueError 并附带明确错误信息",
+      "由 Pydantic 捕获并作为校验错误返回"
+    ]
+  },
+  {
+    "skill_id": "045e038b-4a1a-5f9c-8e74-84528e6dcb38",
+    "name": "Pydantic 校验器异常抛出规范",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-校验器异常抛出规范\\SKILL.md",
+    "source_draft_ids": [
+      "6998f464-9dcb-5e0c-8058-44a22e45dd29"
+    ],
+    "support_ids": [
+      "61e12ead-f9ca-5913-b8d7-e0e0ef789bfb"
+    ],
+    "window_ids": [
+      "59f3fb09-5e07-5fc7-a52a-67ada72e1a14"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断是否需要在校验器中拒绝该输入",
+      "默认选择 ValueError 抛出",
+      "若使用 assert，确认运行环境未启用 -O 优化标志",
+      "若需自定义错误类型或信息，改用 PydanticCustomError",
+      "在校验器内部抛出异常以生成对应校验错误"
+    ]
+  },
+  {
+    "skill_id": "6a08cbeb-a887-5f5e-9031-69fd61271b41",
+    "name": "Pydantic 校验器模式选择",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "23609692-4258-510a-b14d-175cc77e57dc"
+    ],
+    "support_ids": [
+      "466356f7-8f25-5f70-ae89-cd25a9ea1455"
+    ],
+    "window_ids": [
+      "59f3fb09-5e07-5fc7-a52a-67ada72e1a14"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "明确校验目标：单字段校验还是跨字段/模型级校验",
+      "评估注解模式（Annotated）是否更贴合该需求",
+      "评估装饰器模式（field_validator/model_validator）是否更贴合该需求",
+      "选定一种模式并给出简短理由"
+    ]
+  },
+  {
+    "skill_id": "e735a621-655c-552c-87bc-b97e0447ac1e",
+    "name": "使用 ValidationInfo 获取校验上下文",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\使用-validationinfo-获取校验上下文\\SKILL.md",
+    "source_draft_ids": [
+      "58eb3811-b077-563a-8161-6dfb55da45ec"
+    ],
+    "support_ids": [
+      "510d3dc3-7f83-57ec-ab40-5e0b3ca48ac5"
+    ],
+    "window_ids": [
+      "35bb1ff5-8574-5ac9-990f-d0b06668287e"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验逻辑是否需要上下文信息（已校验数据、context、mode、field_name）",
+      "若需要，在校验器函数签名中额外声明 ValidationInfo 参数",
+      "在函数体内通过该参数读取所需属性",
+      "确保仅在字段校验器中使用 data 与 field_name 等字段级属性"
+    ]
+  },
+  {
+    "skill_id": "61c28c52-db0b-5e86-ae0f-d3df29beb6bd",
+    "name": "字段校验器读取已校验数据",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\字段校验器读取已校验数据\\SKILL.md",
+    "source_draft_ids": [
+      "83c54c75-859e-541e-979b-aea7fcd2c2e4"
+    ],
+    "support_ids": [
+      "ed2cd200-e684-551e-ab7e-f9dcb72d40be"
+    ],
+    "window_ids": [
+      "35bb1ff5-8574-5ac9-990f-d0b06668287e"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认当前校验需要引用其他已校验字段",
+      "在字段校验器函数签名中加入 ValidationInfo 参数",
+      "使用 info.data 属性获取已校验数据",
+      "基于该数据完成校验并返回校验结果"
+    ]
+  },
+  {
+    "skill_id": "88e89bb0-7344-5981-8538-8dcc09336c40",
+    "name": "Pydantic 特殊类型校验选择",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-特殊类型校验选择\\SKILL.md",
+    "source_draft_ids": [
+      "233b0f58-c6ba-55de-9a34-03d2d5dd02bc"
+    ],
+    "support_ids": [
+      "5de13fd3-7012-59d8-b33e-15656613cbd5"
+    ],
+    "window_ids": [
+      "e92d6220-7994-59c7-842e-2882e0ff1ad8"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断内置字段约束是否足以表达类型/实例要求",
+      "若不足且需求为实例类型校验，选用 InstanceOf 等特殊校验工具",
+      "说明所选工具及其用法"
+    ]
+  },
+  {
+    "skill_id": "8efdb7dc-6184-5210-a210-eebe7b814f4c",
+    "name": "Pydantic 字段校验器选择与实现",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "22fb89bc-63c0-517d-b790-2e709f5b0eab"
+    ],
+    "support_ids": [
+      "674da13d-9136-5031-8a45-48e5cada3c4c"
+    ],
+    "window_ids": [
+      "c2ebe4d3-2337-5d0e-a0f3-08ace51338da"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "明确待校验字段及其约束或转换规则",
+      "检查内置字段约束是否已足够，若足够则停止",
+      "选择模式：优先 annotated 模式；逻辑与模型强耦合时用 decorator 模式",
+      "编写校验函数并绑定到字段",
+      "用合法输入与非法输入分别验证，确认非法输入抛出 ValidationError 且错误定位到该字段"
+    ]
+  },
+  {
+    "skill_id": "cb0da87b-74e6-5c4f-a1e9-90189eed895f",
+    "name": "Pydantic 模型级校验器实现",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "e8584788-14b9-5f54-ad60-174768070faa"
+    ],
+    "support_ids": [
+      "9c5b70e3-f0cd-5860-80ba-c8d449228249"
+    ],
+    "window_ids": [
+      "c2ebe4d3-2337-5d0e-a0f3-08ace51338da"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认校验条件依赖多个字段或需要模型级后处理",
+      "在模型中定义 model validator 方法",
+      "实现联合校验或后处理逻辑",
+      "校验失败时抛出 ValidationError"
+    ]
+  },
+  {
+    "skill_id": "c055ed83-2a50-5459-8347-628efa9cbe49",
+    "name": "Pydantic 校验错误抛出与信息传递",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "c55f93ea-5026-5ff5-b6c7-5935d3dc1e8b"
+    ],
+    "support_ids": [
+      "9e795d4c-a91a-5a86-ad40-2ee0d9848c13"
+    ],
+    "window_ids": [
+      "c2ebe4d3-2337-5d0e-a0f3-08ace51338da"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验是否需要自定义错误消息或外部上下文",
+      "在校验器中按需抛出校验错误并附自定义信息",
+      "通过 ValidationInfo 获取字段名、数据等校验信息",
+      "通过 ValidationContext 读取外部上下文并用于校验判断"
+    ]
+  },
+  {
+    "skill_id": "151f6f09-2bb1-5668-a83e-69def50458b0",
+    "name": "Pydantic 校验器顺序与特殊类型参考",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-校验器顺序与特殊类型参考\\SKILL.md",
+    "source_draft_ids": [
+      "2ff952bf-431b-559c-bae7-42e6a116216b"
+    ],
+    "support_ids": [
+      "2cdb70be-b7bb-54f5-8fdd-dec64c9b343e"
+    ],
+    "window_ids": [
+      "c2ebe4d3-2337-5d0e-a0f3-08ace51338da"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "确认是否存在多个校验器或特殊类型需求",
+      "依据顺序规则说明校验器执行先后",
+      "说明 InstanceOf 的实例校验语义与校验失败时的报错形式",
+      "说明 SkipValidation 跳过字段校验的用法"
+    ]
+  },
+  {
+    "skill_id": "131a5159-0327-5ba9-84d7-d42498435476",
+    "name": "Pydantic 验证器模式选择",
+    "registered": false,
+    "canonical_file": null,
+    "source_draft_ids": [
+      "87a19d35-2f2e-5709-bb27-520534215096"
+    ],
+    "support_ids": [
+      "5e503e5d-88ff-56ab-9f49-b02aa15d6f37"
+    ],
+    "window_ids": [
+      "eac7e883-961a-5a9a-bfb4-cde695136c20"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "明确校验目标与作用范围（单字段/跨字段/自定义类型）",
+      "对照模式适用场景选择 annotated 或 decorator 模式",
+      "确认校验顺序与错误抛出方式",
+      "输出选定模式及对应实现骨架"
+    ]
+  },
+  {
+    "skill_id": "a2be1c12-0fdc-5aa9-9b2b-755587840f50",
+    "name": "Pydantic 验证错误抛出",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-验证错误抛出\\SKILL.md",
+    "source_draft_ids": [
+      "82aa5b16-7801-54aa-bb13-f0a56a98f462"
+    ],
+    "support_ids": [
+      "950c009f-a9ea-503a-9f8a-eb97a00a5ce6"
+    ],
+    "window_ids": [
+      "eac7e883-961a-5a9a-bfb4-cde695136c20"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "在自定义验证器中判断输入是否非法",
+      "若非法，抛出携带错误信息的验证错误",
+      "若合法，正常返回不做报错"
+    ]
+  },
+  {
+    "skill_id": "608a40f8-9778-5ee4-b8f1-947cb46f5f95",
+    "name": "Pydantic 验证上下文与信息传递",
+    "registered": true,
+    "canonical_file": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\gen\\sgb\\case001_pyd\\clean\\b1p01g02\\SkillBank\\Users\\docskill\\pydantic-验证上下文与信息传递\\SKILL.md",
+    "source_draft_ids": [
+      "458ba9c6-6865-5507-ac14-5299f7a9fc38"
+    ],
+    "support_ids": [
+      "b5b50edb-bf6f-5c91-a6eb-0a1ffc47b20f"
+    ],
+    "window_ids": [
+      "eac7e883-961a-5a9a-bfb4-cde695136c20"
+    ],
+    "doc_ids": [
+      "31eb188c-fa87-518e-bf80-68a6db205d09"
+    ],
+    "sources": [
+      {
+        "source_id": "sgb-8cc5d9de352332cd",
+        "input_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f",
+        "source_sha256": "46a8a05c8a6e74d71c6a1ad4ef72c2a0c161bf617262248baf037fc687c5ce7f"
+      }
+    ],
+    "workflow_steps": [
+      "判断校验是否依赖其他字段值或外部上下文",
+      "在验证器中声明 ValidationInfo 参数",
+      "通过 info.data 获取其他字段值、通过 info.context 获取外部上下文",
+      "依据获取的信息完成校验，失败时抛出验证错误"
+    ]
+  }
+]

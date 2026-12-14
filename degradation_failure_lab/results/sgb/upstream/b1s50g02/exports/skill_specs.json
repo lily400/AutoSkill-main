@@ -1,0 +1,1283 @@
+[
+  {
+    "skill_id": "d8438a5d-93c6-5081-9b00-3a8b71c90657",
+    "name": "Scrapy 深度中间件初始化与深度基线设置",
+    "description": "在 Scrapy DepthMiddleware 中初始化 maxdepth、stats、verbose_stats、prio 参数，并在响应处理入口为响应建立 depth=0 的深度基线，可选递增 request_depth_count/0 统计。",
+    "skill_body": "实现或配置 Scrapy 深度中间件时，先完成参数初始化：在 __init__ 中保存 maxdepth、stats、verbose_stats、prio 到实例属性。随后在 process_spider_output 入口调用 _init_depth(response)：若 response.meta 中不存在 \"depth\"，则将其设为 0 作为深度基线；当 verbose_stats 为真时，对 request_depth_count/0 统计计数加一。避免覆盖已存在的 depth 元数据。\n\n## Objective\n\n正确初始化深度中间件参数并为响应建立深度基线\n## Applicable Signals\n\n- 需要实现或配置 DepthMiddleware\n- 需要为响应设置初始 depth 元数据\n\n## Contraindications\n\n- 不涉及爬取深度控制\n- 仅需处理非深度相关的中间件逻辑\n\n## Intervention Moves\n\n- 在 __init__ 中保存 maxdepth、stats、verbose_stats、prio 属性\n- 在 process_spider_output 入口调用 _init_depth(response)\n- 若 response.meta 无 \"depth\" 则设为 0\n- verbose_stats 为真时对 request_depth_count/0 计数加一\n\n## Workflow Steps\n\n- 初始化中间件实例属性：maxdepth、stats、verbose_stats、prio\n- 在响应处理入口调用深度初始化逻辑\n- 检查 response.meta 是否已有 \"depth\"，若无则设为 0\n- 若 verbose_stats 为真，递增 request_depth_count/0 统计\n\n## Constraints\n\n- 仅在 response.meta 中不存在 \"depth\" 时设置基线为 0\n- 统计计数仅在 verbose_stats 为真时执行\n\n## Cautions\n\n- 避免覆盖已存在的 depth 元数据\n\n## Output Contract\n\n- 中间件实例具备 maxdepth/stats/verbose_stats/prio 属性，响应 meta 含 depth=0",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确初始化深度中间件参数并为响应建立深度基线",
+    "domain": "scrapy",
+    "task_family": "spider_middleware",
+    "method_family": "depth_control",
+    "stage": "initialization",
+    "applicable_signals": [
+      "需要实现或配置 DepthMiddleware",
+      "需要为响应设置初始 depth 元数据"
+    ],
+    "contraindications": [
+      "不涉及爬取深度控制",
+      "仅需处理非深度相关的中间件逻辑"
+    ],
+    "intervention_moves": [
+      "在 __init__ 中保存 maxdepth、stats、verbose_stats、prio 属性",
+      "在 process_spider_output 入口调用 _init_depth(response)",
+      "若 response.meta 无 \"depth\" 则设为 0",
+      "verbose_stats 为真时对 request_depth_count/0 计数加一"
+    ],
+    "triggers": [
+      "需要实现或配置 DepthMiddleware",
+      "需要为响应设置初始 depth 元数据"
+    ],
+    "workflow_steps": [
+      "初始化中间件实例属性：maxdepth、stats、verbose_stats、prio",
+      "在响应处理入口调用深度初始化逻辑",
+      "检查 response.meta 是否已有 \"depth\"，若无则设为 0",
+      "若 verbose_stats 为真，递增 request_depth_count/0 统计"
+    ],
+    "constraints": [
+      "仅在 response.meta 中不存在 \"depth\" 时设置基线为 0",
+      "统计计数仅在 verbose_stats 为真时执行"
+    ],
+    "cautions": [
+      "避免覆盖已存在的 depth 元数据"
+    ],
+    "output_contract": [
+      "中间件实例具备 maxdepth/stats/verbose_stats/prio 属性，响应 meta 含 depth=0"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "spider_middleware",
+      "depth_control",
+      "initialization"
+    ],
+    "support_ids": [
+      "638c30f6-f978-5638-84b3-261a0fb5fc8d"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "df8ee46e-cb31-535b-b4d1-f2c10ce84773"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|正确初始化深度中间件参数并为响应建立深度基线|scrapy|spider_middleware|depth_control|initialization|scrapy 深度中间件初始化与深度基线设置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "4666fe1d-cc9d-5879-afaf-394173bb6007",
+    "name": "爬虫输出阶段深度初始化与转发",
+    "description": "在 Scrapy 深度中间件的 process_spider_output 中，先对响应初始化深度元数据，再通过 super() 将爬虫输出结果向下传递，实现深度控制对爬虫输出管线的拦截与转发。",
+    "skill_body": "当需要在爬虫输出阶段接入深度控制时，执行以下步骤：\n1. 在 process_spider_output 方法中，先对传入的 response 调用 _init_depth(response)，确保深度元数据在转发前完成初始化。\n2. 初始化完成后，通过 yield from super().process_spider_output(response, result) 将结果迭代器向下传递，保持中间件链的转发语义。\n3. 保持方法签名为 (self, response, result, spider=None)，并保留 @_warn_spider_arg 装饰器以兼容 spider 参数。\n4. 确保初始化先于转发，不得颠倒顺序或跳过初始化直接转发。\n\n## Objective\n\n在爬虫输出阶段正确初始化深度并转发结果\n## Applicable Signals\n\n- 需要将深度控制接入 process_spider_output\n- 需要确保深度初始化先于结果转发\n\n## Contraindications\n\n- 不处理爬虫输出\n- 无需深度初始化\n\n## Intervention Moves\n\n- 在 process_spider_output 中先调用 _init_depth(response)\n- 通过 yield from super().process_spider_output(response, result) 转发结果\n- 保留 @_warn_spider_arg 装饰器与方法签名\n\n## Workflow Steps\n\n- 接收 response 与 result 迭代器\n- 调用 _init_depth(response) 初始化深度\n- 通过 super().process_spider_output 转发结果迭代器\n\n## Constraints\n\n- 深度初始化必须先于结果转发\n- 转发需通过 super() 保持中间件链语义\n- 方法签名需兼容 spider 参数\n\n## Cautions\n\n- 若跳过 _init_depth 直接转发，深度元数据可能缺失\n- 颠倒初始化与转发顺序会破坏深度控制\n\n## Output Contract\n\n- process_spider_output 返回经深度初始化后的结果迭代器\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: response 无 depth 元数据，result 为爬虫输出迭代器\n- Therapist/Output: 先初始化 response.meta['depth']=0，再 yield from super().process_spider_output(response, result) 返回结果迭代器\n- Notes: 初始化先于转发",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在爬虫输出阶段正确初始化深度并转发结果",
+    "domain": "scrapy",
+    "task_family": "spider_middleware",
+    "method_family": "depth_control",
+    "stage": "output_processing",
+    "applicable_signals": [
+      "需要将深度控制接入 process_spider_output",
+      "需要确保深度初始化先于结果转发"
+    ],
+    "contraindications": [
+      "不处理爬虫输出",
+      "无需深度初始化"
+    ],
+    "intervention_moves": [
+      "在 process_spider_output 中先调用 _init_depth(response)",
+      "通过 yield from super().process_spider_output(response, result) 转发结果",
+      "保留 @_warn_spider_arg 装饰器与方法签名"
+    ],
+    "triggers": [
+      "需要将深度控制接入 process_spider_output",
+      "需要确保深度初始化先于结果转发",
+      "在深度中间件中拦截并转发爬虫输出"
+    ],
+    "workflow_steps": [
+      "接收 response 与 result 迭代器",
+      "调用 _init_depth(response) 初始化深度",
+      "通过 super().process_spider_output 转发结果迭代器"
+    ],
+    "constraints": [
+      "深度初始化必须先于结果转发",
+      "转发需通过 super() 保持中间件链语义",
+      "方法签名需兼容 spider 参数"
+    ],
+    "cautions": [
+      "若跳过 _init_depth 直接转发，深度元数据可能缺失",
+      "颠倒初始化与转发顺序会破坏深度控制"
+    ],
+    "output_contract": [
+      "process_spider_output 返回经深度初始化后的结果迭代器"
+    ],
+    "examples": [
+      {
+        "input": "response 无 depth 元数据，result 为爬虫输出迭代器",
+        "output": "先初始化 response.meta['depth']=0，再 yield from super().process_spider_output(response, result) 返回结果迭代器",
+        "notes": "初始化先于转发"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "spider_middleware",
+      "depth_control",
+      "output_processing"
+    ],
+    "support_ids": [
+      "71827fc0-8eda-5a46-95a6-d6008e66992f"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "3a44d554-d5a9-572a-ade3-dde7cc6cc17b"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|在爬虫输出阶段正确初始化深度并转发结果|scrapy|spider_middleware|depth_control|output_processing|爬虫输出阶段深度初始化与转发"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "2e167abe-5949-5176-9f09-706ab5a589c1",
+    "name": "Scrapy 设置优先级解析",
+    "description": "按固定优先级顺序（命令行 > Spider > 项目 > Add-on > 命令默认 > 全局默认）解析并确定 Scrapy 最终生效设置。当需要判断某配置项最终取值或排查配置覆盖问题时使用。",
+    "skill_body": "当需要确定某个 Scrapy 设置项的最终生效值，或排查配置被意外覆盖的问题时，按以下优先级从高到低解析：1) 命令行设置（最高优先级，通过 -s 或 --set 显式覆盖）；2) Spider 设置；3) 项目设置；4) Add-on 设置；5) 命令特定默认设置；6) 全局默认设置（最低优先级）。对每个待判定设置项，逐层检查各来源是否定义该值，取最高优先级来源的取值作为最终生效值，并输出按优先级排序的最终生效设置清单。\n\n## Objective\n\n确定 Scrapy 各来源设置的最终生效值与优先级顺序\n## Applicable Signals\n\n- 需要判断某设置项最终生效值\n- 排查配置被意外覆盖的问题\n- 存在多个来源定义同一设置项\n\n## Contraindications\n\n- 与设置优先级无关的爬虫逻辑问题\n\n## Intervention Moves\n\n- 按优先级从高到低逐层检查各来源是否定义该设置项\n- 取最高优先级来源的取值作为最终生效值\n- 输出按优先级排序的最终生效设置清单\n\n## Workflow Steps\n\n- 列出待判定的设置项\n- 按优先级顺序检查：命令行设置 > Spider 设置 > 项目设置 > Add-on 设置 > 命令特定默认设置 > 全局默认设置\n- 对每个设置项取最高优先级来源的取值\n- 输出按优先级排序的最终生效设置清单\n\n## Constraints\n\n- 命令行设置优先级最高，可覆盖其他所有来源\n- 全局默认设置优先级最低\n- 命令行覆盖通过 -s 或 --set 选项显式指定\n\n## Cautions\n\n- 若某设置项在多个来源中定义，需确认最高优先级来源的取值，避免误用低优先级值\n\n## Output Contract\n\n- 给出按优先级排序的最终生效设置清单\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 某设置项在项目设置与命令行 -s 中均有定义，需要确定最终生效值\n- Therapist/Output: 命令行设置优先级最高，最终生效值为命令行 -s 指定的值，并列出各来源优先级顺序",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "确定 Scrapy 各来源设置的最终生效值与优先级顺序",
+    "domain": "scrapy",
+    "task_family": "配置管理",
+    "method_family": "优先级解析",
+    "stage": "配置解析",
+    "applicable_signals": [
+      "需要判断某设置项最终生效值",
+      "排查配置被意外覆盖的问题",
+      "存在多个来源定义同一设置项"
+    ],
+    "contraindications": [
+      "与设置优先级无关的爬虫逻辑问题"
+    ],
+    "intervention_moves": [
+      "按优先级从高到低逐层检查各来源是否定义该设置项",
+      "取最高优先级来源的取值作为最终生效值",
+      "输出按优先级排序的最终生效设置清单"
+    ],
+    "triggers": [
+      "需要判断某设置项最终生效值",
+      "排查配置被意外覆盖的问题",
+      "需要确认命令行 -s/--set 覆盖是否生效"
+    ],
+    "workflow_steps": [
+      "列出待判定的设置项",
+      "按优先级顺序检查：命令行设置 > Spider 设置 > 项目设置 > Add-on 设置 > 命令特定默认设置 > 全局默认设置",
+      "对每个设置项取最高优先级来源的取值",
+      "输出按优先级排序的最终生效设置清单"
+    ],
+    "constraints": [
+      "命令行设置优先级最高，可覆盖其他所有来源",
+      "全局默认设置优先级最低",
+      "命令行覆盖通过 -s 或 --set 选项显式指定"
+    ],
+    "cautions": [
+      "若某设置项在多个来源中定义，需确认最高优先级来源的取值，避免误用低优先级值"
+    ],
+    "output_contract": [
+      "给出按优先级排序的最终生效设置清单"
+    ],
+    "examples": [
+      {
+        "input": "某设置项在项目设置与命令行 -s 中均有定义，需要确定最终生效值",
+        "output": "命令行设置优先级最高，最终生效值为命令行 -s 指定的值，并列出各来源优先级顺序",
+        "notes": null
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "settings",
+      "配置优先级",
+      "配置解析"
+    ],
+    "support_ids": [
+      "40cf5fa2-a1df-599a-a5af-19423430b618"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "27eae1ff-c8f7-53a0-a346-2c0ebac57146"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|确定 scrapy 各来源设置的最终生效值与优先级顺序|scrapy|配置管理|优先级解析|配置解析|scrapy 设置优先级解析"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "78e623ca-cf71-5843-a757-09cbf5ac6717",
+    "name": "命令行覆盖 Scrapy 设置",
+    "description": "使用 -s 或 --set 命令行选项显式覆盖一个或多个 Scrapy 设置，优先级最高；适用于需要临时覆盖配置而不修改项目文件的场景。",
+    "skill_body": "当需要临时覆盖一个或多个 Scrapy 设置且不修改项目配置文件时，在命令行中使用 -s（或 --set）选项显式指定设置值。命令行设置的优先级最高，会覆盖蜘蛛设置、项目设置、附加组件设置、命令默认设置和全局默认设置。若需要持久化配置变更，应改用项目配置文件而非命令行覆盖。\n\n## Objective\n\n通过命令行选项临时覆盖 Scrapy 设置\n## Applicable Signals\n\n- 需要临时覆盖单个或多个设置\n- 不想修改项目配置文件\n- 命令行执行时需要最高优先级的设置值\n\n## Contraindications\n\n- 需要持久化配置变更时应修改项目配置文件，而非使用命令行覆盖\n\n## Intervention Moves\n\n- 在命令行中使用 -s 或 --set 选项指定要覆盖的设置\n- 确认命令行设置优先级最高，覆盖其他所有来源\n\n## Workflow Steps\n\n- 确认需要临时覆盖的设置项及其目标值\n- 在命令行中使用 -s（或 --set）选项显式指定一个或多个设置\n- 执行命令，命令行设置以最高优先级生效并覆盖其他来源\n\n## Constraints\n\n- 命令行设置优先级最高，会覆盖蜘蛛设置、项目设置、附加组件设置、命令默认设置和全局默认设置\n- 仅用于临时覆盖，不用于持久化配置\n\n## Cautions\n\n- 若需要长期生效的配置变更，应修改项目配置文件而非依赖命令行覆盖\n\n## Output Contract\n\n- 命令行执行时应用了覆盖后的设置值",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "通过命令行选项临时覆盖 Scrapy 设置",
+    "domain": "scrapy",
+    "task_family": "配置管理",
+    "method_family": "命令行覆盖",
+    "stage": "配置注入",
+    "applicable_signals": [
+      "需要临时覆盖单个或多个设置",
+      "不想修改项目配置文件",
+      "命令行执行时需要最高优先级的设置值"
+    ],
+    "contraindications": [
+      "需要持久化配置变更时应修改项目配置文件，而非使用命令行覆盖"
+    ],
+    "intervention_moves": [
+      "在命令行中使用 -s 或 --set 选项指定要覆盖的设置",
+      "确认命令行设置优先级最高，覆盖其他所有来源"
+    ],
+    "triggers": [
+      "需要临时覆盖单个或多个设置",
+      "不想修改项目配置文件",
+      "需要在命令行执行时注入配置值"
+    ],
+    "workflow_steps": [
+      "确认需要临时覆盖的设置项及其目标值",
+      "在命令行中使用 -s（或 --set）选项显式指定一个或多个设置",
+      "执行命令，命令行设置以最高优先级生效并覆盖其他来源"
+    ],
+    "constraints": [
+      "命令行设置优先级最高，会覆盖蜘蛛设置、项目设置、附加组件设置、命令默认设置和全局默认设置",
+      "仅用于临时覆盖，不用于持久化配置"
+    ],
+    "cautions": [
+      "若需要长期生效的配置变更，应修改项目配置文件而非依赖命令行覆盖"
+    ],
+    "output_contract": [
+      "命令行执行时应用了覆盖后的设置值"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "settings",
+      "命令行覆盖",
+      "配置管理"
+    ],
+    "support_ids": [
+      "01a14a86-66dc-55a3-97fb-f800c35600f0"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "5fe1f655-4199-5dc3-9b1d-d49149cf4b06"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|通过命令行选项临时覆盖 scrapy 设置|scrapy|配置管理|命令行覆盖|配置注入|命令行覆盖 scrapy 设置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "aeb1bb90-d9e5-5433-bd20-888c1e53a1c8",
+    "name": "Scrapy 设置优先级覆盖解析",
+    "description": "解析 Scrapy 中同一设置项在多个来源被定义时的生效优先级，用于确定最终生效值。当命令行、Spider、项目、插件、命令默认或全局默认等层级对同一配置产生冲突时使用。",
+    "skill_body": "当同一 Scrapy 设置项在多个来源被定义时，按优先级从高到低解析最终生效值：命令行设置（-s）、Spider 自定义设置、项目设置、插件设置、命令特定默认设置、全局默认设置。Spider 定义的设置会覆盖项目设置。注意：pre-crawler 设置不能按 Spider 定义；在同一进程运行多个 Spider 时，reactor 设置不应按 Spider 取不同值。输出最终生效的来源层级与取值。\n\n## Objective\n\n确定多个来源定义同一设置时的生效优先级\n## Applicable Signals\n\n- 同一设置项在多个层级被定义\n- 命令行与项目配置存在冲突\n- Spider 设置与项目设置不一致\n\n## Contraindications\n\n- 仅需读取单一来源配置且无冲突\n- 设置项为 pre-crawler 设置且试图按 Spider 定义\n- 同一进程运行多个 Spider 时试图为 reactor 设置按 Spider 取不同值\n\n## Intervention Moves\n\n- 按优先级顺序比对来源：命令行 > Spider > 项目 > 插件 > 命令默认 > 全局默认\n- 确认冲突设置项所属层级\n- 指出最终生效来源与取值\n\n## Workflow Steps\n\n- 识别冲突的设置项及其所有定义来源\n- 按优先级从高到低排序来源\n- 确定最高优先级来源的取值作为最终生效值\n- 检查是否涉及 pre-crawler 或 reactor 设置的特殊限制\n\n## Constraints\n\n- Spider 设置优先于并覆盖项目设置\n- pre-crawler 设置不能按 Spider 定义\n- 同一进程运行多个 Spider 时 reactor 设置不应按 Spider 取不同值\n\n## Cautions\n\n- 命令行设置优先级最高，容易覆盖项目配置导致意外行为\n- 特殊设置（pre-crawler、reactor）不遵循常规按 Spider 覆盖规则\n\n## Output Contract\n\n- 给出最终生效的设置来源与取值\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 命令行使用 -s LOG_LEVEL=INFO，项目设置中 LOG_LEVEL=DEBUG\n- Therapist/Output: 最终生效来源为命令行，LOG_LEVEL=INFO\n- Notes: 命令行设置优先级高于项目设置",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "确定多个来源定义同一设置时的生效优先级",
+    "domain": "scrapy",
+    "task_family": "settings_resolution",
+    "method_family": "priority_ordering",
+    "stage": "configuration",
+    "applicable_signals": [
+      "同一设置项在多个层级被定义",
+      "命令行与项目配置存在冲突",
+      "Spider 设置与项目设置不一致"
+    ],
+    "contraindications": [
+      "仅需读取单一来源配置且无冲突",
+      "设置项为 pre-crawler 设置且试图按 Spider 定义",
+      "同一进程运行多个 Spider 时试图为 reactor 设置按 Spider 取不同值"
+    ],
+    "intervention_moves": [
+      "按优先级顺序比对来源：命令行 > Spider > 项目 > 插件 > 命令默认 > 全局默认",
+      "确认冲突设置项所属层级",
+      "指出最终生效来源与取值"
+    ],
+    "triggers": [
+      "同一设置项在多个层级被定义",
+      "需要判断命令行与项目配置冲突时以谁为准",
+      "需要确认 Spider 设置是否覆盖项目设置"
+    ],
+    "workflow_steps": [
+      "识别冲突的设置项及其所有定义来源",
+      "按优先级从高到低排序来源",
+      "确定最高优先级来源的取值作为最终生效值",
+      "检查是否涉及 pre-crawler 或 reactor 设置的特殊限制"
+    ],
+    "constraints": [
+      "Spider 设置优先于并覆盖项目设置",
+      "pre-crawler 设置不能按 Spider 定义",
+      "同一进程运行多个 Spider 时 reactor 设置不应按 Spider 取不同值"
+    ],
+    "cautions": [
+      "命令行设置优先级最高，容易覆盖项目配置导致意外行为",
+      "特殊设置（pre-crawler、reactor）不遵循常规按 Spider 覆盖规则"
+    ],
+    "output_contract": [
+      "给出最终生效的设置来源与取值"
+    ],
+    "examples": [
+      {
+        "input": "命令行使用 -s LOG_LEVEL=INFO，项目设置中 LOG_LEVEL=DEBUG",
+        "output": "最终生效来源为命令行，LOG_LEVEL=INFO",
+        "notes": "命令行设置优先级高于项目设置"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "settings",
+      "priority",
+      "configuration"
+    ],
+    "support_ids": [
+      "337430d0-2b4a-58a6-bddb-964c30ea2d99"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "2e946845-9c16-5b3d-8fad-e8f2090640f7"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|确定多个来源定义同一设置时的生效优先级|scrapy|settings_resolution|priority_ordering|configuration|scrapy 设置优先级覆盖解析"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "910eee1c-cd6f-5c7e-b68e-dd1623e18fcf",
+    "name": "Spider 级设置覆盖约束",
+    "description": "在允许 Spider 定义自身设置以覆盖项目设置的同时，约束其可覆盖范围：禁止按 Spider 定义 pre-crawler 设置，且多 Spider 同进程运行时 reactor 设置不应按 Spider 差异化。用于为单个 Spider 定义自定义设置或同进程运行多个 Spider 的配置场景。",
+    "skill_body": "当需要为单个 Spider 定义自定义设置时，先确认该设置不属于 pre-crawler 设置；若同一进程运行多个 Spider，再确认 reactor 设置在各 Spider 间保持一致。仅将可安全覆盖的设置放入 Spider 级设置，其余保留在项目级或命令行级。\n\n## Objective\n\n约束 Spider 级设置的可覆盖范围，避免破坏预爬取与 reactor 行为\n## Applicable Signals\n\n- Spider 需要覆盖项目级设置\n- 多个 Spider 在同一进程中运行\n- 待设置项可能影响预爬取或 reactor 行为\n\n## Contraindications\n\n- 仅使用项目级或命令行级设置时无需应用本约束\n\n## Intervention Moves\n\n- 识别待覆盖设置是否属于 pre-crawler 设置\n- 识别待覆盖设置是否属于 reactor 设置\n- 将 pre-crawler 设置保留在项目级或命令行级\n- 多 Spider 同进程时统一 reactor 设置取值\n\n## Workflow Steps\n\n- 确认待覆盖设置项及其作用范围。\n- 若为 pre-crawler 设置，禁止放入 Spider 级设置，改由项目级或命令行级配置。\n- 若为 reactor 设置且同进程运行多个 Spider，确保各 Spider 取值一致。\n- 其余设置可放入 Spider 级设置以覆盖项目设置。\n\n## Constraints\n\n- pre-crawler 设置不能按 Spider 定义。\n- 多 Spider 同进程运行时 reactor 设置不应按 Spider 差异化。\n\n## Cautions\n\n- Spider 级设置会覆盖项目级设置，覆盖前需确认作用范围。\n- 违反本约束可能破坏预爬取或 reactor 行为。\n\n## Output Contract\n\n- 确认 Spider 设置未触碰 pre-crawler 与 reactor 限制，并给出可安全放入 Spider 级设置的项清单。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 为单个 Spider 设置 LOG_LEVEL 以覆盖项目设置。\n- Therapist/Output: LOG_LEVEL 非 pre-crawler 或 reactor 设置，可放入 Spider 级设置覆盖项目设置。\n- Notes: 普通日志设置可安全按 Spider 覆盖。\n\n### Example 2\n\n- Client/Input: 尝试在 Spider 中定义 pre-crawler 设置。\n- Therapist/Output: 不允许，pre-crawler 设置不能按 Spider 定义，应保留在项目级或命令行级。\n- Notes: 违反约束需回退到项目级配置。",
+    "asset_type": "safety_rule",
+    "granularity": "micro",
+    "asset_node_id": "safety_rule_node",
+    "asset_path": "family_root/safety_module/safety_rule_node",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "约束 Spider 级设置的可覆盖范围，避免破坏预爬取与 reactor 行为",
+    "domain": "scrapy",
+    "task_family": "settings_guardrail",
+    "method_family": "constraint_enforcement",
+    "stage": "configuration",
+    "applicable_signals": [
+      "Spider 需要覆盖项目级设置",
+      "多个 Spider 在同一进程中运行",
+      "待设置项可能影响预爬取或 reactor 行为"
+    ],
+    "contraindications": [
+      "仅使用项目级或命令行级设置时无需应用本约束"
+    ],
+    "intervention_moves": [
+      "识别待覆盖设置是否属于 pre-crawler 设置",
+      "识别待覆盖设置是否属于 reactor 设置",
+      "将 pre-crawler 设置保留在项目级或命令行级",
+      "多 Spider 同进程时统一 reactor 设置取值"
+    ],
+    "triggers": [
+      "为单个 Spider 定义自定义设置",
+      "同一进程运行多个 Spider",
+      "Spider 设置与项目设置冲突需确定覆盖范围"
+    ],
+    "workflow_steps": [
+      "确认待覆盖设置项及其作用范围。",
+      "若为 pre-crawler 设置，禁止放入 Spider 级设置，改由项目级或命令行级配置。",
+      "若为 reactor 设置且同进程运行多个 Spider，确保各 Spider 取值一致。",
+      "其余设置可放入 Spider 级设置以覆盖项目设置。"
+    ],
+    "constraints": [
+      "pre-crawler 设置不能按 Spider 定义。",
+      "多 Spider 同进程运行时 reactor 设置不应按 Spider 差异化。"
+    ],
+    "cautions": [
+      "Spider 级设置会覆盖项目级设置，覆盖前需确认作用范围。",
+      "违反本约束可能破坏预爬取或 reactor 行为。"
+    ],
+    "output_contract": [
+      "确认 Spider 设置未触碰 pre-crawler 与 reactor 限制，并给出可安全放入 Spider 级设置的项清单。"
+    ],
+    "examples": [
+      {
+        "input": "为单个 Spider 设置 LOG_LEVEL 以覆盖项目设置。",
+        "output": "LOG_LEVEL 非 pre-crawler 或 reactor 设置，可放入 Spider 级设置覆盖项目设置。",
+        "notes": "普通日志设置可安全按 Spider 覆盖。"
+      },
+      {
+        "input": "尝试在 Spider 中定义 pre-crawler 设置。",
+        "output": "不允许，pre-crawler 设置不能按 Spider 定义，应保留在项目级或命令行级。",
+        "notes": "违反约束需回退到项目级配置。"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "settings",
+      "spider",
+      "guardrail",
+      "reactor",
+      "pre-crawler"
+    ],
+    "support_ids": [
+      "b27066b0-1bae-5fe4-af5d-a2180fc338aa"
+    ],
+    "metadata": {
+      "risk_class": "medium",
+      "source_draft_ids": [
+        "96e0510f-9656-5c98-8a92-ab838258afe2"
+      ],
+      "support_summary": {
+        "support": 0,
+        "constraint": 1,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|safety_rule|micro|safety_rule_node|约束 spider 级设置的可覆盖范围，避免破坏预爬取与 reactor 行为|scrapy|settings_guardrail|constraint_enforcement|configuration|spider 级设置覆盖约束"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "0b749f13-f8a0-50e4-aad5-10b926af2fba",
+    "name": "Scrapy 设置优先级分层定位",
+    "description": "按命令行、spider、项目 settings.py、add-on、命令默认、全局默认的优先级顺序定位并覆盖 Scrapy 设置，用于确定某配置项应在哪一层声明以及最终生效取值。",
+    "skill_body": "当需要判断某个 Scrapy 设置项应在哪一层声明、或当多个来源对同一设置赋值需要确定谁生效时，使用本参考技能。按优先级从高到低梳理来源：1) 命令行设置；2) spider 设置（含 from_crawler 中通过 settings.set(..., priority=\"spider\") 注入的值）；3) 项目 settings.py；4) add-on 设置；5) 命令特定默认设置；6) 全局默认设置。逐层核对目标设置是否被赋值，取最高优先级来源的取值作为最终生效值，并说明该设置应写在哪个层级。\n\n## Objective\n\n确定并应用 Scrapy 设置的优先级分层，使配置在正确层级生效\n## Applicable Signals\n\n- 需要决定某设置应写在命令行、spider 还是 settings.py\n- 多个来源对同一设置赋值需判断谁生效\n\n## Contraindications\n\n- 与设置优先级无关的爬虫逻辑问题\n\n## Intervention Moves\n\n- 按优先级从高到低列出设置来源：命令行、spider、项目 settings.py、add-on、命令默认、全局默认\n- 逐层核对目标设置是否被赋值\n- 取最高优先级来源的取值作为最终生效值\n- 指出该设置应声明在哪个层级\n\n## Workflow Steps\n\n- 识别目标设置项及其可能的赋值来源\n- 按优先级顺序（命令行 > spider > 项目 settings.py > add-on > 命令默认 > 全局默认）逐层检查\n- 确定最高优先级来源及其取值\n- 给出该设置的推荐声明层级与最终生效值\n\n## Constraints\n\n- 仅在设置优先级与分层配置范围内使用\n- 不得将无关爬虫逻辑问题纳入本技能\n\n## Cautions\n\n- spider 层可通过 from_crawler 中 settings.set(..., priority=\"spider\") 覆盖项目设置，需注意其优先级高于 settings.py\n\n## Output Contract\n\n- 明确某设置项的生效层级与最终取值\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 某设置在 settings.py 与 spider 中都被赋值，需判断谁生效\n- Therapist/Output: spider 层优先级高于项目 settings.py，最终取 spider 层取值\n- Notes: spider 可通过 from_crawler 中 settings.set(..., priority=\"spider\") 注入",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "确定并应用 Scrapy 设置的优先级分层，使配置在正确层级生效",
+    "domain": "scrapy",
+    "task_family": "settings_configuration",
+    "method_family": "priority_layering",
+    "stage": "configuration",
+    "applicable_signals": [
+      "需要决定某设置应写在命令行、spider 还是 settings.py",
+      "多个来源对同一设置赋值需判断谁生效"
+    ],
+    "contraindications": [
+      "与设置优先级无关的爬虫逻辑问题"
+    ],
+    "intervention_moves": [
+      "按优先级从高到低列出设置来源：命令行、spider、项目 settings.py、add-on、命令默认、全局默认",
+      "逐层核对目标设置是否被赋值",
+      "取最高优先级来源的取值作为最终生效值",
+      "指出该设置应声明在哪个层级"
+    ],
+    "triggers": [
+      "需要决定某设置应写在命令行、spider 还是 settings.py",
+      "多个来源对同一设置赋值需判断谁生效",
+      "排查某设置为何未按预期生效"
+    ],
+    "workflow_steps": [
+      "识别目标设置项及其可能的赋值来源",
+      "按优先级顺序（命令行 > spider > 项目 settings.py > add-on > 命令默认 > 全局默认）逐层检查",
+      "确定最高优先级来源及其取值",
+      "给出该设置的推荐声明层级与最终生效值"
+    ],
+    "constraints": [
+      "仅在设置优先级与分层配置范围内使用",
+      "不得将无关爬虫逻辑问题纳入本技能"
+    ],
+    "cautions": [
+      "spider 层可通过 from_crawler 中 settings.set(..., priority=\"spider\") 覆盖项目设置，需注意其优先级高于 settings.py"
+    ],
+    "output_contract": [
+      "明确某设置项的生效层级与最终取值"
+    ],
+    "examples": [
+      {
+        "input": "某设置在 settings.py 与 spider 中都被赋值，需判断谁生效",
+        "output": "spider 层优先级高于项目 settings.py，最终取 spider 层取值",
+        "notes": "spider 可通过 from_crawler 中 settings.set(..., priority=\"spider\") 注入"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "settings",
+      "priority",
+      "configuration"
+    ],
+    "support_ids": [
+      "f289d348-0b04-57a7-9d56-da3543a12350"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "2215edfc-aeb3-5752-a462-37f9803c9111"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|确定并应用 scrapy 设置的优先级分层，使配置在正确层级生效|scrapy|settings_configuration|priority_layering|configuration|scrapy 设置优先级分层定位"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "41fbda6b-18bf-5efe-8906-455430c32150",
+    "name": "Spider 内通过 from_crawler 注入设置",
+    "description": "在 Spider 的 from_crawler 中读取传入参数，并用 settings.set 以 spider 优先级写入配置，用于按参数动态覆盖配置项。当需要根据 spider 参数覆盖某设置、或希望在 spider 层以 spider 优先级写入配置时使用。",
+    "skill_body": "在 Spider 子类中重写 from_crawler：先调用 super().from_crawler(crawler, *args, **kwargs) 获得 spider 实例；检查 kwargs 中是否存在目标参数；若存在，调用 spider.settings.set(\"SOME_SETTING\", kwargs[\"some_argument\"], priority=\"spider\") 以 spider 优先级写入；最后返回 spider 实例。仅对需要按参数动态覆盖的配置项执行此操作。\n\n## Objective\n\n在 spider 初始化时按传入参数动态设置配置项\n## Applicable Signals\n\n- spider 需要接收参数并据此调整配置\n- 配置项需以 spider 优先级覆盖其他来源\n\n## Contraindications\n\n- 配置应统一在项目 settings.py 中静态声明\n- 无需按参数动态覆盖的固定配置\n\n## Intervention Moves\n\n- 重写 from_crawler 并调用 super().from_crawler\n- 检查 kwargs 中是否包含目标参数\n- 使用 spider.settings.set 并指定 priority=\"spider\"\n- 返回 spider 实例\n\n## Workflow Steps\n\n- 在 Spider 子类中定义 from_crawler(cls, crawler, *args, **kwargs)\n- 调用 super().from_crawler(crawler, *args, **kwargs) 获取 spider 实例\n- 判断目标参数是否在 kwargs 中\n- 若存在，调用 spider.settings.set(\"SOME_SETTING\", kwargs[\"some_argument\"], priority=\"spider\")\n- 返回 spider 实例\n\n## Constraints\n\n- 必须通过 super().from_crawler 获取 spider 实例后再写入设置\n- 写入时需显式指定 priority=\"spider\" 以保持 spider 优先级\n\n## Cautions\n\n- 仅在参数存在时写入，避免覆盖为 None 或缺失值\n- 静态通用配置仍应放在项目 settings.py 中\n\n## Output Contract\n\n- spider 实例携带已按参数覆盖的设置\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: from_crawler 收到 kwargs 中包含 some_argument\n- Therapist/Output: spider.settings.set(\"SOME_SETTING\", kwargs[\"some_argument\"], priority=\"spider\") 后返回 spider\n- Notes: 以 spider 优先级写入",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "在 spider 初始化时按传入参数动态设置配置项",
+    "domain": "scrapy",
+    "task_family": "settings_configuration",
+    "method_family": "from_crawler_injection",
+    "stage": "spider_init",
+    "applicable_signals": [
+      "spider 需要接收参数并据此调整配置",
+      "配置项需以 spider 优先级覆盖其他来源"
+    ],
+    "contraindications": [
+      "配置应统一在项目 settings.py 中静态声明",
+      "无需按参数动态覆盖的固定配置"
+    ],
+    "intervention_moves": [
+      "重写 from_crawler 并调用 super().from_crawler",
+      "检查 kwargs 中是否包含目标参数",
+      "使用 spider.settings.set 并指定 priority=\"spider\"",
+      "返回 spider 实例"
+    ],
+    "triggers": [
+      "需要根据 spider 参数覆盖某设置",
+      "希望在 spider 层以 spider 优先级写入配置",
+      "在 from_crawler 中处理传入的 kwargs 参数"
+    ],
+    "workflow_steps": [
+      "在 Spider 子类中定义 from_crawler(cls, crawler, *args, **kwargs)",
+      "调用 super().from_crawler(crawler, *args, **kwargs) 获取 spider 实例",
+      "判断目标参数是否在 kwargs 中",
+      "若存在，调用 spider.settings.set(\"SOME_SETTING\", kwargs[\"some_argument\"], priority=\"spider\")",
+      "返回 spider 实例"
+    ],
+    "constraints": [
+      "必须通过 super().from_crawler 获取 spider 实例后再写入设置",
+      "写入时需显式指定 priority=\"spider\" 以保持 spider 优先级"
+    ],
+    "cautions": [
+      "仅在参数存在时写入，避免覆盖为 None 或缺失值",
+      "静态通用配置仍应放在项目 settings.py 中"
+    ],
+    "output_contract": [
+      "spider 实例携带已按参数覆盖的设置"
+    ],
+    "examples": [
+      {
+        "input": "from_crawler 收到 kwargs 中包含 some_argument",
+        "output": "spider.settings.set(\"SOME_SETTING\", kwargs[\"some_argument\"], priority=\"spider\") 后返回 spider",
+        "notes": "以 spider 优先级写入"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "settings",
+      "from_crawler",
+      "spider_init",
+      "priority"
+    ],
+    "support_ids": [
+      "5006031d-c0e4-54a5-bbfe-7e5ed5cead5c"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "02405879-cd04-5bd0-bcd1-51d7ae1b09ab"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|在 spider 初始化时按传入参数动态设置配置项|scrapy|settings_configuration|from_crawler_injection|spider_init|spider 内通过 from_crawler 注入设置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "567ffc03-6b90-598c-873f-e2452ddd8d8d",
+    "name": "Scrapy 设置优先级覆盖解析",
+    "description": "参考性知识资产：说明 Scrapy 设置来源的优先级层级（命令行、Spider、项目、Add-on、命令默认、全局默认），用于判断某设置项的最终生效值或排查多来源设置冲突。",
+    "skill_body": "当需要确定某个 Scrapy 设置项的最终生效值，或排查多个来源之间的设置冲突时，按优先级层级逐层比对：命令行设置、Spider 设置、项目设置、Add-on 设置（应使用 \"addon\" 优先级）、命令专属默认设置（由命令类的 default_settings 属性指定，覆盖全局默认）、全局默认设置。给出最终生效值及其来源层级。\n\n## Objective\n\n确定 Scrapy 设置项的最终生效值与来源优先级\n## Applicable Signals\n\n- 需要判断某设置项最终生效值\n- 排查多个来源设置冲突\n- Add-on 修改设置时需确认其优先级位置\n\n## Contraindications\n\n- 与设置优先级无关的爬虫逻辑问题\n\n## Intervention Moves\n\n- 按优先级层级逐层比对设置来源\n- 识别命令专属默认设置对全局默认设置的覆盖\n- 确认 Add-on 修改设置时使用 \"addon\" 优先级\n\n## Workflow Steps\n\n- 列出该设置项可能出现的所有来源层级\n- 按优先级从高到低比对：命令行、Spider、项目、Add-on、命令默认、全局默认\n- 确认命令专属默认设置由命令类的 default_settings 属性指定并覆盖全局默认\n- 给出最终生效值及其来源层级\n\n## Constraints\n\n- Add-on 修改设置时应使用 \"addon\" 优先级\n- 命令专属默认设置覆盖全局默认设置\n\n## Cautions\n\n- 本资产为参考性知识，不提供完整可执行流程\n- 来源片段仅覆盖 Add-on 与命令专属默认设置部分，其余层级为框架通用顺序\n\n## Output Contract\n\n- 给出设置项最终生效值及其来源层级",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "确定 Scrapy 设置项的最终生效值与来源优先级",
+    "domain": "scrapy",
+    "task_family": "settings_resolution",
+    "method_family": "priority_override",
+    "stage": "configuration",
+    "applicable_signals": [
+      "需要判断某设置项最终生效值",
+      "排查多个来源设置冲突",
+      "Add-on 修改设置时需确认其优先级位置"
+    ],
+    "contraindications": [
+      "与设置优先级无关的爬虫逻辑问题"
+    ],
+    "intervention_moves": [
+      "按优先级层级逐层比对设置来源",
+      "识别命令专属默认设置对全局默认设置的覆盖",
+      "确认 Add-on 修改设置时使用 \"addon\" 优先级"
+    ],
+    "triggers": [
+      "需要判断某设置项最终生效值",
+      "排查多个来源设置冲突",
+      "确认命令专属默认设置与全局默认设置的覆盖关系"
+    ],
+    "workflow_steps": [
+      "列出该设置项可能出现的所有来源层级",
+      "按优先级从高到低比对：命令行、Spider、项目、Add-on、命令默认、全局默认",
+      "确认命令专属默认设置由命令类的 default_settings 属性指定并覆盖全局默认",
+      "给出最终生效值及其来源层级"
+    ],
+    "constraints": [
+      "Add-on 修改设置时应使用 \"addon\" 优先级",
+      "命令专属默认设置覆盖全局默认设置"
+    ],
+    "cautions": [
+      "本资产为参考性知识，不提供完整可执行流程",
+      "来源片段仅覆盖 Add-on 与命令专属默认设置部分，其余层级为框架通用顺序"
+    ],
+    "output_contract": [
+      "给出设置项最终生效值及其来源层级"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "settings",
+      "priority",
+      "override",
+      "configuration"
+    ],
+    "support_ids": [
+      "60854fb0-830b-5737-8c9b-12fbdb4892c5"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "0f0066ad-365e-52d7-bc58-674246f762d9"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|确定 scrapy 设置项的最终生效值与来源优先级|scrapy|settings_resolution|priority_override|configuration|scrapy 设置优先级覆盖解析"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "25fb70a3-384a-5841-9636-e28008a8cd9d",
+    "name": "Add-on 设置优先级注入规范",
+    "description": "指导 Add-on 在修改 Scrapy 设置时使用 \"addon\" 优先级，避免覆盖更高优先级的用户设置；用于编写或审查 Add-on 设置注入逻辑时。",
+    "skill_body": "当编写或审查 Add-on 的设置注入逻辑时，确保 Add-on 通过设置优先级机制以 \"addon\" 优先级修改设置，而不是直接覆盖。优先使用框架提供的优先级参数，使更高优先级的用户设置仍能生效。\n\n## Objective\n\n以正确优先级让 Add-on 修改设置\n## Applicable Signals\n\n- 代码中 Add-on 需要调整 Scrapy 设置\n- 审查 Add-on 是否覆盖了用户设置\n\n## Contraindications\n\n- 非 Add-on 场景的设置修改\n\n## Intervention Moves\n\n- 在 Add-on 修改设置时指定 \"addon\" 优先级\n- 避免使用会覆盖更高优先级设置的直接赋值方式\n\n## Workflow Steps\n\n- 确认修改设置的代码位于 Add-on 中\n- 以 \"addon\" 优先级注入设置\n- 检查是否保留了更高优先级设置的覆盖能力\n\n## Constraints\n\n- 仅在 Add-on 场景下应用\n- 尽可能使用 \"addon\" 优先级\n\n## Cautions\n\n- 直接赋值可能覆盖更高优先级的用户设置\n\n## Output Contract\n\n- Add-on 以 addon 优先级注入设置且不覆盖更高优先级",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "以正确优先级让 Add-on 修改设置",
+    "domain": "scrapy",
+    "task_family": "settings_injection",
+    "method_family": "priority_scoped_override",
+    "stage": "configuration",
+    "applicable_signals": [
+      "代码中 Add-on 需要调整 Scrapy 设置",
+      "审查 Add-on 是否覆盖了用户设置"
+    ],
+    "contraindications": [
+      "非 Add-on 场景的设置修改"
+    ],
+    "intervention_moves": [
+      "在 Add-on 修改设置时指定 \"addon\" 优先级",
+      "避免使用会覆盖更高优先级设置的直接赋值方式"
+    ],
+    "triggers": [
+      "编写 Add-on 修改设置代码",
+      "审查 Add-on 设置注入逻辑"
+    ],
+    "workflow_steps": [
+      "确认修改设置的代码位于 Add-on 中",
+      "以 \"addon\" 优先级注入设置",
+      "检查是否保留了更高优先级设置的覆盖能力"
+    ],
+    "constraints": [
+      "仅在 Add-on 场景下应用",
+      "尽可能使用 \"addon\" 优先级"
+    ],
+    "cautions": [
+      "直接赋值可能覆盖更高优先级的用户设置"
+    ],
+    "output_contract": [
+      "Add-on 以 addon 优先级注入设置且不覆盖更高优先级"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "settings",
+      "addon",
+      "priority"
+    ],
+    "support_ids": [
+      "6f2161fa-4b57-52ee-acfa-ad8899589572"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "d0575a44-906e-5996-bb05-e63693beffda"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.65,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|以正确优先级让 add-on 修改设置|scrapy|settings_injection|priority_scoped_override|configuration|add-on 设置优先级注入规范"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "4083a014-d70e-50fc-8a0c-9325ddb9759b",
+    "name": "Scrapy 设置优先级解析",
+    "description": "按命令行、Spider、项目、插件、命令默认、全局默认的顺序解析 Scrapy 设置来源，用于确定某配置项最终生效值。适用于需要判断某设置项最终取值来源或排查配置未生效问题时，作为配置来源优先级的参考知识。",
+    "skill_body": "当需要确定某个 Scrapy 配置项的最终生效值或排查配置未生效问题时，按以下优先级层级（从高到低）解析设置来源：1. 命令行设置；2. Spider 设置；3. 项目设置（settings.py）；4. 插件（add-on）设置；5. 命令特定默认设置（各命令类的 default_settings 属性）；6. 全局默认设置（scrapy.settings.default_settings 模块）。注意 startproject 生成的 settings.py 会将部分设置改为与全局默认不同的值。逐层比对，给出该配置项最终生效的来源层级与最终值判定。\n\n## Objective\n\n确定 Scrapy 配置项的最终生效来源与优先级\n## Applicable Signals\n\n- 某设置项取值与预期不符\n- 存在多处定义同一设置项\n- 需要确认命令默认或全局默认是否被覆盖\n\n## Contraindications\n\n- 与设置优先级无关的爬虫逻辑问题\n- 需要实际运行爬虫才能验证的行为问题\n\n## Intervention Moves\n\n- 按命令行→Spider→项目→插件→命令默认→全局默认的顺序逐层比对\n- 识别 startproject 生成的 settings.py 对默认值的覆盖\n- 定位最高优先级来源并给出最终值\n\n## Workflow Steps\n\n- 确认待解析的设置项名称\n- 从命令行设置开始逐层检查是否定义该设置项\n- 检查 Spider 设置、项目 settings.py、插件设置\n- 检查命令特定默认设置（default_settings 属性）\n- 回退到全局默认设置（scrapy.settings.default_settings）\n- 确定最高优先级来源并给出最终生效值\n\n## Constraints\n\n- 优先级顺序固定为：命令行 > Spider > 项目 > 插件 > 命令默认 > 全局默认\n- 需注意 startproject 生成的 settings.py 会覆盖部分全局默认值\n\n## Cautions\n\n- 仅依据设置来源层级判定，不推断与优先级无关的爬虫逻辑\n\n## Output Contract\n\n- 给出配置项生效来源层级与最终值的判定\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 某设置项在项目 settings.py 与命令行中均有定义，需要确认最终值\n- Therapist/Output: 命令行设置优先级高于项目设置，最终生效值为命令行指定的值\n- Notes: 命令行位于优先级最高层",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "确定 Scrapy 配置项的最终生效来源与优先级",
+    "domain": "scrapy",
+    "task_family": "配置管理",
+    "method_family": "优先级解析",
+    "stage": "配置加载",
+    "applicable_signals": [
+      "某设置项取值与预期不符",
+      "存在多处定义同一设置项",
+      "需要确认命令默认或全局默认是否被覆盖"
+    ],
+    "contraindications": [
+      "与设置优先级无关的爬虫逻辑问题",
+      "需要实际运行爬虫才能验证的行为问题"
+    ],
+    "intervention_moves": [
+      "按命令行→Spider→项目→插件→命令默认→全局默认的顺序逐层比对",
+      "识别 startproject 生成的 settings.py 对默认值的覆盖",
+      "定位最高优先级来源并给出最终值"
+    ],
+    "triggers": [
+      "需要判断某设置项最终取值来源",
+      "排查配置未生效问题",
+      "确认命令行/Spider/项目设置之间的覆盖关系"
+    ],
+    "workflow_steps": [
+      "确认待解析的设置项名称",
+      "从命令行设置开始逐层检查是否定义该设置项",
+      "检查 Spider 设置、项目 settings.py、插件设置",
+      "检查命令特定默认设置（default_settings 属性）",
+      "回退到全局默认设置（scrapy.settings.default_settings）",
+      "确定最高优先级来源并给出最终生效值"
+    ],
+    "constraints": [
+      "优先级顺序固定为：命令行 > Spider > 项目 > 插件 > 命令默认 > 全局默认",
+      "需注意 startproject 生成的 settings.py 会覆盖部分全局默认值"
+    ],
+    "cautions": [
+      "仅依据设置来源层级判定，不推断与优先级无关的爬虫逻辑"
+    ],
+    "output_contract": [
+      "给出配置项生效来源层级与最终值的判定"
+    ],
+    "examples": [
+      {
+        "input": "某设置项在项目 settings.py 与命令行中均有定义，需要确认最终值",
+        "output": "命令行设置优先级高于项目设置，最终生效值为命令行指定的值",
+        "notes": "命令行位于优先级最高层"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "settings",
+      "配置优先级",
+      "配置管理"
+    ],
+    "support_ids": [
+      "3136c6b8-b4f0-59cb-896d-80966cd12080"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "8603b105-8b36-55f3-b4c4-d9034b5118fa"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|确定 scrapy 配置项的最终生效来源与优先级|scrapy|配置管理|优先级解析|配置加载|scrapy 设置优先级解析"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "4d842bed-a929-569a-b859-1746e9e79ecd",
+    "name": "Scrapy 设置对象引用规范",
+    "description": "说明在 Scrapy 设置中引用可调用对象（类或函数）的两种合法写法：导入路径字符串或对象本身，用于正确配置组件类设置。",
+    "skill_body": "当某个 Scrapy 设置项需要引用类或函数对象时，确认可采用两种合法写法之一：包含该对象导入路径的字符串，或对象本身。据此判断并确定该设置项的写法，避免对普通标量值套用此规范。\n\n## Objective\n\n正确指定设置中引用的类或函数对象\n## Applicable Signals\n\n- 设置项需要引用类或函数对象\n- 需要判断用字符串导入路径还是直接对象\n\n## Contraindications\n\n- 设置项为普通标量值（数字、布尔、字符串常量）\n\n## Intervention Moves\n\n- 确认该设置项引用的是可调用对象（类或函数）\n- 选择写法：使用包含导入路径的字符串，或直接使用对象本身\n\n## Workflow Steps\n\n- 判断设置项是否引用类或函数对象\n- 若引用对象，则采用导入路径字符串或对象本身两种合法写法之一\n- 若为普通标量值，则不适用本规范\n\n## Constraints\n\n- 仅适用于引用可调用对象的设置项\n- 两种写法均为合法，需择一使用\n\n## Cautions\n\n- 普通标量值设置不适用此引用规范\n\n## Output Contract\n\n- 确定该设置项采用导入路径字符串或对象本身的合法写法",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确指定设置中引用的类或函数对象",
+    "domain": "scrapy",
+    "task_family": "settings_configuration",
+    "method_family": "object_reference_specification",
+    "stage": "configuration",
+    "applicable_signals": [
+      "设置项需要引用类或函数对象",
+      "需要判断用字符串导入路径还是直接对象"
+    ],
+    "contraindications": [
+      "设置项为普通标量值（数字、布尔、字符串常量）"
+    ],
+    "intervention_moves": [
+      "确认该设置项引用的是可调用对象（类或函数）",
+      "选择写法：使用包含导入路径的字符串，或直接使用对象本身"
+    ],
+    "triggers": [
+      "设置项需要引用类或函数对象",
+      "需要判断用字符串导入路径还是直接对象"
+    ],
+    "workflow_steps": [
+      "判断设置项是否引用类或函数对象",
+      "若引用对象，则采用导入路径字符串或对象本身两种合法写法之一",
+      "若为普通标量值，则不适用本规范"
+    ],
+    "constraints": [
+      "仅适用于引用可调用对象的设置项",
+      "两种写法均为合法，需择一使用"
+    ],
+    "cautions": [
+      "普通标量值设置不适用此引用规范"
+    ],
+    "output_contract": [
+      "确定该设置项采用导入路径字符串或对象本身的合法写法"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "settings",
+      "object-reference",
+      "import-path"
+    ],
+    "support_ids": [
+      "b7df56f0-cd1a-5598-8e40-780d843306f6"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "f7dc190c-5e2d-5085-bebf-75c5e9e3a31e"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确指定设置中引用的类或函数对象|scrapy|settings_configuration|object_reference_specification|configuration|scrapy 设置对象引用规范"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "a054e427-3bdc-5c9b-8e51-27e9d231a535",
+    "name": "Scrapy 预爬虫设置生命周期分组",
+    "description": "在安装 reactor 和启动 reactor 之前，按生命周期阶段正确分组预爬虫设置（ASYNCIO_EVENT_LOOP、TWISTED_REACTOR、DNS_RESOLVER 及相关 DNS 设置、REACTOR_THREADPOOL_MAXSIZE），用于需要正确初始化事件循环与 reactor 的爬虫启动场景。",
+    "skill_body": "当需要自定义事件循环或 reactor 类型、调整 DNS 解析器或线程池大小、或排查 reactor 相关配置问题时，使用本参考规则。将预爬虫设置按两个阶段分组：安装期（ASYNCIO_EVENT_LOOP、TWISTED_REACTOR，在安装 reactor 时生效）与启动期（DNS_RESOLVER 及其组件设置如 DNSCACHE_ENABLED、DNSCACHE_SIZE、DNS_TIMEOUT，以及 REACTOR_THREADPOOL_MAXSIZE，在启动 reactor 时生效）。标注使用 AsyncCrawlerProcess 时不可按 spider 覆盖的项。\n\n## Objective\n\n确保预爬虫设置在正确的生命周期阶段被应用，避免 reactor 安装或启动时配置失效。\n## Applicable Signals\n\n- 需要自定义事件循环或 reactor 类型\n- 需要调整 DNS 解析器或线程池大小\n- 爬虫启动前出现 reactor 相关配置问题\n\n## Contraindications\n\n- 使用 AsyncCrawlerProcess 时试图按 spider 设置 ASYNCIO_EVENT_LOOP 或 TWISTED_REACTOR\n- 运行期动态修改已应用的 reactor 设置\n\n## Intervention Moves\n\n- 将 ASYNCIO_EVENT_LOOP 与 TWISTED_REACTOR 归入安装期设置\n- 将 DNS_RESOLVER 及其组件设置（DNSCACHE_ENABLED、DNSCACHE_SIZE、DNS_TIMEOUT）与 REACTOR_THREADPOOL_MAXSIZE 归入启动期设置\n- 标注使用 AsyncCrawlerProcess 时不可按 spider 覆盖的项\n\n## Workflow Steps\n\n- 识别需要配置的预爬虫设置项\n- 按安装期与启动期对设置分组\n- 标注不可按 spider 覆盖的项（AsyncCrawlerProcess 场景下的 ASYNCIO_EVENT_LOOP 与 TWISTED_REACTOR）\n- 输出分组清单供启动配置使用\n\n## Constraints\n\n- ASYNCIO_EVENT_LOOP 与 TWISTED_REACTOR 在安装 reactor 时生效\n- 其余预爬虫设置在启动 reactor 时生效\n- 使用 AsyncCrawlerProcess 时 ASYNCIO_EVENT_LOOP 不可按 spider 设置，TWISTED_REACTOR 被忽略\n\n## Cautions\n\n- 运行期修改已应用的 reactor 设置不会生效\n\n## Output Contract\n\n- 一份按安装期/启动期正确分组的预爬虫设置清单，并标注不可按 spider 覆盖的项。",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "确保预爬虫设置在正确的生命周期阶段被应用，避免 reactor 安装或启动时配置失效。",
+    "domain": "scrapy",
+    "task_family": "settings_configuration",
+    "method_family": "pre_crawler_settings",
+    "stage": "pre_crawl",
+    "applicable_signals": [
+      "需要自定义事件循环或 reactor 类型",
+      "需要调整 DNS 解析器或线程池大小",
+      "爬虫启动前出现 reactor 相关配置问题"
+    ],
+    "contraindications": [
+      "使用 AsyncCrawlerProcess 时试图按 spider 设置 ASYNCIO_EVENT_LOOP 或 TWISTED_REACTOR",
+      "运行期动态修改已应用的 reactor 设置"
+    ],
+    "intervention_moves": [
+      "将 ASYNCIO_EVENT_LOOP 与 TWISTED_REACTOR 归入安装期设置",
+      "将 DNS_RESOLVER 及其组件设置（DNSCACHE_ENABLED、DNSCACHE_SIZE、DNS_TIMEOUT）与 REACTOR_THREADPOOL_MAXSIZE 归入启动期设置",
+      "标注使用 AsyncCrawlerProcess 时不可按 spider 覆盖的项"
+    ],
+    "triggers": [
+      "需要自定义事件循环或 reactor 类型",
+      "需要调整 DNS 解析器或线程池大小",
+      "爬虫启动前出现 reactor 相关配置问题"
+    ],
+    "workflow_steps": [
+      "识别需要配置的预爬虫设置项",
+      "按安装期与启动期对设置分组",
+      "标注不可按 spider 覆盖的项（AsyncCrawlerProcess 场景下的 ASYNCIO_EVENT_LOOP 与 TWISTED_REACTOR）",
+      "输出分组清单供启动配置使用"
+    ],
+    "constraints": [
+      "ASYNCIO_EVENT_LOOP 与 TWISTED_REACTOR 在安装 reactor 时生效",
+      "其余预爬虫设置在启动 reactor 时生效",
+      "使用 AsyncCrawlerProcess 时 ASYNCIO_EVENT_LOOP 不可按 spider 设置，TWISTED_REACTOR 被忽略"
+    ],
+    "cautions": [
+      "运行期修改已应用的 reactor 设置不会生效"
+    ],
+    "output_contract": [
+      "一份按安装期/启动期正确分组的预爬虫设置清单，并标注不可按 spider 覆盖的项。"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "settings",
+      "reactor",
+      "pre-crawler",
+      "dns"
+    ],
+    "support_ids": [
+      "6800b01c-b717-509d-85ce-be1bcaab0a98"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "141b6e80-5f27-5d0d-8bd7-c041099c7739"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.72,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|确保预爬虫设置在正确的生命周期阶段被应用，避免 reactor 安装或启动时配置失效。|scrapy|settings_configuration|pre_crawler_settings|pre_crawl|scrapy 预爬虫设置生命周期分组"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  }
+]
