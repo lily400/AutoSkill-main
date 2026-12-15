@@ -8,6 +8,7 @@ from xml.etree import ElementTree
 
 from common import (BATCH, CHECKPOINT, MANIFEST, STRATA, csv_file, digest, frozen_batch,
                     md, put, read, require, stamp, within)
+from asset_paths import generation_for_reporting
 from upstream import CONTRACT, OBSERVED_TOKENS, REQUESTS, no_generated_skills, run_dir
 from downstream import BATCH_SCOPE, SCOPE
 
@@ -15,7 +16,7 @@ def upstream_results(work, batch):
     rows = []
     for task in batch["tasks"]:
         for version in task["generation_runs"]:
-            target = run_dir(work, task, version)
+            target = generation_for_reporting(work, task, version, run_dir(work, task, version))
             run_id = target.name
             status = read(target / "status.json")["state"]
             plan = read(target / "bank_build.v2.json")
@@ -23,7 +24,7 @@ def upstream_results(work, batch):
                    "profile_id": plan["profile"]["profile_id"], "source_ids": ",".join(i["source_id"] for i in plan["input_files"]),
                    "doc_count": len(plan["input_files"]), "doc_chars": sum(i["chars"] for i in plan["input_files"]),
                    "doc_tokens_proxy": sum(i["tokens_proxy"] for i in plan["input_files"]), "status": "NOT_RUN",
-                   "input_manifest": plan["input_manifest"]["path"], "run_path": str(target),
+                   "input_manifest": str(target / "input_manifest.json"), "run_path": str(target),
                    "durable_reservations": len(list((target / "wire").glob("*.json")))}
             if status != "PREPARED":
                 row["status"] = "NO_GENERATED_SKILLS" if status == "FAILED" and no_generated_skills(target) else status
