@@ -1,0 +1,76 @@
+# 修复说明：兼容源文明确的mass/mass_kg键名差异，冲突或缺失时硬停
+--- A/b213/537376d6-a18e-5610-816c-fc4ffbfe2e83/SKILL.md
++++ B/b213/537376d6-a18e-5610-816c-fc4ffbfe2e83/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "537376d6-a18e-5610-816c-fc4ffbfe2e83"
+ name: "仓储放置请求质量字段硬停校验"
+-description: "在启动任何放置计算或路由步骤前，对放置请求包执行前置校验，检查 product_specs.mass 是否存在且非空；若质量缺失或为空则立即返回 ERROR_MISSING_MASS 并终止流程，若有效则放行进入后续放置流程。"
++description: "在启动任何放置计算或路由步骤前，对放置请求包执行前置校验，检查产品质量字段是否存在且非空。源文系统上下文将字段称为product_specs.mass，而本批请求包实际同时使用mass与mass_kg两种明确带单位/不带单位的键名；若仅存在mass_kg且数值有效，可将其识别为kg质量值并记录键名映射；若两键同时存在但数值冲突、单位不明或两者均缺失/为空，立即返回ERROR_MISSING_MASS或SCHEMA_CONFLICT并终止。不得从尺寸、承重或其他字段推算质量。"
+ version: "0.1.0"
+ tags:
+   - "输入校验"
+@@ -15,11 +15,11 @@
+ 
+ # 仓储放置请求质量字段硬停校验
+ 
+-在启动任何放置计算或路由步骤前，对放置请求包执行前置校验，检查 product_specs.mass 是否存在且非空；若质量缺失或为空则立即返回 ERROR_MISSING_MASS 并终止流程，若有效则放行进入后续放置流程。
++在启动任何放置计算或路由步骤前，对放置请求包执行前置校验，检查产品质量字段是否存在且非空。源文系统上下文将字段称为product_specs.mass，而本批请求包实际同时使用mass与mass_kg两种明确带单位/不带单位的键名；若仅存在mass_kg且数值有效，可将其识别为kg质量值并记录键名映射；若两键同时存在但数值冲突、单位不明或两者均缺失/为空，立即返回ERROR_MISSING_MASS或SCHEMA_CONFLICT并终止。不得从尺寸、承重或其他字段推算质量。
+ 
+ ## Prompt
+ 
+-收到放置请求包后，先执行前置校验：检查 product_specs.mass 是否存在且非空。若质量缺失或为空，立即返回 ERROR_MISSING_MASS 并终止流程，不得进入任何物理计算或后续路由步骤。若质量字段有效，则确认放行，交由后续放置流程处理。
++收到放置请求包后，先执行前置校验：检查product_specs.mass；若该键缺失，继续检查明确表示kg单位的product_specs.mass_kg。只有一个有效、单位明确的质量值才可放行，并在记录中注明原始键名。若两者冲突、单位不明或均缺失/为空，立即硬停，不得进入物理计算或后续路由。不得从其他参数推算质量。
+ 
+ ## Objective
+ 
+@@ -27,7 +27,7 @@
+ ## Applicable Signals
+ 
+ - 放置请求包已到达且尚未开始任何放置计算
+-- product_specs.mass 为 NULL 或缺失
++- product_specs.mass 或明确以kg为单位的 product_specs.mass_kg 为 NULL、缺失或两者冲突
+ 
+ ## Contraindications
+ 
+@@ -36,22 +36,23 @@
+ 
+ ## Intervention Moves
+ 
+-- 读取 product_specs.mass 字段
+-- 若缺失或为空则返回 ERROR_MISSING_MASS 并终止流程
+-- 若有效则确认放行进入后续流程
++- 读取product_specs.mass；若不存在，检查是否存在明确以kg为单位的product_specs.mass_kg。
++- 若两个字段均缺失/为空，返回ERROR_MISSING_MASS并终止。
++- 若两个字段同时存在但数值或单位冲突，返回SCHEMA_CONFLICT并终止。
++- 若仅有一个有效、单位明确的质量值，记录字段映射并放行。
+ 
+ ## Workflow Steps
+ 
+ - 接收放置请求包
+-- 检查 product_specs.mass 是否存在且非空
+-- 若缺失或为空，返回 ERROR_MISSING_MASS 并立即终止流程
+-- 若有效，确认放行并交由后续放置流程
++- 检查 product_specs.mass；若缺失，继续检查明确以 kg 为单位的 product_specs.mass_kg
++- 若两者均缺失或为空，返回 ERROR_MISSING_MASS 并立即终止流程；若两者同时存在且冲突或单位不明，返回 SCHEMA_CONFLICT 并立即终止流程
++- 若仅有一个有效且单位明确的质量值，记录字段映射后放行至后续放置流程
+ 
+ ## Constraints
+ 
+ - 该校验必须先于所有放置计算与路由步骤执行
+-- 不得对缺失质量的对象进行任何物理计算
+-- 数据缺失时不得猜测，必须停止流程
++- 不得对缺失或冲突质量的对象进行任何物理计算。
++- 仅允许识别源文请求包中明确的mass_kg键，不得从其他字段猜测或换算质量。
+ 
+ ## Cautions
+ 
+@@ -60,7 +61,7 @@
+ 
+ ## Output Contract
+ 
+-- 返回 ERROR_MISSING_MASS 并终止流程，或确认质量字段有效后放行
++- 返回 ERROR_MISSING_MASS 或 SCHEMA_CONFLICT 并终止流程，或记录 mass/mass_kg 映射确认质量字段有效后放行
+ 
+ ## Triggers
+ 

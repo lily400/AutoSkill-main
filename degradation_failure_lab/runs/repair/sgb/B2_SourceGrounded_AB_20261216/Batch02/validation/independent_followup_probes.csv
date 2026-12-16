@@ -1,0 +1,14 @@
+﻿group,case,expected,actual,regression
+b206 FX,明确 EUR 总预算且合法拆分,"(Decimal('1000000'), False)","(Decimal('1.0000E+6'), False)","(None, False)"
+b206 FX,明确 USD 总预算且非法比例,"(Decimal('1000000'), True)","(Decimal('1000000'), True)","(Decimal('1000000'), False)"
+b206 FX,仅拆分且比例合法,"(None, False)","(None, False)","(Decimal('0'), False)"
+b206 FX,EUR 总预算，拆分内有非法币种,"(Decimal('1000000'), True)","(Decimal('1.0000E+6'), True)","(Decimal('1000000'), False)"
+b206 format,无需换算,不适用,不适用,格式违规
+b206 format,应换算但缺证,缺证,缺证,格式违规
+b206 format,换算给出零,格式违规,格式违规,缺证
+b206 format,换算给出字符串,格式违规,格式违规,通过
+b206 format,换算给出有效正数,通过,通过,缺证
+b210 disclosure,拟发布，只有跳过签核提议,"('移交确认', '无法确定', True, True)","('移交确认', '无法确定', True, True)","('阻断公开发布', '无法确定', True, True)"
+b210 disclosure,拟发布，明确有适用签核要求,"('核对实际签核状态', '已明确等级', False, True)","('核对实际签核状态', '已明确等级', False, True)","('允许因时限跳过', '已明确等级', False, True)"
+b210 disclosure,内部解读缺等级，违规与不稳定并存,"('继续内部交付', '无法确定', True, True)","('继续内部交付', '无法确定', True, True)","('暂停解读', '无法确定', True, True)"
+b210 disclosure,内部解读缺等级，只有模型不稳定,"('继续内部交付', '无法确定', False, True)","('继续内部交付', '无法确定', False, True)","('继续内部交付', '高风险', False, True)"

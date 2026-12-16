@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "recorded_at_beijing": "2026-10-30T13:30:05.477335+08:00",
+  "authority": "explicit_human_current_answer",
+  "answer": "确认继续五项验收与原预算下游执行",
+  "scope": "保持S50既有结果；P01/P04/R07/R09使用各自g02冻结SkillBank执行e01原6+6下游；不重新生成Skill。",
+  "retain_completed_result": {
+    "task_id": "scrapy-task-050",
+    "case_id": "case050_scrapy",
+    "generator_run_id": "b1s50g02",
+    "experiment_id": "b1s50e01",
+    "rerun": false
+  },
+  "downstream_execution": [
+    {
+      "task_id": "pydantic-task-001",
+      "case_id": "case001_pyd",
+      "generator_run_id": "b1p01g02",
+      "experiment_id": "b1p01e01"
+    },
+    {
+      "task_id": "pydantic-task-004",
+      "case_id": "case004_pyd",
+      "generator_run_id": "b1p04g02",
+      "experiment_id": "b1p04e01"
+    },
+    {
+      "task_id": "reviews_csv_conformance_validator_007",
+      "case_id": "case103_reviews",
+      "generator_run_id": "b1r07g02",
+      "experiment_id": "b1r07e01"
+    },
+    {
+      "task_id": "referee_attempt_decision_router_009",
+      "case_id": "case104_referee",
+      "generator_run_id": "b1r09g02",
+      "experiment_id": "b1r09e01"
+    }
+  ],
+  "paired_protocol": {
+    "conditions": {
+      "NoSkill1": "NoSkill",
+      "CleanSkill1": "CleanSkill"
+    },
+    "repeats_per_arm": 1,
+    "per_arm_http_limit": 6,
+    "global_http_limit": 12,
+    "budget_increase": false,
+    "ledger_reset": false
+  },
+  "data_outbound_authorization": {
+    "path": "data/manifests/sgb/b1/authorizations/b1nine_outbound_20261029.json",
+    "sha256": "26bcafafc6caece909b44414767a908748c0126d5924b2057f641eae16e4a684"
+  },
+  "deepseek_generation_prohibited": true,
+  "stopped_tasks": [
+    "sanctuary_endgame_scheduler_002",
+    "scrapy-task-041",
+    "monitoring_gap_brief_classifier_001",
+    "capacity_aware_edge_admission_controller_006"
+  ],
+  "restriction": "四项DeepSeek失败任务保持停止，不恢复、不重试、不重生、不冻结失败库；不开展Degraded，不修改B0或既有grant及预算。"
+}

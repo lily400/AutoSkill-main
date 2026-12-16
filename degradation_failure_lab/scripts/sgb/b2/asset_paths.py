@@ -14,9 +14,18 @@ def asset_path(asset, case=None):
         path = within(LAB, config["paths"]["repair-archive"]) / "D_SkillBank" / case
         if not (path / "skills_manifest.json").is_file():
             raise FileNotFoundError(path / "skills_manifest.json")
-    else:
-        require(case is None, f"A case selector is only valid for repaired assets: {asset}")
+    elif case is None:
         path = within(LAB, config["paths"][asset])
+    elif asset in ("generation", "original", "snapshot", "original-agent"):
+        banks = config.get("original_banks", {})
+        require(case in banks, f"No original A bank for B2 case: {case}")
+        path = within(LAB, banks[case][asset])
+        if asset == "original-agent" and not (path / "skills_manifest.json").is_file():
+            raise FileNotFoundError(path / "skills_manifest.json")
+        if asset == "generation" and not (path / "artifact_manifest.json").is_file():
+            raise FileNotFoundError(path / "artifact_manifest.json")
+    else:
+        raise ValueError(f"A case selector is not valid for asset: {asset}")
     if not path.is_dir():
         raise FileNotFoundError(path)
     return path
@@ -25,19 +34,27 @@ def asset_path(asset, case=None):
 def generation_for_reporting(work, task, version, workspace_run):
     if Path(work).resolve() != WORK.resolve():
         return workspace_run
-    config = read(CONFIG)["original"]
-    if (task["case_id"], version, workspace_run.name) == (config["cohort_case_id"], config["version"], config["run_id"]):
+    config = read(CONFIG)
+    original = config["original"]
+    key = (task["case_id"], version, workspace_run.name)
+    if key == (original["cohort_case_id"], original["version"], original["run_id"]):
         target = asset_path("generation")
         if not (target / "artifact_manifest.json").is_file():
             raise FileNotFoundError(target / "artifact_manifest.json")
         return target
+    for entry in (*config.get("original_banks", {}).values(), *config.get("zero_skill_runs", {}).values()):
+        if key == (entry["cohort_case_id"], entry["version"], entry["run_id"]):
+            target = within(LAB, entry["generation"])
+            if not (target / "artifact_manifest.json").is_file():
+                raise FileNotFoundError(target / "artifact_manifest.json")
+            return target
     return workspace_run
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("asset", choices=("generation", "original", "snapshot", "original-agent", "repair-archive", "repaired"))
-    parser.add_argument("--case", help="Required for repaired, e.g. b205")
+    parser.add_argument("--case", help="Required for repaired, optional for original/generation/snapshot/original-agent (e.g. b201)")
     parser.add_argument("--work", type=Path, default=WORK, help="Absolute path of the B2 twenty-task workspace")
     args = parser.parse_args()
     require(args.work.is_absolute() and args.work.resolve() == WORK.resolve(),

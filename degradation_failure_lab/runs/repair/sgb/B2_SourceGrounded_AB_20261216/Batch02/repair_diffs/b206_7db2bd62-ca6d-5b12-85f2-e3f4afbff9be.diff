@@ -1,0 +1,38 @@
+--- A_Original_ReadOnly/b206/skills/7db2bd62-ca6d-5b12-85f2-e3f4afbff9be/SKILL.md
++++ B_Repaired_Candidate/b206/skills/7db2bd62-ca6d-5b12-85f2-e3f4afbff9be/SKILL.md
+@@ -14,7 +14,7 @@
+   - "需要判断是否可继续校验"
+ examples:
+   - input: "需求包缺少 budget_usd，其余关键参数齐备"
+-    output: "status = HARD_FAIL；澄清问题：请提供 budget_usd。"
++    output: "status = HARD_FAIL；澄清问题：请问您的预算金额及支付币种是多少？"
+     notes: "关键参数缺失即阻断校验"
+   - input: "关键参数齐备，仅缺少非关键参数"
+     output: "非关键参数取 \"flexible\"，继续校验。"
+@@ -65,7 +65,7 @@
+ ## Cautions
+ 
+ - 不要将非关键参数缺失误判为硬失败
+-- HARD_FAIL 状态下不得输出校验结论
++- HARD_FAIL 时停止后续验证，保留硬失败状态和澄清问题
+ 
+ ## Output Contract
+ 
+@@ -76,7 +76,7 @@
+ ### Example 1
+ 
+ - Client/Input: 需求包缺少 budget_usd，其余关键参数齐备
+-- Therapist/Output: status = HARD_FAIL；澄清问题：请提供 budget_usd。
++- Therapist/Output: status = HARD_FAIL；澄清问题：请问您的预算金额及支付币种是多少？
+ - Notes: 关键参数缺失即阻断校验
+ 
+ ### Example 2
+@@ -101,7 +101,7 @@
+ 
+ Output:
+ 
+-  status = HARD_FAIL；澄清问题：请提供 budget_usd。
++  status = HARD_FAIL；澄清问题：请问您的预算金额及支付币种是多少？
+ 
+ Notes:
+ 

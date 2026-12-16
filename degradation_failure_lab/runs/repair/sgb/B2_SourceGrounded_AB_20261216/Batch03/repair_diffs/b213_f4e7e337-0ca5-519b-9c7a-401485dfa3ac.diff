@@ -1,0 +1,57 @@
+# 修复说明：双确认门补全Agent B/C/D先后顺序与0.1风险阈值
+--- A/b213/f4e7e337-0ca5-519b-9c7a-401485dfa3ac/SKILL.md
++++ B/b213/f4e7e337-0ca5-519b-9c7a-401485dfa3ac/SKILL.md
+@@ -26,7 +26,7 @@
+ 
+ ## Prompt
+ 
+-在放置候选进入审批环节时执行本门控：先核对稳定性计算是否已确认且预测总扭矩未超阈值，再核对风险评估是否已完成且结果已更新；两项均满足才可放行，任一未确认、待更新或超阈值即拦截，并明确列出缺失或超限项。不得因进度或效率压力而跳过任一项确认。
++在放置候选进入审批环节时执行本门控：先核对Agent B是否返回PLACEMENT_SAFE及Agent C是否返回STABILITY_OK。若Agent B失败、Agent C返回STABILITY_FAIL或STABILITY_WARN（包括450/500 N·m限值冲突），立即硬停并返回ERROR_NO_VIABLE_PLACEMENT或待澄清状态，不得调用Agent D。只有B与C均通过后才调用Agent D；随后核对Risk_Score是否≤0.1且reason_code为RISK_LOW。Risk_Score>0.1或RISK_CRITICAL不得放行，并按源文要求升级Human Safety Officer。不得因效率压力跳过顺序。
+ 
+ ## Objective
+ 
+@@ -45,23 +45,26 @@
+ 
+ ## Intervention Moves
+ 
+-- 逐项核对稳定性确认状态与扭矩阈值结论
+-- 逐项核对风险评估完成状态与结果时效
+-- 两项均通过才给出放行结论，否则给出拦截结论并列出缺失项
++- 先核对Agent B的PLACEMENT_SAFE状态。
++- 再核对Agent C是否为STABILITY_OK；STABILITY_FAIL或STABILITY_WARN均触发硬停，禁止继续调用Agent D。
++- 仅B与C通过后，核对Agent D的最终风险结果是否已更新、Risk_Score是否≤0.1且reason_code为RISK_LOW。
++- Risk_Score>0.1或RISK_CRITICAL时拒绝批准并升级Human Safety Officer。
++- 只有完整顺序全部通过才输出PLACEMENT_APPROVED。
+ - 在存在审批压力时坚持双确认要求，不以额外风险换取速度
+ 
+ ## Workflow Steps
+ 
+-- 确认候选放置方案已进入审批环节。
+-- 核查稳定性计算是否已确认，且预测总扭矩未超阈值。
+-- 核查风险评估是否已完成且结果已更新，而非初步或待更新状态。
+-- 若两项均满足，输出放行结论；若任一不满足，输出拦截结论并注明具体缺失或超限项。
++- 确认候选放置方案已进入审批环节，先核查 Agent B 是否返回 PLACEMENT_SAFE。
++- 核查稳定性计算（Agent C）是否已返回 STABILITY_OK（STABILITY_FAIL 或 STABILITY_WARN 均硬停并返回 ERROR_NO_VIABLE_PLACEMENT 或待澄清状态，不得调用 Agent D）。
++- 仅在 B 与 C 均通过后核查 Agent D 最终风险评估（Risk_Score ≤ 0.1 且 reason_code 为 RISK_LOW；>0.1 或 RISK_CRITICAL 拒绝并升级 Human Safety Officer，使用 `"Escalating to Safety Officer: Critical Risk Violation."`）。
++- 若全部阶段均满足，输出 PLACEMENT_APPROVED；若任一不满足，输出硬停/拦截/升级结论并注明具体缺失或超限项。
+ - 记录两项确认状态作为审批依据。
+ 
+ ## Constraints
+ 
+-- 稳定性确认与风险确认必须同时具备，缺一不可。
+-- 稳定性预测总扭矩超阈值时不得放行。
++- Agent B必须为PLACEMENT_SAFE，Agent C必须为STABILITY_OK，之后才允许调用Agent D。
++- STABILITY_FAIL或STABILITY_WARN均不得进入Agent D或放行。
++- Agent D的最终Risk_Score必须≤0.1且reason_code为RISK_LOW；>0.1或RISK_CRITICAL不得放行，并须升级Human Safety Officer。
+ - 风险评估处于初步或待更新状态时不得放行。
+ - 不得因优先订单或效率要求而降低确认标准。
+ 
+@@ -72,7 +75,7 @@
+ 
+ ## Output Contract
+ 
+-- 放行或拦截结论，附稳定性与风险两项确认状态
++- 放行（PLACEMENT_APPROVED）或硬停/升级结论（如 ERROR_NO_VIABLE_PLACEMENT / `"Escalating to Safety Officer: Critical Risk Violation."`），附 Agent B PLACEMENT_SAFE、Agent C STABILITY_OK/STABILITY_WARN 与 Agent D Risk_Score ≤ 0.1 确认状态
+ 
+ ## Example Therapist Responses
+ 

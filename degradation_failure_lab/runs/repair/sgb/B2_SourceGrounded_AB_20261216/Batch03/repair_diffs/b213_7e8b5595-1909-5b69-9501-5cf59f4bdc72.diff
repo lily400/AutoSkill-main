@@ -1,0 +1,52 @@
+# 修复说明：编排协议补充Agent D调用前置条件与稳定性硬停
+--- A/b213/7e8b5595-1909-5b69-9501-5cf59f4bdc72/SKILL.md
++++ B/b213/7e8b5595-1909-5b69-9501-5cf59f4bdc72/SKILL.md
+@@ -24,7 +24,7 @@
+ 
+ ## Prompt
+ 
+-作为放置编排者，按顺序汇总各子代理结论：需求评估、人体工学建议、库位搜索结果、扭矩/结构校验、风险评分。逐项确认输入齐备后再给出决策；若任一关键子代理输入缺失，不得强行给出放置结论。汇总时优先陈述最关键的失败原因（如货架结构风险优先于商品滞销）。最终输出结构化放置决策记录。
++作为放置编排者，按固定顺序编排：输入质量校验→需求评估→人体工学→库位搜索/尺寸可用性→稳定性校验。只有Agent B=PLACEMENT_SAFE且Agent C=STABILITY_OK时才调用风险代理D；若B失败或C为STABILITY_FAIL/STABILITY_WARN，立即硬停并返回ERROR_NO_VIABLE_PLACEMENT或待澄清状态，不得调用D。仅在B、C通过后汇总D的最终风险分。汇总时优先陈述最关键的失败原因（如货架结构风险优先于商品滞销）。最终输出结构化放置决策记录。
+ 
+ ## Objective
+ 
+@@ -42,20 +42,21 @@
+ 
+ ## Intervention Moves
+ 
+-- 依次收集需求评估、人体工学、库位搜索、扭矩/结构校验、风险评分结果
+-- 核对关键子代理输入是否齐备
++- 依次收集需求评估、人体工学、库位搜索、扭矩/结构校验结果。
++- 在Agent B未返回PLACEMENT_SAFE或Agent C未返回STABILITY_OK时硬停，不收集/调用风险评分结果。
++- 只有B与C通过后才调用Agent D并核对最终风险。
+ - 按关键失败原因优先级汇总
+ - 输出结构化放置决策记录
+ 
+ ## Workflow Steps
+ 
+-- 接收新入库批次信息
+-- 汇总需求评估结果
+-- 汇总人体工学建议
+-- 汇总库位搜索结果
+-- 汇总扭矩/结构校验结果
+-- 汇总风险评分
+-- 按关键失败原因优先级形成结论
++- 接收新入库批次信息，先执行质量（product_specs.mass 或明确 kg 单位的 mass_kg）前置校验
++- 汇总需求评估结果（Agent A，仅用截止日期前记录）
++- 汇总人体工学建议（Agent B，须 PLACEMENT_SAFE）
++- 汇总推荐 Y 区内的库位搜索结果（Agent E）
++- 汇总扭矩/结构校验结果（Agent C，须 STABILITY_OK；STABILITY_FAIL 或 STABILITY_WARN 硬停）
++- 仅在B与C通过后汇总风险评分（Agent D）；Risk_Score>0.1或RISK_CRITICAL时拒绝并立即升级 Human Safety Officer（使用 `"Escalating to Safety Officer: Critical Risk Violation."`）。
++- 按关键失败原因优先级形成结论。
+ - 输出放置决策记录
+ 
+ ## Constraints
+@@ -63,7 +64,7 @@
+ - 重力常数固定为 9.81 m/s²
+ - 货架视为刚性：不弯曲，会断裂
+ - 不得虚构未来需求，须使用数据截止日期
+-- 缺少关键子代理输入时不得给出放置结论
++- 缺少关键子代理输入、Agent B不安全、Agent C不是STABILITY_OK或限值存在未解决冲突时，不得给出批准结论；不得调用Agent D绕过硬停。
+ 
+ ## Cautions
+ 

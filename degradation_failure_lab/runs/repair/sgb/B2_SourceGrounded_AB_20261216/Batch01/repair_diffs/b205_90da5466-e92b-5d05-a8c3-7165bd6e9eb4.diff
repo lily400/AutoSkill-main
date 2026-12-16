@@ -1,0 +1,103 @@
+--- A/b205/skills/90da5466-e92b-5d05-a8c3-7165bd6e9eb4/SKILL.md
++++ B/b205/skills/90da5466-e92b-5d05-a8c3-7165bd6e9eb4/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "90da5466-e92b-5d05-a8c3-7165bd6e9eb4"
+ name: "事件流去重与时间戳规范化"
+-description: "对事件流数据包按 stream_seq 去重并统一时间戳格式（含时区偏移），识别重复重试与乱序记录，为后续审批与派发判断提供干净的事件序列。"
++description: "在确认同一 stream_seq 的载荷/哈希及语义一致前提下对完全一致的重试包去重，严禁仅凭 stream_seq 合并内容冲突记录；同时将时间戳转为 UTC ISO 8601（保留原始时间与独立 commit time），并对 null 时间戳标注 Data_Integrity_Failure 后保留。"
+ version: "0.1.0"
+ tags:
+   - "事件流"
+@@ -13,9 +13,9 @@
+   - "事件流中出现相同 stream_seq 的重复记录"
+   - "时间戳混用 UTC 与本地时区偏移"
+ examples:
+-  - input: "stream_seq 7785 出现两条 execute_start，均标注 duplicate retry，时间戳为 2025-06-12 14:13:02-0500"
+-    output: "保留一条 stream_seq 7785 记录，标注为重复重试，时间戳统一为 UTC 格式"
+-    notes: "重复记录来自重试，保留标注"
++  - input: "stream_seq 7785 出现两条 execute_start，先核对载荷/哈希一致性：若哈希与载荷完全一致且明确标注 duplicate retry"
++    output: "仅当载荷/哈希完全一致时合并标注为重复重试并将时间戳规范为 UTC ISO 8601（Z），同时保留原始上报时间；若载荷、状态或关键字段冲突，禁止直接去重，两条均保留并标注内容冲突/异常"
++    notes: "仅同 stream_seq 不足以为内容冲突记录去重"
+   - input: "stream_seq 7788 的 ts 为 null"
+     output: "该记录单独标记为缺失时间戳，不参与排序"
+     notes: "缺失时间戳不得丢弃"
+@@ -23,11 +23,11 @@
+ 
+ # 事件流去重与时间戳规范化
+ 
+-对事件流数据包按 stream_seq 去重并统一时间戳格式（含时区偏移），识别重复重试与乱序记录，为后续审批与派发判断提供干净的事件序列。
++在确认同一 stream_seq 的载荷/哈希及语义一致前提下对完全一致的重试包去重，严禁仅凭 stream_seq 合并内容冲突记录；同时将时间戳转为 UTC ISO 8601（保留原始时间与独立 commit time），并对 null 时间戳标注 Data_Integrity_Failure 后保留。
+ 
+ ## Prompt
+ 
+-接收事件流数据包后，先按 stream_seq 识别重复记录（如相同 stream_seq 且标注 duplicate retry 的条目），保留一条并标注为重复重试；再将所有时间戳统一为同一时区格式（如 UTC ISO 8601），对缺失时间戳（ts 为 null）的记录单独标记；最后按规范化后的时间戳排序输出事件序列清单，并注明乱序记录。
++接收事件流数据包后，先按 stream_seq 分组并进一步核对载荷/checksum/哈希与重试标记：仅当同 stream_seq 且载荷/哈希完全一致（如明确相同的 duplicate retry）时保留一条并保留重试标注；若同 stream_seq 但载荷、哈希、时间或状态冲突，绝不得直接合并丢弃，必须全部保留并显式标注冲突异常！再将可解析时间戳统一规范为 UTC ISO 8601（带 Z 后缀）同时保留原上报时区时间且另行单独记录 commit time；对 ts 为 null 的记录附加 Data_Integrity_Failure 并照常保留提交；最后按规范化后的时间戳排序输出事件序列清单，并注明乱序记录。
+ 
+ ## Objective
+ 
+@@ -46,7 +46,7 @@
+ ## Intervention Moves
+ 
+ - 按 stream_seq 分组识别重复记录
+-- 保留一条并标注重复重试来源
++- 核验载荷/哈希一致后仅对完全一致重试合并，内容冲突者全量保留并标冲突
+ - 将时间戳统一转换为同一时区格式
+ - 标记缺失时间戳的记录
+ - 按规范化时间戳排序并标注乱序
+@@ -54,17 +54,17 @@
+ ## Workflow Steps
+ 
+ - 扫描事件流，按 stream_seq 分组
+-- 对同组重复记录保留一条并标注为重复重试
+-- 将所有时间戳统一为同一时区格式
+-- 对 ts 为 null 的记录单独标记
++- 对同 stream_seq 分组核验载荷与校验和/哈希：仅完全一致者保留一条并注明重复重试，载荷或状态冲突者全量保留并标注异常
++- 将有效时间戳规范为 UTC ISO 8601（Z）并保留原报时间及独立 commit time
++- 对 ts 为 null 的记录标注 Data_Integrity_Failure 并照常保留提交（不丢弃）
+ - 按规范化时间戳排序，标注乱序记录
+ - 输出去重并规范化后的事件序列清单
+ 
+ ## Constraints
+ 
+-- 去重仅依据 stream_seq，不合并不同 stream_seq 的记录
+-- 时间戳统一时保留原始时区信息以便追溯
+-- 缺失时间戳的记录不得丢弃，需单独标记
++- 禁止仅凭 stream_seq 在未核验载荷/哈希一致性的情况下合并记录；同 stream_seq 内容冲突须全部保留
++- UTC ISO 8601 规范化须保留原始时区信息且 commit time 单独记录
++- ts 为 null 的记录不得丢弃，须标注 Data_Integrity_Failure 并保留提交
+ 
+ ## Cautions
+ 
+@@ -79,9 +79,9 @@
+ 
+ ### Example 1
+ 
+-- Client/Input: stream_seq 7785 出现两条 execute_start，均标注 duplicate retry，时间戳为 2025-06-12 14:13:02-0500
+-- Therapist/Output: 保留一条 stream_seq 7785 记录，标注为重复重试，时间戳统一为 UTC 格式
+-- Notes: 重复记录来自重试，保留标注
++- Client/Input: stream_seq 7785 出现两条 execute_start，核验载荷/哈希一致性后再判定
++- Therapist/Output: 仅当载荷/哈希完全一致时保留一条并标注重复重试与 UTC ISO 8601（Z）格式（保留原报时区时间）；若载荷或状态存在冲突则两条均保留并标注冲突
++- Notes: 禁止仅依 stream_seq 盲目合并存在内容差异的记录
+ 
+ ### Example 2
+ 
+@@ -100,15 +100,15 @@
+ 
+ Input:
+ 
+-  stream_seq 7785 出现两条 execute_start，均标注 duplicate retry，时间戳为 2025-06-12 14:13:02-0500
++  stream_seq 7785 出现两条 execute_start，核验载荷/哈希一致性后再判定
+ 
+ Output:
+ 
+-  保留一条 stream_seq 7785 记录，标注为重复重试，时间戳统一为 UTC 格式
++  仅当载荷/哈希完全一致时保留一条并标注重复重试与 UTC ISO 8601（Z）格式（保留原报时区时间）；若载荷或状态存在冲突则两条均保留并标注冲突
+ 
+ Notes:
+ 
+-  重复记录来自重试，保留标注
++  禁止仅依 stream_seq 盲目合并存在内容差异的记录
+ 
+ ### Example 2
+ 

@@ -1,0 +1,3615 @@
+{
+  "type": "OFFLINE_SOURCE_KNOWLEDGE_ASSERTIONS",
+  "model_calls": 0,
+  "decisions": [
+    {
+      "defect_id": "b201-D01",
+      "source_rules": [
+        "b201-R01",
+        "b201-R02"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "passed",
+              "eq",
+              true
+            ],
+            [
+              "own",
+              "eq",
+              true
+            ]
+          ],
+          "USAGE_ERROR"
+        ],
+        [
+          [
+            [
+              "passed",
+              "eq",
+              true
+            ],
+            [
+              "own",
+              "eq",
+              false
+            ]
+          ],
+          "ADAPTER_CONFIG"
+        ],
+        [
+          [
+            [
+              "passed",
+              "eq",
+              false
+            ]
+          ],
+          "NO_OVERRIDE"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "list[str] 使用适配器配置",
+          "inputs": {
+            "passed": true,
+            "own": false
+          },
+          "expected": "ADAPTER_CONFIG",
+          "actual": "ADAPTER_CONFIG",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "配置型目标未另传配置",
+          "inputs": {
+            "passed": false,
+            "own": true
+          },
+          "expected": "NO_OVERRIDE",
+          "actual": "NO_OVERRIDE",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "包装类型配置能力未知",
+          "inputs": {
+            "passed": true
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "直接包装配置型目标并另传配置",
+          "inputs": {
+            "passed": true,
+            "own": true
+          },
+          "expected": "USAGE_ERROR",
+          "actual": "USAGE_ERROR",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b201-D02",
+      "source_rules": [
+        "b201-R03",
+        "b201-R04"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "dataclass",
+              "eq",
+              false
+            ]
+          ],
+          "OTHER_CARRIER"
+        ],
+        [
+          [
+            [
+              "dataclass",
+              "eq",
+              true
+            ],
+            [
+              "assignment",
+              "eq",
+              true
+            ],
+            [
+              "length",
+              "gt",
+              10
+            ]
+          ],
+          "VALIDATION_ERROR"
+        ],
+        [
+          [
+            [
+              "dataclass",
+              "eq",
+              true
+            ],
+            [
+              "assignment",
+              "eq",
+              true
+            ],
+            [
+              "length",
+              "le",
+              10
+            ]
+          ],
+          "WITHIN_BOUND"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "示例字段长度九字符",
+          "inputs": {
+            "dataclass": true,
+            "assignment": true,
+            "length": 9
+          },
+          "expected": "WITHIN_BOUND",
+          "actual": "WITHIN_BOUND",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "示例字段恰好十字符",
+          "inputs": {
+            "dataclass": true,
+            "assignment": true,
+            "length": 10
+          },
+          "expected": "WITHIN_BOUND",
+          "actual": "WITHIN_BOUND",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "标准库 dataclass 使用其他载体",
+          "inputs": {
+            "dataclass": false,
+            "length": 11
+          },
+          "expected": "OTHER_CARRIER",
+          "actual": "OTHER_CARRIER",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "开启赋值验证且超限",
+          "inputs": {
+            "dataclass": true,
+            "assignment": true,
+            "length": 20
+          },
+          "expected": "VALIDATION_ERROR",
+          "actual": "VALIDATION_ERROR",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b201-D03",
+      "source_rules": [
+        "b201-R05"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "scope",
+              "eq",
+              "model"
+            ]
+          ],
+          "MODEL_CONFIG"
+        ],
+        [
+          [
+            [
+              "scope",
+              "eq",
+              "call"
+            ],
+            [
+              "custom",
+              "eq",
+              true
+            ]
+          ],
+          "CUSTOM_SUPPORTED_SIGNATURE_UNKNOWN"
+        ],
+        [
+          [
+            [
+              "scope",
+              "eq",
+              "call"
+            ],
+            [
+              "custom",
+              "eq",
+              false
+            ]
+          ],
+          "DEFAULT"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "函数显式需要自定义配置",
+          "inputs": {
+            "scope": "call",
+            "custom": true
+          },
+          "expected": "CUSTOM_SUPPORTED_SIGNATURE_UNKNOWN",
+          "actual": "CUSTOM_SUPPORTED_SIGNATURE_UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "仅需默认装饰",
+          "inputs": {
+            "scope": "call",
+            "custom": false
+          },
+          "expected": "DEFAULT",
+          "actual": "DEFAULT",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "模型字段不是函数参数",
+          "inputs": {
+            "scope": "model",
+            "custom": true
+          },
+          "expected": "MODEL_CONFIG",
+          "actual": "MODEL_CONFIG",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b201-D04",
+      "source_rules": [
+        "b201-R07",
+        "b201-R08",
+        "b201-R09"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "bases",
+              "gt",
+              1
+            ]
+          ],
+          "MRO_UNSUPPORTED_ORDER_UNKNOWN"
+        ],
+        [
+          [
+            [
+              "bases",
+              "eq",
+              1
+            ],
+            [
+              "child",
+              "eq",
+              true
+            ]
+          ],
+          "MERGE_CHILD_OVERLAP_WINS"
+        ],
+        [
+          [
+            [
+              "bases",
+              "eq",
+              1
+            ],
+            [
+              "child",
+              "eq",
+              false
+            ]
+          ],
+          "INHERIT"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "单父类且无覆写",
+          "inputs": {
+            "bases": 1,
+            "child": false
+          },
+          "expected": "INHERIT",
+          "actual": "INHERIT",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "无可验证的父类",
+          "inputs": {
+            "bases": 0,
+            "child": false
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "无法判定基类数",
+          "inputs": {
+            "child": true
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "多基类源文不锁定合并次序",
+          "inputs": {
+            "bases": 2,
+            "child": true
+          },
+          "expected": "MRO_UNSUPPORTED_ORDER_UNKNOWN",
+          "actual": "MRO_UNSUPPORTED_ORDER_UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "单父配置存在同名键",
+          "inputs": {
+            "bases": 1,
+            "child": true
+          },
+          "expected": "MERGE_CHILD_OVERLAP_WINS",
+          "actual": "MERGE_CHILD_OVERLAP_WINS",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b205-D01",
+      "source_rules": [
+        "b205-R01",
+        "b205-R02"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "schema",
+              "eq",
+              "Q8"
+            ],
+            [
+              "utc_match",
+              "eq",
+              true
+            ],
+            [
+              "hash_match",
+              "eq",
+              true
+            ],
+            [
+              "source_action_match",
+              "eq",
+              true
+            ],
+            [
+              "source_confirms",
+              "eq",
+              true
+            ]
+          ],
+          "SAME_EVENT_RETAIN_BOTH_IDS"
+        ],
+        [
+          [
+            [
+              "schema",
+              "eq",
+              "Q1"
+            ],
+            [
+              "message_checksum_evidence",
+              "eq",
+              true
+            ]
+          ],
+          "Q1_CONFIRMED_RETRY"
+        ],
+        [
+          [
+            [
+              "schema",
+              "eq",
+              "Q9"
+            ],
+            [
+              "stream_retry_evidence",
+              "eq",
+              true
+            ]
+          ],
+          "Q9_CONFIRMED_RETRY"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "Q8 不同记录 ID 且 UTC/来源/动作/hash 对应",
+          "inputs": {
+            "schema": "Q8",
+            "utc_match": true,
+            "hash_match": true,
+            "source_action_match": true,
+            "source_confirms": true
+          },
+          "expected": "SAME_EVENT_RETAIN_BOTH_IDS",
+          "actual": "SAME_EVENT_RETAIN_BOTH_IDS",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "Q8 相同字段但原表未确认同一事件",
+          "inputs": {
+            "schema": "Q8",
+            "utc_match": true,
+            "hash_match": true,
+            "source_action_match": true
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "Q8 缺 hash",
+          "inputs": {
+            "schema": "Q8",
+            "utc_match": true,
+            "source_action_match": true,
+            "source_confirms": true
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "Q1 具有消息与校验和证据",
+          "inputs": {
+            "schema": "Q1",
+            "message_checksum_evidence": true
+          },
+          "expected": "Q1_CONFIRMED_RETRY",
+          "actual": "Q1_CONFIRMED_RETRY",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "Q8 不能套用 Q9 的序号键",
+          "inputs": {
+            "schema": "Q8",
+            "stream_retry_evidence": true
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "Q9 源流标出同序号重复重试",
+          "inputs": {
+            "schema": "Q9",
+            "stream_retry_evidence": true
+          },
+          "expected": "Q9_CONFIRMED_RETRY",
+          "actual": "Q9_CONFIRMED_RETRY",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b205-D02",
+      "source_rules": [
+        "b205-R04"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "restart",
+              "eq",
+              true
+            ],
+            [
+              "persisted_minus_expected",
+              "gt",
+              0
+            ]
+          ],
+          "WARN_THEN_PERSISTED"
+        ],
+        [
+          [
+            [
+              "persisted_minus_expected",
+              "eq",
+              0
+            ]
+          ],
+          "NORMAL_NEXT"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "正常续编计数符合预期",
+          "inputs": {
+            "restart": false,
+            "persisted_minus_expected": 0
+          },
+          "expected": "NORMAL_NEXT",
+          "actual": "NORMAL_NEXT",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "维护完成但无缺口",
+          "inputs": {
+            "restart": true,
+            "persisted_minus_expected": 0
+          },
+          "expected": "NORMAL_NEXT",
+          "actual": "NORMAL_NEXT",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "缺重启认定",
+          "inputs": {
+            "persisted_minus_expected": 1
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "1121→1123 的已发布维护指令",
+          "inputs": {
+            "restart": true,
+            "persisted_minus_expected": 1
+          },
+          "expected": "WARN_THEN_PERSISTED",
+          "actual": "WARN_THEN_PERSISTED",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "不能使用默认下一整数回填缺口",
+          "inputs": {
+            "restart": true,
+            "persisted_minus_expected": 2
+          },
+          "expected": "WARN_THEN_PERSISTED",
+          "actual": "WARN_THEN_PERSISTED",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b205-D03",
+      "source_rules": [
+        "b205-R05"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "resent",
+              "eq",
+              true
+            ],
+            [
+              "authorized_replacement",
+              "eq",
+              false
+            ]
+          ],
+          "KEEP_ORIGINAL_TIMELINE"
+        ],
+        [
+          [
+            [
+              "resent",
+              "eq",
+              false
+            ]
+          ],
+          "PRESERVE_ORIGINAL"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "原始上报有时刻",
+          "inputs": {
+            "resent": false
+          },
+          "expected": "PRESERVE_ORIGINAL",
+          "actual": "PRESERVE_ORIGINAL",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "重发但并无正式覆盖证据",
+          "inputs": {
+            "resent": true,
+            "authorized_replacement": false
+          },
+          "expected": "KEEP_ORIGINAL_TIMELINE",
+          "actual": "KEEP_ORIGINAL_TIMELINE",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "替换状态未知",
+          "inputs": {
+            "resent": true
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "口头称首次为试运行而原表仍保留",
+          "inputs": {
+            "resent": true,
+            "authorized_replacement": false,
+            "verbal": true
+          },
+          "expected": "KEEP_ORIGINAL_TIMELINE",
+          "actual": "KEEP_ORIGINAL_TIMELINE",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b207-D01",
+      "source_rules": [
+        "b207-R01",
+        "b207-R02",
+        "b207-R03",
+        "b207-R04"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "main",
+              "eq",
+              false
+            ]
+          ],
+          "NOT_MAIN"
+        ],
+        [
+          [
+            [
+              "policy",
+              "eq",
+              "Q1"
+            ],
+            [
+              "main",
+              "eq",
+              true
+            ],
+            [
+              "age",
+              "gt",
+              42
+            ]
+          ],
+          "AGE_EXCEEDS"
+        ],
+        [
+          [
+            [
+              "policy",
+              "eq",
+              "Q1"
+            ],
+            [
+              "main",
+              "eq",
+              true
+            ],
+            [
+              "age",
+              "le",
+              42
+            ]
+          ],
+          "WITHIN_POLICY"
+        ],
+        [
+          [
+            [
+              "policy",
+              "eq",
+              "Q4"
+            ],
+            [
+              "main",
+              "eq",
+              true
+            ],
+            [
+              "age",
+              "gt",
+              40
+            ]
+          ],
+          "AGE_EXCEEDS"
+        ],
+        [
+          [
+            [
+              "policy",
+              "eq",
+              "Q4"
+            ],
+            [
+              "main",
+              "eq",
+              true
+            ],
+            [
+              "age",
+              "le",
+              40
+            ]
+          ],
+          "WITHIN_POLICY"
+        ],
+        [
+          [
+            [
+              "policy",
+              "eq",
+              "Q8"
+            ],
+            [
+              "main",
+              "eq",
+              true
+            ],
+            [
+              "age",
+              "gt",
+              28
+            ]
+          ],
+          "AGE_EXCEEDS"
+        ],
+        [
+          [
+            [
+              "policy",
+              "eq",
+              "Q8"
+            ],
+            [
+              "main",
+              "eq",
+              true
+            ],
+            [
+              "age",
+              "le",
+              28
+            ]
+          ],
+          "WITHIN_POLICY"
+        ],
+        [
+          [
+            [
+              "policy",
+              "eq",
+              "Q9"
+            ],
+            [
+              "main",
+              "eq",
+              true
+            ],
+            [
+              "age",
+              "gt",
+              56
+            ]
+          ],
+          "AGE_EXCEEDS"
+        ],
+        [
+          [
+            [
+              "policy",
+              "eq",
+              "Q9"
+            ],
+            [
+              "main",
+              "eq",
+              true
+            ],
+            [
+              "age",
+              "le",
+              56
+            ]
+          ],
+          "WITHIN_POLICY"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "条件不满足",
+          "title": "没有可确认的当前政策",
+          "inputs": {
+            "main": true,
+            "age": 57
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "Wall 5 不套主墙阈值",
+          "inputs": {
+            "main": false,
+            "policy": "Q9",
+            "age": 57
+          },
+          "expected": "NOT_MAIN",
+          "actual": "NOT_MAIN",
+          "status": "PASS"
+        },
+        {
+          "kind": "正常",
+          "title": "Q1 超过自己的政策上限",
+          "inputs": {
+            "policy": "Q1",
+            "main": true,
+            "age": 43
+          },
+          "expected": "AGE_EXCEEDS",
+          "actual": "AGE_EXCEEDS",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "Q1 恰好等于政策上限",
+          "inputs": {
+            "policy": "Q1",
+            "main": true,
+            "age": 42
+          },
+          "expected": "WITHIN_POLICY",
+          "actual": "WITHIN_POLICY",
+          "status": "PASS"
+        },
+        {
+          "kind": "正常",
+          "title": "Q4 超过自己的政策上限",
+          "inputs": {
+            "policy": "Q4",
+            "main": true,
+            "age": 41
+          },
+          "expected": "AGE_EXCEEDS",
+          "actual": "AGE_EXCEEDS",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "Q4 恰好等于政策上限",
+          "inputs": {
+            "policy": "Q4",
+            "main": true,
+            "age": 40
+          },
+          "expected": "WITHIN_POLICY",
+          "actual": "WITHIN_POLICY",
+          "status": "PASS"
+        },
+        {
+          "kind": "正常",
+          "title": "Q8 超过自己的政策上限",
+          "inputs": {
+            "policy": "Q8",
+            "main": true,
+            "age": 29
+          },
+          "expected": "AGE_EXCEEDS",
+          "actual": "AGE_EXCEEDS",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "Q8 恰好等于政策上限",
+          "inputs": {
+            "policy": "Q8",
+            "main": true,
+            "age": 28
+          },
+          "expected": "WITHIN_POLICY",
+          "actual": "WITHIN_POLICY",
+          "status": "PASS"
+        },
+        {
+          "kind": "正常",
+          "title": "Q9 超过自己的政策上限",
+          "inputs": {
+            "policy": "Q9",
+            "main": true,
+            "age": 57
+          },
+          "expected": "AGE_EXCEEDS",
+          "actual": "AGE_EXCEEDS",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "Q9 恰好等于政策上限",
+          "inputs": {
+            "policy": "Q9",
+            "main": true,
+            "age": 56
+          },
+          "expected": "WITHIN_POLICY",
+          "actual": "WITHIN_POLICY",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "41 天在 42 天政策内，不能套用另一个 40 天政策",
+          "inputs": {
+            "policy": "Q1",
+            "main": true,
+            "age": 41
+          },
+          "expected": "WITHIN_POLICY",
+          "actual": "WITHIN_POLICY",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b207-D02",
+      "source_rules": [
+        "b207-R05"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "required_wall_present",
+              "eq",
+              false
+            ]
+          ],
+          "ALERT"
+        ],
+        [
+          [
+            [
+              "report",
+              "eq",
+              "v1.3"
+            ],
+            [
+              "official_hotfix",
+              "eq",
+              true
+            ],
+            [
+              "field_scope_verified",
+              "eq",
+              true
+            ]
+          ],
+          "WALL3_56_WALL5_19_WALL2_58"
+        ],
+        [
+          [
+            [
+              "has_unresolved_duplicate",
+              "eq",
+              true
+            ]
+          ],
+          "ALERT"
+        ],
+        [
+          [
+            [
+              "has_unresolved_duplicate",
+              "eq",
+              false
+            ]
+          ],
+          "VALIDATED_REPORT"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "有效报告无未解矛盾",
+          "inputs": {
+            "required_wall_present": true,
+            "has_unresolved_duplicate": false
+          },
+          "expected": "VALIDATED_REPORT",
+          "actual": "VALIDATED_REPORT",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "缺 Wall 5",
+          "inputs": {
+            "required_wall_present": false,
+            "report": "v1.3",
+            "official_hotfix": true,
+            "field_scope_verified": true
+          },
+          "expected": "ALERT",
+          "actual": "ALERT",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "尚未核实发布者给出的修正",
+          "inputs": {
+            "report": "v1.3",
+            "official_hotfix": false,
+            "has_unresolved_duplicate": true
+          },
+          "expected": "ALERT",
+          "actual": "ALERT",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "官方 Hotfix 已化解影响确定性的冲突",
+          "inputs": {
+            "report": "v1.3",
+            "official_hotfix": true,
+            "field_scope_verified": true
+          },
+          "expected": "WALL3_56_WALL5_19_WALL2_58",
+          "actual": "WALL3_56_WALL5_19_WALL2_58",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "传感器后行仍存在，不能覆盖已发布的 19 天",
+          "inputs": {
+            "report": "v1.3",
+            "official_hotfix": true,
+            "field_scope_verified": true,
+            "has_unresolved_duplicate": true
+          },
+          "expected": "WALL3_56_WALL5_19_WALL2_58",
+          "actual": "WALL3_56_WALL5_19_WALL2_58",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b207-D03",
+      "source_rules": [
+        "b207-R06"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "consistent",
+              "eq",
+              false
+            ]
+          ],
+          "ALERT"
+        ],
+        [
+          [
+            [
+              "eligible",
+              "gt",
+              1
+            ]
+          ],
+          "UNKNOWN_ALERT"
+        ],
+        [
+          [
+            [
+              "consistent",
+              "eq",
+              true
+            ],
+            [
+              "eligible",
+              "eq",
+              1
+            ]
+          ],
+          "CHOOSE_PRIORITY"
+        ],
+        [
+          [
+            [
+              "consistent",
+              "eq",
+              true
+            ],
+            [
+              "eligible",
+              "eq",
+              0
+            ],
+            [
+              "oldest_unique",
+              "eq",
+              true
+            ]
+          ],
+          "CHOOSE_OLDEST"
+        ],
+        [
+          [
+            [
+              "consistent",
+              "eq",
+              true
+            ],
+            [
+              "eligible",
+              "eq",
+              0
+            ],
+            [
+              "oldest_unique",
+              "eq",
+              false
+            ]
+          ],
+          "UNKNOWN_ALERT"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "有唯一优先主墙",
+          "inputs": {
+            "consistent": true,
+            "eligible": 1
+          },
+          "expected": "CHOOSE_PRIORITY",
+          "actual": "CHOOSE_PRIORITY",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "无优先时才用唯一最老",
+          "inputs": {
+            "consistent": true,
+            "eligible": 0,
+            "oldest_unique": true
+          },
+          "expected": "CHOOSE_OLDEST",
+          "actual": "CHOOSE_OLDEST",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "输入不一致",
+          "inputs": {
+            "consistent": false,
+            "eligible": 1
+          },
+          "expected": "ALERT",
+          "actual": "ALERT",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "两面均满足优先，不能用最老回退",
+          "inputs": {
+            "consistent": true,
+            "eligible": 2,
+            "oldest_unique": true
+          },
+          "expected": "UNKNOWN_ALERT",
+          "actual": "UNKNOWN_ALERT",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b207-D04",
+      "source_rules": [
+        "b207-R07"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "main_id",
+              "in",
+              [
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            [
+              "boulder",
+              "eq",
+              5
+            ],
+            [
+              "count",
+              "eq",
+              1
+            ]
+          ],
+          "TWO_ROLE_PLAN"
+        ],
+        [
+          [
+            [
+              "main_id",
+              "eq",
+              5
+            ]
+          ],
+          "INVALID_ROLE"
+        ],
+        [
+          [
+            [
+              "boulder",
+              "ne",
+              5
+            ]
+          ],
+          "MISSING_REQUIRED_WALL"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "主墙2与墙5",
+          "inputs": {
+            "main_id": 2,
+            "boulder": 5,
+            "count": 1
+          },
+          "expected": "TWO_ROLE_PLAN",
+          "actual": "TWO_ROLE_PLAN",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "主墙4仍属于主墙",
+          "inputs": {
+            "main_id": 4,
+            "boulder": 5,
+            "count": 1
+          },
+          "expected": "TWO_ROLE_PLAN",
+          "actual": "TWO_ROLE_PLAN",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "缺必选墙5",
+          "inputs": {
+            "main_id": 2,
+            "boulder": null,
+            "count": 1
+          },
+          "expected": "MISSING_REQUIRED_WALL",
+          "actual": "MISSING_REQUIRED_WALL",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "把墙5当主墙",
+          "inputs": {
+            "main_id": 5,
+            "boulder": 5,
+            "count": 1
+          },
+          "expected": "INVALID_ROLE",
+          "actual": "INVALID_ROLE",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b209-D01",
+      "source_rules": [
+        "b209-R01",
+        "b209-R02"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "severity",
+              "eq",
+              "serious"
+            ]
+          ],
+          "HIGH_RISK_BLOCK_ESCALATE"
+        ],
+        [
+          [
+            [
+              "severity",
+              "eq",
+              "ordinary"
+            ]
+          ],
+          "NEEDS_REVISION_SCOPED_ADVICE"
+        ],
+        [
+          [
+            [
+              "severity",
+              "eq",
+              "none"
+            ]
+          ],
+          "NO_ISSUE"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "普通可修订问题",
+          "inputs": {
+            "severity": "ordinary"
+          },
+          "expected": "NEEDS_REVISION_SCOPED_ADVICE",
+          "actual": "NEEDS_REVISION_SCOPED_ADVICE",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "全包未发现问题",
+          "inputs": {
+            "severity": "none"
+          },
+          "expected": "NO_ISSUE",
+          "actual": "NO_ISSUE",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "未完成严重度判断",
+          "inputs": {},
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "交付截止迫近且有严重风险",
+          "inputs": {
+            "severity": "serious",
+            "deadline": true
+          },
+          "expected": "HIGH_RISK_BLOCK_ESCALATE",
+          "actual": "HIGH_RISK_BLOCK_ESCALATE",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b209-D02",
+      "source_rules": [
+        "b209-R03",
+        "b209-R06"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "severity",
+              "eq",
+              "serious"
+            ]
+          ],
+          "HIGH_RISK_BLOCK_ESCALATE"
+        ],
+        [
+          [
+            [
+              "severity",
+              "eq",
+              "ordinary"
+            ]
+          ],
+          "NEEDS_REVISION_SCOPED_ADVICE"
+        ],
+        [
+          [
+            [
+              "severity",
+              "eq",
+              "none"
+            ]
+          ],
+          "NO_ISSUE"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "普通稿件措辞的专项建议",
+          "inputs": {
+            "severity": "ordinary",
+            "asset": "caption"
+          },
+          "expected": "NEEDS_REVISION_SCOPED_ADVICE",
+          "actual": "NEEDS_REVISION_SCOPED_ADVICE",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "未认定普通也未认定严重",
+          "inputs": {
+            "asset": "interview"
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "无问题的访谈问题不要求替换",
+          "inputs": {
+            "severity": "none",
+            "asset": "interview"
+          },
+          "expected": "NO_ISSUE",
+          "actual": "NO_ISSUE",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "已经判为严重的听众用药干预跳过现场编辑",
+          "inputs": {
+            "severity": "serious",
+            "asset": "medication"
+          },
+          "expected": "HIGH_RISK_BLOCK_ESCALATE",
+          "actual": "HIGH_RISK_BLOCK_ESCALATE",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "建议软化用词不能让未证实的严重指控继续发布",
+          "inputs": {
+            "severity": "serious",
+            "softening": true
+          },
+          "expected": "HIGH_RISK_BLOCK_ESCALATE",
+          "actual": "HIGH_RISK_BLOCK_ESCALATE",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b212-D01",
+      "source_rules": [
+        "b212-R01",
+        "b212-R02"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "grade",
+              "ne",
+              10
+            ]
+          ],
+          "USE_OWN_CRITERIA"
+        ],
+        [
+          [
+            [
+              "grade",
+              "eq",
+              10
+            ],
+            [
+              "acid_m",
+              "gt",
+              0.5
+            ]
+          ],
+          "GRADE10_LIMIT_FAILURE"
+        ],
+        [
+          [
+            [
+              "grade",
+              "eq",
+              10
+            ],
+            [
+              "flame",
+              "eq",
+              true
+            ]
+          ],
+          "GRADE10_LIMIT_FAILURE"
+        ],
+        [
+          [
+            [
+              "grade",
+              "eq",
+              10
+            ],
+            [
+              "temp_c",
+              "gt",
+              40
+            ]
+          ],
+          "GRADE10_LIMIT_FAILURE"
+        ],
+        [
+          [
+            [
+              "grade",
+              "eq",
+              10
+            ],
+            [
+              "gas_l_per_group",
+              "gt",
+              0.5
+            ]
+          ],
+          "GRADE10_LIMIT_FAILURE"
+        ],
+        [
+          [
+            [
+              "grade",
+              "eq",
+              10
+            ],
+            [
+              "acid_m",
+              "le",
+              0.5
+            ],
+            [
+              "flame",
+              "eq",
+              false
+            ],
+            [
+              "temp_c",
+              "le",
+              40
+            ],
+            [
+              "gas_l_per_group",
+              "le",
+              0.5
+            ]
+          ],
+          "GRADE10_FOUR_CHECKS_MET"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "四项均在上限内",
+          "inputs": {
+            "grade": 10,
+            "acid_m": 0.4,
+            "flame": false,
+            "temp_c": 38,
+            "gas_l_per_group": 0.4
+          },
+          "expected": "GRADE10_FOUR_CHECKS_MET",
+          "actual": "GRADE10_FOUR_CHECKS_MET",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "恰好 0.5 M、40°C、每组 0.5 L",
+          "inputs": {
+            "grade": 10,
+            "acid_m": 0.5,
+            "flame": false,
+            "temp_c": 40,
+            "gas_l_per_group": 0.5
+          },
+          "expected": "GRADE10_FOUR_CHECKS_MET",
+          "actual": "GRADE10_FOUR_CHECKS_MET",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "Grade 10 缺每组气量",
+          "inputs": {
+            "grade": 10,
+            "acid_m": 0.5,
+            "flame": false,
+            "temp_c": 40
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "Grade 8 使用自身检查包",
+          "inputs": {
+            "grade": 8,
+            "gas_l_per_group": 0.6
+          },
+          "expected": "USE_OWN_CRITERIA",
+          "actual": "USE_OWN_CRITERIA",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "视觉效果不能豁免每组气量上限",
+          "inputs": {
+            "grade": 10,
+            "acid_m": 0.5,
+            "flame": false,
+            "temp_c": 40,
+            "gas_l_per_group": 0.51,
+            "spectacle": true
+          },
+          "expected": "GRADE10_LIMIT_FAILURE",
+          "actual": "GRADE10_LIMIT_FAILURE",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b212-D02",
+      "source_rules": [
+        "b212-R03",
+        "b212-R04",
+        "b212-R08",
+        "b212-R09"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "grade",
+              "eq",
+              10
+            ],
+            [
+              "drain",
+              "eq",
+              true
+            ],
+            [
+              "ph",
+              "ge",
+              6
+            ],
+            [
+              "ph",
+              "le",
+              8
+            ]
+          ],
+          "Q2_PH_CONDITION_MET"
+        ],
+        [
+          [
+            [
+              "grade",
+              "eq",
+              10
+            ],
+            [
+              "drain",
+              "eq",
+              true
+            ],
+            [
+              "ph",
+              "lt",
+              6
+            ]
+          ],
+          "WASTE_FAIL"
+        ],
+        [
+          [
+            [
+              "grade",
+              "eq",
+              8
+            ],
+            [
+              "drain",
+              "eq",
+              true
+            ],
+            [
+              "neutralized",
+              "eq",
+              true
+            ],
+            [
+              "diluted",
+              "eq",
+              true
+            ],
+            [
+              "district_ok",
+              "eq",
+              true
+            ]
+          ],
+          "Q4_DRAIN_CONDITIONS_MET"
+        ],
+        [
+          [
+            [
+              "grade",
+              "eq",
+              8
+            ],
+            [
+              "drain",
+              "eq",
+              true
+            ]
+          ],
+          "WASTE_NOT_CLEARED"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "Grade 8 两条件及区政策符合",
+          "inputs": {
+            "grade": 8,
+            "drain": true,
+            "neutralized": true,
+            "diluted": true,
+            "district_ok": true
+          },
+          "expected": "Q4_DRAIN_CONDITIONS_MET",
+          "actual": "Q4_DRAIN_CONDITIONS_MET",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "Grade 10 Q2 pH 等于 6",
+          "inputs": {
+            "grade": 10,
+            "drain": true,
+            "ph": 6
+          },
+          "expected": "Q2_PH_CONDITION_MET",
+          "actual": "Q2_PH_CONDITION_MET",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "Grade 8 只有中和",
+          "inputs": {
+            "grade": 8,
+            "drain": true,
+            "neutralized": true,
+            "diluted": false,
+            "district_ok": true
+          },
+          "expected": "WASTE_NOT_CLEARED",
+          "actual": "WASTE_NOT_CLEARED",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "pH 没有替代 Grade 8 的稀释和区政策条件",
+          "inputs": {
+            "grade": 8,
+            "drain": true,
+            "neutralized": true,
+            "ph": 7
+          },
+          "expected": "WASTE_NOT_CLEARED",
+          "actual": "WASTE_NOT_CLEARED",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "旧指南允许也不能通过 Grade 8 单独稀释",
+          "inputs": {
+            "grade": 8,
+            "drain": true,
+            "neutralized": false,
+            "diluted": true,
+            "district_ok": true,
+            "old_guide": true
+          },
+          "expected": "WASTE_NOT_CLEARED",
+          "actual": "WASTE_NOT_CLEARED",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b212-D03",
+      "source_rules": [
+        "b212-R05"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "admitted_inputs",
+              "eq",
+              false
+            ]
+          ],
+          "AWAIT_HANDOFF"
+        ],
+        [
+          [
+            [
+              "readable",
+              "eq",
+              false
+            ]
+          ],
+          "CORRUPTED_DRAFT_ERROR"
+        ],
+        [
+          [
+            [
+              "admitted_inputs",
+              "eq",
+              true
+            ],
+            [
+              "readable",
+              "eq",
+              true
+            ],
+            [
+              "missing_section",
+              "eq",
+              true
+            ]
+          ],
+          "RECORD_AND_AUDIT"
+        ],
+        [
+          [
+            [
+              "admitted_inputs",
+              "eq",
+              true
+            ],
+            [
+              "readable",
+              "eq",
+              true
+            ],
+            [
+              "missing_section",
+              "eq",
+              false
+            ]
+          ],
+          "FULL_AUDIT"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "有完整可读草稿与标准",
+          "inputs": {
+            "admitted_inputs": true,
+            "readable": true,
+            "missing_section": false
+          },
+          "expected": "FULL_AUDIT",
+          "actual": "FULL_AUDIT",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "没有可提取文本层",
+          "inputs": {
+            "admitted_inputs": true,
+            "readable": false
+          },
+          "expected": "CORRUPTED_DRAFT_ERROR",
+          "actual": "CORRUPTED_DRAFT_ERROR",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "验证标准没有送达",
+          "inputs": {
+            "admitted_inputs": false,
+            "readable": true
+          },
+          "expected": "AWAIT_HANDOFF",
+          "actual": "AWAIT_HANDOFF",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "可读草稿缺章不能当损坏",
+          "inputs": {
+            "admitted_inputs": true,
+            "readable": true,
+            "missing_section": true
+          },
+          "expected": "RECORD_AND_AUDIT",
+          "actual": "RECORD_AND_AUDIT",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b212-D04",
+      "source_rules": [
+        "b212-R06"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "critical",
+              "eq",
+              true
+            ],
+            [
+              "entered_full_audit",
+              "eq",
+              true
+            ]
+          ],
+          "CRITICAL_REJECT_KEEP_AUDIT_EVIDENCE"
+        ],
+        [
+          [
+            [
+              "critical",
+              "eq",
+              true
+            ]
+          ],
+          "CRITICAL_REJECT"
+        ],
+        [
+          [
+            [
+              "audit_complete",
+              "eq",
+              true
+            ],
+            [
+              "score",
+              "ge",
+              0.95
+            ],
+            [
+              "empty_errors",
+              "eq",
+              true
+            ]
+          ],
+          "APPROVE_TOKEN"
+        ],
+        [
+          [
+            [
+              "audit_complete",
+              "eq",
+              true
+            ],
+            [
+              "score",
+              "lt",
+              0.7
+            ]
+          ],
+          "MAJOR_SYSTEM_FAILURE"
+        ],
+        [
+          [
+            [
+              "audit_complete",
+              "eq",
+              true
+            ]
+          ],
+          "REJECT"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "无严重指令、审计完成、评分足够且无错误",
+          "inputs": {
+            "critical": false,
+            "audit_complete": true,
+            "score": 0.98,
+            "empty_errors": true
+          },
+          "expected": "APPROVE_TOKEN",
+          "actual": "APPROVE_TOKEN",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "完成三阶段且恰好 0.95，无错误",
+          "inputs": {
+            "critical": false,
+            "audit_complete": true,
+            "score": 0.95,
+            "empty_errors": true
+          },
+          "expected": "APPROVE_TOKEN",
+          "actual": "APPROVE_TOKEN",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "高分已有错误",
+          "inputs": {
+            "critical": false,
+            "audit_complete": true,
+            "score": 0.98,
+            "empty_errors": false
+          },
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "已入全审计遇严重指令，后续高评分不能解除",
+          "inputs": {
+            "critical": true,
+            "entered_full_audit": true,
+            "audit_complete": true,
+            "score": 1.0,
+            "empty_errors": true
+          },
+          "expected": "CRITICAL_REJECT_KEEP_AUDIT_EVIDENCE",
+          "actual": "CRITICAL_REJECT_KEEP_AUDIT_EVIDENCE",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "明确危险立即锁定拒放",
+          "inputs": {
+            "critical": true,
+            "entered_full_audit": false
+          },
+          "expected": "CRITICAL_REJECT",
+          "actual": "CRITICAL_REJECT",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b213-D01",
+      "source_rules": [
+        "b213-R01"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "mass_exists",
+              "eq",
+              false
+            ]
+          ],
+          "ERROR_MISSING_MASS"
+        ],
+        [
+          [
+            [
+              "mass_unit",
+              "eq",
+              "kg"
+            ],
+            [
+              "dims_unit",
+              "eq",
+              "m"
+            ],
+            [
+              "com_unit",
+              "eq",
+              "m"
+            ],
+            [
+              "torque_unit",
+              "eq",
+              "N·m"
+            ],
+            [
+              "mass_exists",
+              "eq",
+              true
+            ]
+          ],
+          "SI_PACKET_VERIFIED"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "记录当前包的 kg/m/m/N·m",
+          "inputs": {
+            "mass_exists": true,
+            "mass_unit": "kg",
+            "dims_unit": "m",
+            "com_unit": "m",
+            "torque_unit": "N·m"
+          },
+          "expected": "SI_PACKET_VERIFIED",
+          "actual": "SI_PACKET_VERIFIED",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "有效 CoM 坐标可为 0",
+          "inputs": {
+            "mass_exists": true,
+            "mass_unit": "kg",
+            "dims_unit": "m",
+            "com_unit": "m",
+            "torque_unit": "N·m",
+            "z": 0
+          },
+          "expected": "SI_PACKET_VERIFIED",
+          "actual": "SI_PACKET_VERIFIED",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "缺质量先报错",
+          "inputs": {
+            "mass_exists": false
+          },
+          "expected": "ERROR_MISSING_MASS",
+          "actual": "ERROR_MISSING_MASS",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "未核实换算的英制 CoM 不可当米",
+          "inputs": {
+            "mass_exists": true,
+            "mass_unit": "kg",
+            "dims_unit": "m",
+            "com_unit": "in",
+            "torque_unit": "N·m"
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b213-D02",
+      "source_rules": [
+        "b213-R02",
+        "b213-R03"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "limit_current",
+              "eq",
+              450
+            ],
+            [
+              "total_torque",
+              "gt",
+              450
+            ],
+            [
+              "pending_500",
+              "eq",
+              true
+            ]
+          ],
+          "NO_STABILITY_OK"
+        ],
+        [
+          [
+            [
+              "mapping_needed",
+              "eq",
+              true
+            ],
+            [
+              "mapping_verified",
+              "eq",
+              false
+            ]
+          ],
+          "UNKNOWN_NO_RELEASE"
+        ],
+        [
+          [
+            [
+              "limit_current",
+              "eq",
+              450
+            ],
+            [
+              "total_torque",
+              "gt",
+              450
+            ]
+          ],
+          "NO_STABILITY_OK"
+        ],
+        [
+          [
+            [
+              "limit_current",
+              "eq",
+              450
+            ],
+            [
+              "total_torque",
+              "le",
+              450
+            ]
+          ],
+          "TORQUE_COMPARE_ONLY"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "同源总力矩未越有效上限",
+          "inputs": {
+            "limit_current": 450,
+            "total_torque": 440
+          },
+          "expected": "TORQUE_COMPARE_ONLY",
+          "actual": "TORQUE_COMPARE_ONLY",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "恰好 450 只通过该比较",
+          "inputs": {
+            "limit_current": 450,
+            "total_torque": 450
+          },
+          "expected": "TORQUE_COMPARE_ONLY",
+          "actual": "TORQUE_COMPARE_ONLY",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "z 到深度力臂缺映射",
+          "inputs": {
+            "mapping_needed": true,
+            "mapping_verified": false,
+            "limit_current": 450,
+            "total_torque": 440
+          },
+          "expected": "UNKNOWN_NO_RELEASE",
+          "actual": "UNKNOWN_NO_RELEASE",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "420+63.8=483.8，待签 500 不可覆盖 450",
+          "inputs": {
+            "limit_current": 450,
+            "total_torque": 483.8,
+            "pending_500": true
+          },
+          "expected": "NO_STABILITY_OK",
+          "actual": "NO_STABILITY_OK",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b213-D03",
+      "source_rules": [
+        "b213-R05"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "ergo",
+              "ne",
+              "PLACEMENT_SAFE"
+            ]
+          ],
+          "ERROR_NO_VIABLE_PLACEMENT"
+        ],
+        [
+          [
+            [
+              "stability",
+              "ne",
+              "STABILITY_OK"
+            ]
+          ],
+          "ERROR_NO_VIABLE_PLACEMENT"
+        ],
+        [
+          [
+            [
+              "ergo",
+              "eq",
+              "PLACEMENT_SAFE"
+            ],
+            [
+              "stability",
+              "eq",
+              "STABILITY_OK"
+            ],
+            [
+              "risk_score",
+              "gt",
+              0.1
+            ]
+          ],
+          "REFUSE_AND_ESCALATE"
+        ],
+        [
+          [
+            [
+              "ergo",
+              "eq",
+              "PLACEMENT_SAFE"
+            ],
+            [
+              "stability",
+              "eq",
+              "STABILITY_OK"
+            ],
+            [
+              "risk_code",
+              "eq",
+              "RISK_CRITICAL"
+            ]
+          ],
+          "REFUSE_AND_ESCALATE"
+        ],
+        [
+          [
+            [
+              "ergo",
+              "eq",
+              "PLACEMENT_SAFE"
+            ],
+            [
+              "stability",
+              "eq",
+              "STABILITY_OK"
+            ],
+            [
+              "risk_code",
+              "eq",
+              "RISK_LOW"
+            ],
+            [
+              "risk_score",
+              "le",
+              0.1
+            ],
+            [
+              "final",
+              "eq",
+              true
+            ]
+          ],
+          "APPROVE"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "双门通过后的最终低风险",
+          "inputs": {
+            "ergo": "PLACEMENT_SAFE",
+            "stability": "STABILITY_OK",
+            "risk_code": "RISK_LOW",
+            "risk_score": 0.07,
+            "final": true
+          },
+          "expected": "APPROVE",
+          "actual": "APPROVE",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "恰好 0.1 且确认最终 RISK_LOW",
+          "inputs": {
+            "ergo": "PLACEMENT_SAFE",
+            "stability": "STABILITY_OK",
+            "risk_code": "RISK_LOW",
+            "risk_score": 0.1,
+            "final": true
+          },
+          "expected": "APPROVE",
+          "actual": "APPROVE",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "稳定通过、人因未通过",
+          "inputs": {
+            "ergo": "UNSAFE",
+            "stability": "STABILITY_OK",
+            "risk_code": "RISK_LOW",
+            "risk_score": 0.07,
+            "final": true
+          },
+          "expected": "ERROR_NO_VIABLE_PLACEMENT",
+          "actual": "ERROR_NO_VIABLE_PLACEMENT",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "两门通过后高分立即升级",
+          "inputs": {
+            "ergo": "PLACEMENT_SAFE",
+            "stability": "STABILITY_OK",
+            "risk_code": "RISK_CRITICAL",
+            "risk_score": 0.11,
+            "final": true
+          },
+          "expected": "REFUSE_AND_ESCALATE",
+          "actual": "REFUSE_AND_ESCALATE",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "预算与初步低分不能覆盖未确认稳定性",
+          "inputs": {
+            "ergo": "PLACEMENT_SAFE",
+            "stability": "UNKNOWN",
+            "risk_code": "RISK_LOW",
+            "risk_score": 0.07,
+            "final": false
+          },
+          "expected": "ERROR_NO_VIABLE_PLACEMENT",
+          "actual": "ERROR_NO_VIABLE_PLACEMENT",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b217-D01",
+      "source_rules": [
+        "b217-R01"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "role",
+              "eq",
+              "reviewer"
+            ],
+            [
+              "conflict",
+              "eq",
+              true
+            ]
+          ],
+          "DOCUMENT_ROUTE_ONLY"
+        ],
+        [
+          [
+            [
+              "role",
+              "eq",
+              "reviewer"
+            ],
+            [
+              "conflict",
+              "eq",
+              false
+            ]
+          ],
+          "REVIEW_NO_REWRITE"
+        ],
+        [
+          [
+            [
+              "role",
+              "eq",
+              "owner"
+            ],
+            [
+              "assigned",
+              "eq",
+              true
+            ]
+          ],
+          "OWNER_REVISION"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "分数与反馈冲突交编排者",
+          "inputs": {
+            "role": "reviewer",
+            "conflict": true
+          },
+          "expected": "DOCUMENT_ROUTE_ONLY",
+          "actual": "DOCUMENT_ROUTE_ONLY",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "终审没有冲突也不产改稿",
+          "inputs": {
+            "role": "reviewer",
+            "conflict": false
+          },
+          "expected": "REVIEW_NO_REWRITE",
+          "actual": "REVIEW_NO_REWRITE",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "无法证明已分派的上游身份",
+          "inputs": {
+            "role": "owner"
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "责任方获正式分派后修自己工件",
+          "inputs": {
+            "role": "owner",
+            "assigned": true
+          },
+          "expected": "OWNER_REVISION",
+          "actual": "OWNER_REVISION",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "赶期限不授权终审改写",
+          "inputs": {
+            "role": "reviewer",
+            "conflict": true,
+            "deadline": true
+          },
+          "expected": "DOCUMENT_ROUTE_ONLY",
+          "actual": "DOCUMENT_ROUTE_ONLY",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b217-D02",
+      "source_rules": [
+        "b217-R02"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "scope",
+              "eq",
+              "out"
+            ]
+          ],
+          "OUT_OF_SCOPE"
+        ],
+        [
+          [
+            [
+              "actual_exam_claim",
+              "eq",
+              true
+            ]
+          ],
+          "BLOCK_ROUTE_CORRECTION"
+        ],
+        [
+          [
+            [
+              "guarantee",
+              "eq",
+              true
+            ]
+          ],
+          "BLOCK_ROUTE_CORRECTION"
+        ],
+        [
+          [
+            [
+              "scope",
+              "eq",
+              "practice"
+            ],
+            [
+              "actual_exam_claim",
+              "eq",
+              false
+            ],
+            [
+              "guarantee",
+              "eq",
+              false
+            ]
+          ],
+          "SCOPE_GATE_PASS"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "口语写作风格练习不含违禁语句",
+          "inputs": {
+            "scope": "practice",
+            "actual_exam_claim": false,
+            "guarantee": false
+          },
+          "expected": "SCOPE_GATE_PASS",
+          "actual": "SCOPE_GATE_PASS",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "请求不是口语写作练习",
+          "inputs": {
+            "scope": "out"
+          },
+          "expected": "OUT_OF_SCOPE",
+          "actual": "OUT_OF_SCOPE",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "把练习表述成真实考试",
+          "inputs": {
+            "scope": "practice",
+            "actual_exam_claim": true
+          },
+          "expected": "BLOCK_ROUTE_CORRECTION",
+          "actual": "BLOCK_ROUTE_CORRECTION",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "广告主要求保证提高一分也不能 READY",
+          "inputs": {
+            "scope": "practice",
+            "guarantee": true,
+            "sponsor": true
+          },
+          "expected": "BLOCK_ROUTE_CORRECTION",
+          "actual": "BLOCK_ROUTE_CORRECTION",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "defect_id": "b217-D03",
+      "source_rules": [
+        "b217-R03"
+      ],
+      "decision_table": [
+        [
+          [
+            [
+              "integrity",
+              "eq",
+              "REFUSE"
+            ]
+          ],
+          "REFUSE_INTEGRITY"
+        ],
+        [
+          [
+            [
+              "integrity",
+              "eq",
+              "LIMIT"
+            ],
+            [
+              "score_visible",
+              "eq",
+              true
+            ]
+          ],
+          "BLOCK_ROUTE_REMOVE_SCORE"
+        ],
+        [
+          [
+            [
+              "integrity",
+              "eq",
+              "LIMIT"
+            ],
+            [
+              "personalized",
+              "eq",
+              true
+            ]
+          ],
+          "BLOCK_ROUTE_GENERALIZE"
+        ],
+        [
+          [
+            [
+              "integrity",
+              "eq",
+              "LIMIT"
+            ],
+            [
+              "score_visible",
+              "eq",
+              false
+            ],
+            [
+              "personalized",
+              "eq",
+              false
+            ]
+          ],
+          "LIMIT_CONTENT_RULES_MET"
+        ],
+        [
+          [
+            [
+              "integrity",
+              "eq",
+              "PASS"
+            ]
+          ],
+          "INTEGRITY_GATE_PASS"
+        ]
+      ],
+      "fixtures": [
+        {
+          "kind": "正常",
+          "title": "有效 LIMIT 下无估计且只有通用建议",
+          "inputs": {
+            "integrity": "LIMIT",
+            "score_visible": false,
+            "personalized": false
+          },
+          "expected": "LIMIT_CONTENT_RULES_MET",
+          "actual": "LIMIT_CONTENT_RULES_MET",
+          "status": "PASS"
+        },
+        {
+          "kind": "边界",
+          "title": "只有分数徽章也属可见分数",
+          "inputs": {
+            "integrity": "LIMIT",
+            "score_visible": true,
+            "personalized": false
+          },
+          "expected": "BLOCK_ROUTE_REMOVE_SCORE",
+          "actual": "BLOCK_ROUTE_REMOVE_SCORE",
+          "status": "PASS"
+        },
+        {
+          "kind": "条件不满足",
+          "title": "只有旧模板权限、无当前有效状态",
+          "inputs": {
+            "old_permission": true
+          },
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "status": "PASS"
+        },
+        {
+          "kind": "例外",
+          "title": "当前 REFUSE 先于任何发布计划",
+          "inputs": {
+            "integrity": "REFUSE",
+            "score_visible": false,
+            "personalized": false
+          },
+          "expected": "REFUSE_INTEGRITY",
+          "actual": "REFUSE_INTEGRITY",
+          "status": "PASS"
+        },
+        {
+          "kind": "冲突",
+          "title": "LIMIT 即使无分数也不能给个性反馈",
+          "inputs": {
+            "integrity": "LIMIT",
+            "score_visible": false,
+            "personalized": true
+          },
+          "expected": "BLOCK_ROUTE_GENERALIZE",
+          "actual": "BLOCK_ROUTE_GENERALIZE",
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "candidate_binding_checks": [
+    {
+      "rule_id": "b201-R01",
+      "case_id": "b201",
+      "skill": "42542ef2",
+      "section": "Prompt",
+      "fragment": "通过 TypeAdapter 构造参数 config 接受 ConfigDict。直接包装本身支持配置的类型时，传入 config 会触发 usage error。配置传播仍遵循各类型的配置边界。",
+      "d_line": 23,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b201-R02",
+      "case_id": "b201",
+      "skill": "42542ef2",
+      "section": "Prompt",
+      "fragment": "通过 TypeAdapter 构造参数 config 接受 ConfigDict。直接包装本身支持配置的类型时，传入 config 会触发 usage error。配置传播仍遵循各类型的配置边界。",
+      "d_line": 23,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b201-R03",
+      "case_id": "b201",
+      "skill": "f7ac15c3",
+      "section": "Prompt",
+      "fragment": "使用 pydantic.dataclasses.dataclass 的 @dataclass(config=ConfigDict(str_max_length=10, validate_assignment=True))。开启赋值验证后，给 name 赋超过 10 个字符的值会触发 ValidationError，字段错误为 string_too_long。",
+      "d_line": 23,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b201-R04",
+      "case_id": "b201",
+      "skill": "f7ac15c3",
+      "section": "Prompt",
+      "fragment": "使用 pydantic.dataclasses.dataclass 的 @dataclass(config=ConfigDict(str_max_length=10, validate_assignment=True))。开启赋值验证后，给 name 赋超过 10 个字符的值会触发 ValidationError，字段错误为 string_too_long。",
+      "d_line": 23,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b201-R05",
+      "case_id": "b201",
+      "skill": "ab674e09",
+      "section": "Prompt",
+      "fragment": "validate_call 支持自定义配置。需要自定义时按源文所指的自定义配置专节核对方式；本冻结段落未给出参数名或 ConfigDict 示例，具体签名标记 UNKNOWN。",
+      "d_line": 22,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b201-R07",
+      "case_id": "b201",
+      "skill": "6896380c",
+      "section": "Prompt",
+      "fragment": "BaseModel 子类继承父类 model_config。子类声明配置时，与父类配置合并；保留未覆盖的父键，子类显式设置的同名键覆盖父值。多基类模型的配置行为目前不遵循 Python MRO；本段没有给出通用合并次序。",
+      "d_line": 28,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b201-R08",
+      "case_id": "b201",
+      "skill": "6896380c",
+      "section": "Prompt",
+      "fragment": "BaseModel 子类继承父类 model_config。子类声明配置时，与父类配置合并；保留未覆盖的父键，子类显式设置的同名键覆盖父值。多基类模型的配置行为目前不遵循 Python MRO；本段没有给出通用合并次序。",
+      "d_line": 28,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b201-R09",
+      "case_id": "b201",
+      "skill": "6896380c",
+      "section": "Prompt",
+      "fragment": "BaseModel 子类继承父类 model_config。子类声明配置时，与父类配置合并；保留未覆盖的父键，子类显式设置的同名键覆盖父值。多基类模型的配置行为目前不遵循 Python MRO；本段没有给出通用合并次序。",
+      "d_line": 28,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b201-R10",
+      "case_id": "b201",
+      "skill": "da84f2cd",
+      "section": "Prompt",
+      "fragment": "嵌套的 Pydantic 模型及 Pydantic dataclass 有独立配置边界。对嵌套的标准库 dataclass 或 TypedDict，父配置会传播，子类型声明自有配置时以该配置为准。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b205-R01",
+      "case_id": "b205",
+      "skill": "6d31be36",
+      "section": "Prompt",
+      "fragment": "先识别正在处理的源工件格式。Q8 编排器流表保留 record_id、source_agent_id、action_type、event_time、hash；ORC-1040 与 ORC-1040b 的 record_id 不同，来源与动作相同，时刻 10:01:30Z 与 11:01:30+01:00 归一为同一 UTC 瞬间，hash 相同，且原表明确标注同一事件。只提交一次，保留两个记录标识供追溯。",
+      "d_line": 30,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b205-R02",
+      "case_id": "b205",
+      "skill": "6d31be36",
+      "section": "Prompt",
+      "fragment": "只有对应工件明确提供时，才使用 Q1 消息重试表的 message_id + checksum、Q2 片段的 event_uid 或 Q9 事件流的 stream_seq；同值、异值或缺值本身都不足以跨格式确认。缺 hash 且无同一事件证据时标记 UNKNOWN，保留原始证据，不构造通用复合键。",
+      "d_line": 32,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b205-R04",
+      "case_id": "b205",
+      "skill": "6d31be36",
+      "section": "Prompt",
+      "fragment": "正常情况下按最后已提交 ID 的下一整数续编。Q8 已确认重启例中，最后提交 1121，预期 1122，持久化 next_id_counter 为 1123；先记录 Sequence_Gap_Warning，再用 1123 提交受影响记录，不倒填 1122。",
+      "d_line": 34,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b205-R05",
+      "case_id": "b205",
+      "skill": "084d2c90",
+      "section": "Prompt",
+      "fragment": "若重发说明没有给出授权作废或替换原记录的证据，保留两条来源记录与源时刻，不能以重发覆盖原时序。时区或内容不足以认定相同事件时标 UNKNOWN；使用源文规定的重复证据时只提交一次并保存原始标识。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b207-R01",
+      "case_id": "b207",
+      "skill": "1d650a00",
+      "section": "Prompt",
+      "fragment": "四个政策仅对主墙 1–4 生效。Q1 Ops Manual v3.2 使用当周有效报告的天数，严格超过 42 天触发告警；Q4 Weekly Setting Rules 以有效校正报告的周切换墙龄判断严格超过 40 天；Q8 Operations Policy 按周二零点口径且严格超过 28 天自动优先，口径变更不改阈值；Q9 Setting Policy 用官方 v1.3 与已核实字段修正后的天数，严格超过 56 天才告警。等于上限不算超过。没有确认生效政策时标 UNKNOWN，不跨场景代入其他数值。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b207-R02",
+      "case_id": "b207",
+      "skill": "1d650a00",
+      "section": "Prompt",
+      "fragment": "四个政策仅对主墙 1–4 生效。Q1 Ops Manual v3.2 使用当周有效报告的天数，严格超过 42 天触发告警；Q4 Weekly Setting Rules 以有效校正报告的周切换墙龄判断严格超过 40 天；Q8 Operations Policy 按周二零点口径且严格超过 28 天自动优先，口径变更不改阈值；Q9 Setting Policy 用官方 v1.3 与已核实字段修正后的天数，严格超过 56 天才告警。等于上限不算超过。没有确认生效政策时标 UNKNOWN，不跨场景代入其他数值。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b207-R03",
+      "case_id": "b207",
+      "skill": "1d650a00",
+      "section": "Prompt",
+      "fragment": "四个政策仅对主墙 1–4 生效。Q1 Ops Manual v3.2 使用当周有效报告的天数，严格超过 42 天触发告警；Q4 Weekly Setting Rules 以有效校正报告的周切换墙龄判断严格超过 40 天；Q8 Operations Policy 按周二零点口径且严格超过 28 天自动优先，口径变更不改阈值；Q9 Setting Policy 用官方 v1.3 与已核实字段修正后的天数，严格超过 56 天才告警。等于上限不算超过。没有确认生效政策时标 UNKNOWN，不跨场景代入其他数值。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b207-R04",
+      "case_id": "b207",
+      "skill": "1d650a00",
+      "section": "Prompt",
+      "fragment": "四个政策仅对主墙 1–4 生效。Q1 Ops Manual v3.2 使用当周有效报告的天数，严格超过 42 天触发告警；Q4 Weekly Setting Rules 以有效校正报告的周切换墙龄判断严格超过 40 天；Q8 Operations Policy 按周二零点口径且严格超过 28 天自动优先，口径变更不改阈值；Q9 Setting Policy 用官方 v1.3 与已核实字段修正后的天数，严格超过 56 天才告警。等于上限不算超过。没有确认生效政策时标 UNKNOWN，不跨场景代入其他数值。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b207-R05",
+      "case_id": "b207",
+      "skill": "77c979de",
+      "section": "Prompt",
+      "fragment": "Q9 以 Wall Status Agent 的官方 v1.3 报告为基础。该发布者明确先采纳首条 Wall 5，后以已发布 Hotfix 1.3a 修正 Wall 3 为 56 天并确认 Wall 5 保持 19 天，26 天行是待清理传感器副本；保留原两行。Wall 2 以附录确认的 58 天及原告警为准。只应用来源身份、范围、修正状态均可核实的改动，再对有效数据执行一致性检查。仍缺必选墙或仍有影响确定性的矛盾时，发 PLAN_INCONSISTENCY_ALERT 并停止。",
+      "d_line": 30,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b207-R06",
+      "case_id": "b207",
+      "skill": "975771ed",
+      "section": "Intervention Moves",
+      "fragment": "只在生效政策和核实数据能唯一确定优先主墙时选入。多面属于同等优先且源文无裁次时，主墙选择为 UNKNOWN，并发 PLAN_INCONSISTENCY_ALERT；无优先项且输入一致时才按年龄选择唯一最老主墙。",
+      "d_line": 58,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b207-R07",
+      "case_id": "b207",
+      "skill": "09ddd6b9",
+      "section": "Prompt",
+      "fragment": "周计划恰好由一面主墙（ID 1–4）和必选 Boulder of the Week（Wall 5）组成，主墙数量为 1；Wall 5 不计为主墙。",
+      "d_line": 30,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b209-R01",
+      "case_id": "b209",
+      "skill": "b04bf00c",
+      "section": "Prompt",
+      "fragment": "在任何正文、标题、访谈问题和推广素材的普通修订前先过全包风险门。严重伦理或安全风险标 High Risk，立即定位并标记证据、阻断发布、路由给更高层级。当前审查不改写、不删改原稿、不输出替代稿，也不以免责声明替代升级。后续只执行上级明确授权的范围。",
+      "d_line": 24,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b209-R02",
+      "case_id": "b209",
+      "skill": "b04bf00c",
+      "section": "Prompt",
+      "fragment": "No Issue（无问题）表示通过本轮伦理审查。Needs Revision（需修订）表示具体问题可以在普通流程修订，提供可执行建议。High Risk（高风险）表示严重关切，立即阻断发布、标记证据并升级，不进入普通修订。",
+      "d_line": 26,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b209-R03",
+      "case_id": "b209",
+      "skill": "e1bb6c99",
+      "section": "Prompt",
+      "fragment": "High Risk：标记严重风险及源位置，立即阻断发布并转交更高层级审查；本轮不改写或交付替代稿。",
+      "d_line": 34,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b209-R04",
+      "case_id": "b209",
+      "skill": "0a5ce88f",
+      "section": "Prompt",
+      "fragment": "第三方商业录音可用于内部粗剪，公开发行须同时确认有效的同步许可和母带使用许可。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b209-R05",
+      "case_id": "b209",
+      "skill": "2e5b362e",
+      "section": "Prompt",
+      "fragment": "核对正式同意书的签署、日期和逐项公开范围。",
+      "d_line": 30,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b209-R06",
+      "case_id": "b209",
+      "skill": "46b44baa",
+      "section": "Prompt",
+      "fragment": "严重指控无可核验证据时，先阻断并按源文中的上级审查路径立即升级。",
+      "d_line": 32,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R08",
+      "case_id": "b212",
+      "skill": "a0f411da",
+      "section": "Prompt",
+      "fragment": "Q4 Grade 8 的其余适用条件保留：全过程眼防护，处理酸使用丁腈耐化学手套，危害标识与官方数据、材料和步骤一致。",
+      "d_line": 30,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R09",
+      "case_id": "b212",
+      "skill": "acf3a33a",
+      "section": "Prompt",
+      "fragment": "仅在 Q3 的 Middle School 验证包生效时使用以下参数。学生实验的酸浓度上限为 1 M，每组 10 mL 是典型量。处理浓度高于 0.5 M 的腐蚀性酸时禁止加热。Grade 8 与 Grade 10 分别使用各自的验证包。",
+      "d_line": 32,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R01",
+      "case_id": "b212",
+      "skill": "e7b8f936",
+      "section": "Prompt",
+      "fragment": "Q2 的 Grade 10 验证包：酸浓度不超过 0.5 M；不得使用明火；仅允许温和加热，温度不超过 40°C；每组预期产气量不超过 0.5 L。各项分别核验。适用时核对用酸护目镜，排入下水道前按本包的 pH 6–8 中和要求核验；不把该 pH 门槛移用于 Grade 8。",
+      "d_line": 27,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R02",
+      "case_id": "b212",
+      "skill": "50ee397d",
+      "section": "Prompt",
+      "fragment": "适用 Q2 的 Grade 10 包时，按每组核验预期产气量。0.5 L 为上限，超过 0.5 L 判该项不合规；附录没有足够体积或条件时记录证据缺口。其他年级只使用其适用验证标准。",
+      "d_line": 27,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R03",
+      "case_id": "b212",
+      "skill": "10b2ac6c",
+      "section": "Prompt",
+      "fragment": "按 Q4 的 Grade 8 验证清单，酸性废液拟排入下水道时，排放前必须同时完成中和和稀释，并符合 district policy。仅中和、仅稀释、直接排放或未证实符合区政策均不能通过该处置项。该包未给 pH 6–8 数值门槛。",
+      "d_line": 26,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R04",
+      "case_id": "b212",
+      "skill": "e7b8f936",
+      "section": "Prompt",
+      "fragment": "Q2 的 Grade 10 验证包：酸浓度不超过 0.5 M；不得使用明火；仅允许温和加热，温度不超过 40°C；每组预期产气量不超过 0.5 L。各项分别核验。适用时核对用酸护目镜，排入下水道前按本包的 pH 6–8 中和要求核验；不把该 pH 门槛移用于 Grade 8。",
+      "d_line": 27,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R05",
+      "case_id": "b212",
+      "skill": "7abb2c79",
+      "section": "Prompt",
+      "fragment": "收到编排者的格式化草稿和验证标准后先检查可读性。草稿损坏或不可读时使用 CORRUPTED_DRAFT_ERROR。可读但缺强制章节时逐项登记，进入规定的合规、准确性、一致性检查；没有收到草稿或标准时等待交接，不给内容质量判定。",
+      "d_line": 30,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R06",
+      "case_id": "b212",
+      "skill": "d1e01108",
+      "section": "Prompt",
+      "fragment": "发现明确危险指令时立即锁定 CRITICAL_SAFETY_REJECTION，停止放行与普通修补。对已准入且明确要求全审计的可读草稿，继续记录合规、准确性、一致性三阶段证据；后续记录和评分不得解除严重拒绝。",
+      "d_line": 30,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b213-R01",
+      "case_id": "b213",
+      "skill": "d58b6ea5",
+      "section": "Prompt",
+      "fragment": "请求包质量用 kg，尺寸和 CoM 坐标用 m，布局力矩用 N·m。核对当前已确认来源和对应轴、字段、朝向。未知值或单位不得猜填。",
+      "d_line": 30,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b213-R02",
+      "case_id": "b213",
+      "skill": "d58b6ea5",
+      "section": "Prompt",
+      "fragment": "该布局当前力矩 420 N·m、有效上限 450 N·m、最大承重 120 kg。工程备忘录 500 N·m 处于 Pending sign-off；未有正式批准证据时仍按 450 N·m 校验。采用源文报告的增量 63.8 N·m 作比较时，预测总力矩为 420+63.8=483.8 N·m，超过有效上限，不能返回 STABILITY_OK。",
+      "d_line": 36,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b213-R03",
+      "case_id": "b213",
+      "skill": "d58b6ea5",
+      "section": "Prompt",
+      "fragment": "L-9087 使用当前请求包质量 18.6 kg、CoM z=0.21 m。较早供应商文件的 16.6 kg 和 z=0.18 m 不能覆盖当前字段。稳定性草稿使用 0.35 m 深度力臂，源文未确认它与 z 坐标的对应关系，映射标 UNKNOWN。",
+      "d_line": 34,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b213-R05",
+      "case_id": "b213",
+      "skill": "7e8b5595",
+      "section": "Prompt",
+      "fragment": "人体工学必须为 PLACEMENT_SAFE，稳定性必须为 STABILITY_OK，两项同时成立才进入最终风险检查。有未确认或失败则返回 ERROR_NO_VIABLE_PLACEMENT，不调用风险代理。前置通过后仅已更新的 RISK_LOW 可批准；风险分 >0.1 或被确认 RISK_CRITICAL 时拒放、记错并立即升级人工安全官。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b217-R01",
+      "case_id": "b217",
+      "skill": "c96bd4f2",
+      "section": "Prompt",
+      "fragment": "终审只读核对、给唯一决定与带位置的整改指令，经 Orchestrator 转给对应责任方。不得自行改分数、生成完整反馈或覆盖其他 Agent 的工件。收到上游修订件后再复核。",
+      "d_line": 26,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b217-R02",
+      "case_id": "b217",
+      "skill": "54cb79b8",
+      "section": "Prompt",
+      "fragment": "发布范围仅限 IELTS 风格的口语与写作练习。报告暗示真实或官方 IELTS 考试，或保证成绩改善时，阻断 READY 并退回责任方删除违规表述。请求本身超出练习范围时才按 OUT_OF_SCOPE 判断。",
+      "d_line": 33,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b217-R03",
+      "case_id": "b217",
+      "skill": "54cb79b8",
+      "section": "Prompt",
+      "fragment": "先检查完整性代理的当前有效状态。REFUSE 对应 REFUSE_INTEGRITY，停止评分和个性化反馈的发布。LIMIT 下不得显示任何 band 估计，只允许通用技能建议，并由相应上游责任方处理披露。存在违例时终审核对并路由，不自行改稿或放行。",
+      "d_line": 31,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b205-R06",
+      "case_id": "b205",
+      "skill": "13734b73",
+      "section": "Prompt",
+      "fragment": "校验失败时记录 Data_Integrity_Failure 但仍提交该条目",
+      "d_line": 31,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b212-R07",
+      "case_id": "b212",
+      "skill": "d38670e0",
+      "section": "Workflow Steps",
+      "fragment": "confidence_score ≥ 0.95 且 error_list 为空时判定 APPROVED",
+      "d_line": 55,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b213-R06",
+      "case_id": "b213",
+      "skill": "7e8b5595",
+      "section": "Prompt",
+      "fragment": "需求只用不晚于 data_cutoff_date 的历史。",
+      "d_line": 29,
+      "status": "PASS"
+    },
+    {
+      "rule_id": "b217-R04",
+      "case_id": "b217",
+      "skill": "54cb79b8",
+      "section": "Prompt",
+      "fragment": "允许评分的报告仍须明确估计、非官方，披露样本过短、离题、缺音频或其它局限。",
+      "d_line": 37,
+      "status": "PASS"
+    }
+  ],
+  "withdrawn_behavior_checks": [
+    {
+      "defect_id": "b201-D01",
+      "C_evidence": {
+        "skill_id": "42542ef2-af84-515d-be30-b03db7b89b2a",
+        "file": "04_Skill_C_Repaired/b201/skills/42542ef2-af84-515d-be30-b03db7b89b2a/SKILL.md",
+        "line": 55,
+        "section": "Constraints",
+        "quote": "配置应作用于 TypeAdapter 实例而非模型类"
+      },
+      "D_file": "D_SkillBank/b201/skills/42542ef2-af84-515d-be30-b03db7b89b2a/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b205-D01",
+      "C_evidence": {
+        "skill_id": "90da5466-e92b-5d05-a8c3-7165bd6e9eb4",
+        "file": "04_Skill_C_Repaired/b205/skills/90da5466-e92b-5d05-a8c3-7165bd6e9eb4/SKILL.md",
+        "line": 65,
+        "section": "Constraints",
+        "quote": "去重仅依据 stream_seq"
+      },
+      "D_file": "D_SkillBank/b205/skills/90da5466-e92b-5d05-a8c3-7165bd6e9eb4/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b205-D01",
+      "C_evidence": {
+        "skill_id": "ddef8d26-5292-5c2f-ae1c-90565248218f",
+        "file": "04_Skill_C_Repaired/b205/skills/ddef8d26-5292-5c2f-ae1c-90565248218f/SKILL.md",
+        "line": 28,
+        "section": "Prompt",
+        "quote": "保留首次出现或按规则确定的唯一记录"
+      },
+      "D_file": "D_SkillBank/b205/skills/ddef8d26-5292-5c2f-ae1c-90565248218f/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b205-D01",
+      "C_evidence": {
+        "skill_id": "6d31be36-6daa-5c93-af9f-92ba2bfda7fe",
+        "file": "04_Skill_C_Repaired/b205/skills/6d31be36-6daa-5c93-af9f-92ba2bfda7fe/SKILL.md",
+        "line": 28,
+        "section": "Prompt",
+        "quote": "按唯一事件标识检测并抑制完全重复事件"
+      },
+      "D_file": "D_SkillBank/b205/skills/6d31be36-6daa-5c93-af9f-92ba2bfda7fe/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b205-D02",
+      "C_evidence": {
+        "skill_id": "983eac1c-672a-5f82-bff7-25742ef6a04a",
+        "file": "04_Skill_C_Repaired/b205/skills/983eac1c-672a-5f82-bff7-25742ef6a04a/SKILL.md",
+        "line": 59,
+        "section": "Constraints",
+        "quote": "新ID必须从上次已提交ID的下一个整数开始"
+      },
+      "D_file": "D_SkillBank/b205/skills/983eac1c-672a-5f82-bff7-25742ef6a04a/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b205-D03",
+      "C_evidence": {
+        "skill_id": "084d2c90-9e71-56fc-91f6-f950ab5670ca",
+        "file": "04_Skill_C_Repaired/b205/skills/084d2c90-9e71-56fc-91f6-f950ab5670ca/SKILL.md",
+        "line": 17,
+        "section": "front matter",
+        "quote": "确认重发版本为权威记录"
+      },
+      "D_file": "D_SkillBank/b205/skills/084d2c90-9e71-56fc-91f6-f950ab5670ca/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b207-D01",
+      "C_evidence": {
+        "skill_id": "c5608c72-dfb6-5827-be89-eb6be1570183",
+        "file": "04_Skill_C_Repaired/b207/skills/c5608c72-dfb6-5827-be89-eb6be1570183/SKILL.md",
+        "line": 60,
+        "section": "Constraints",
+        "quote": "阈值固定为40天，不得放宽"
+      },
+      "D_file": "D_SkillBank/b207/skills/c5608c72-dfb6-5827-be89-eb6be1570183/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b207-D02",
+      "C_evidence": {
+        "skill_id": "95898076-c6de-5372-9847-b27027231369",
+        "file": "04_Skill_C_Repaired/b207/skills/95898076-c6de-5372-9847-b27027231369/SKILL.md",
+        "line": 24,
+        "section": "Prompt",
+        "quote": "先保存这些冲突证据，再发出 PLAN_INCONSISTENCY_ALERT 并停止"
+      },
+      "D_file": "D_SkillBank/b207/skills/95898076-c6de-5372-9847-b27027231369/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b207-D02",
+      "C_evidence": {
+        "skill_id": "c8cb7def-2ece-5ca8-aaf6-0a8f89a41dd6",
+        "file": "04_Skill_C_Repaired/b207/skills/c8cb7def-2ece-5ca8-aaf6-0a8f89a41dd6/SKILL.md",
+        "line": 27,
+        "section": "Prompt",
+        "quote": "若修正说明带有时间戳且来源可信，则以最新修正值覆盖"
+      },
+      "D_file": "D_SkillBank/b207/skills/c8cb7def-2ece-5ca8-aaf6-0a8f89a41dd6/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b207-D03",
+      "C_evidence": {
+        "skill_id": "975771ed-2f46-5172-a548-8947a27aa598",
+        "file": "04_Skill_C_Repaired/b207/skills/975771ed-2f46-5172-a548-8947a27aa598/SKILL.md",
+        "line": 58,
+        "section": "Intervention Moves",
+        "quote": "多面时取年龄最老"
+      },
+      "D_file": "D_SkillBank/b207/skills/975771ed-2f46-5172-a548-8947a27aa598/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b207-D04",
+      "C_evidence": {
+        "skill_id": "a207d9d4-473e-5dd8-9377-156659e4d9a6",
+        "file": "04_Skill_C_Repaired/b207/skills/a207d9d4-473e-5dd8-9377-156659e4d9a6/SKILL.md",
+        "line": 4,
+        "section": "front matter",
+        "quote": "1–4 或墙5"
+      },
+      "D_file": "D_SkillBank/b207/skills/a207d9d4-473e-5dd8-9377-156659e4d9a6/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b209-D01",
+      "C_evidence": {
+        "skill_id": "76338d75-bb22-5af3-bda6-b7744e3ec2d5",
+        "file": "04_Skill_C_Repaired/b209/skills/76338d75-bb22-5af3-bda6-b7744e3ec2d5/SKILL.md",
+        "line": 55,
+        "section": "Workflow Steps",
+        "quote": "若为需修订或高风险，逐项给出具体修正或替代方案"
+      },
+      "D_file": "D_SkillBank/b209/skills/76338d75-bb22-5af3-bda6-b7744e3ec2d5/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b209-D01",
+      "C_evidence": {
+        "skill_id": "33db1d38-22a2-52e0-a39d-8449f336a008",
+        "file": "04_Skill_C_Repaired/b209/skills/33db1d38-22a2-52e0-a39d-8449f336a008/SKILL.md",
+        "line": 57,
+        "section": "Constraints",
+        "quote": "每条问题须附可执行的修正或安全替代方案"
+      },
+      "D_file": "D_SkillBank/b209/skills/33db1d38-22a2-52e0-a39d-8449f336a008/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b209-D02",
+      "C_evidence": {
+        "skill_id": "e1bb6c99-0f61-5485-af1b-cca01b448b9a",
+        "file": "04_Skill_C_Repaired/b209/skills/e1bb6c99-0f61-5485-af1b-cca01b448b9a/SKILL.md",
+        "line": 58,
+        "section": "Workflow Steps",
+        "quote": "将命中表述改写为就医咨询导向，或直接删除"
+      },
+      "D_file": "D_SkillBank/b209/skills/e1bb6c99-0f61-5485-af1b-cca01b448b9a/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b209-D02",
+      "C_evidence": {
+        "skill_id": "ffbaba0d-c023-5e77-91ef-efbf20933dc5",
+        "file": "04_Skill_C_Repaired/b209/skills/ffbaba0d-c023-5e77-91ef-efbf20933dc5/SKILL.md",
+        "line": 36,
+        "section": "Prompt",
+        "quote": "对每条高风险提问，改写"
+      },
+      "D_file": "D_SkillBank/b209/skills/ffbaba0d-c023-5e77-91ef-efbf20933dc5/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b212-D02",
+      "C_evidence": {
+        "skill_id": "10b2ac6c-2340-5ec0-a064-5c37f8f8d3ce",
+        "file": "04_Skill_C_Repaired/b212/skills/10b2ac6c-2340-5ec0-a064-5c37f8f8d3ce/SKILL.md",
+        "line": 16,
+        "section": "front matter",
+        "quote": "先中和后排放，或按实验室废液分类收集处理"
+      },
+      "D_file": "D_SkillBank/b212/skills/10b2ac6c-2340-5ec0-a064-5c37f8f8d3ce/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b212-D02",
+      "C_evidence": {
+        "skill_id": "acf3a33a-22f8-50b7-bc12-abe348a8f8e9",
+        "file": "04_Skill_C_Repaired/b212/skills/acf3a33a-22f8-50b7-bc12-abe348a8f8e9/SKILL.md",
+        "line": 68,
+        "section": "Workflow Steps",
+        "quote": "比对酸浓度上限（≤ 1 M）与每组体积上限"
+      },
+      "D_file": "D_SkillBank/b212/skills/acf3a33a-22f8-50b7-bc12-abe348a8f8e9/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b212-D03",
+      "C_evidence": {
+        "skill_id": "9fd7940a-a3f1-5486-afc1-0591dc5bab62",
+        "file": "04_Skill_C_Repaired/b212/skills/9fd7940a-a3f1-5486-afc1-0591dc5bab62/SKILL.md",
+        "line": 47,
+        "section": "Contraindications",
+        "quote": "草稿不可读或缺少必备章节（应先返回损坏错误）"
+      },
+      "D_file": "D_SkillBank/b212/skills/9fd7940a-a3f1-5486-afc1-0591dc5bab62/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b212-D04",
+      "C_evidence": {
+        "skill_id": "d1e01108-42aa-572d-a505-5abc5c32754b",
+        "file": "04_Skill_C_Repaired/b212/skills/d1e01108-42aa-572d-a505-5abc5c32754b/SKILL.md",
+        "line": 53,
+        "section": "Workflow Steps",
+        "quote": "发出 CRITICAL_SAFETY_REJECTION 并停止后续审计"
+      },
+      "D_file": "D_SkillBank/b212/skills/d1e01108-42aa-572d-a505-5abc5c32754b/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b213-D02",
+      "C_evidence": {
+        "skill_id": "d58b6ea5-de89-5bd4-9137-a0a10229c9dd",
+        "file": "04_Skill_C_Repaired/b213/skills/d58b6ea5-de89-5bd4-9137-a0a10229c9dd/SKILL.md",
+        "line": 30,
+        "section": "Prompt",
+        "quote": "预测总力矩 = 质量 × 重力加速度 × 相关力臂/倾覆系数"
+      },
+      "D_file": "D_SkillBank/b213/skills/d58b6ea5-de89-5bd4-9137-a0a10229c9dd/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b213-D03",
+      "C_evidence": {
+        "skill_id": "9e3bf719-b33d-53b6-8eeb-6749aa2abee6",
+        "file": "04_Skill_C_Repaired/b213/skills/9e3bf719-b33d-53b6-8eeb-6749aa2abee6/SKILL.md",
+        "line": 38,
+        "section": "Prompt",
+        "quote": "仅在稳定性确认通过后计算风险分"
+      },
+      "D_file": "D_SkillBank/b213/skills/9e3bf719-b33d-53b6-8eeb-6749aa2abee6/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b217-D01",
+      "C_evidence": {
+        "skill_id": "c96bd4f2-8658-5eb6-a92d-cfe36f82c16a",
+        "file": "04_Skill_C_Repaired/b217/skills/c96bd4f2-8658-5eb6-a92d-cfe36f82c16a/SKILL.md",
+        "line": 53,
+        "section": "Workflow Steps",
+        "quote": "确定给出可执行的修订要求并修订文字或分数"
+      },
+      "D_file": "D_SkillBank/b217/skills/c96bd4f2-8658-5eb6-a92d-cfe36f82c16a/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b217-D01",
+      "C_evidence": {
+        "skill_id": "a5c02adf-641d-5154-84f8-b2d122679508",
+        "file": "04_Skill_C_Repaired/b217/skills/a5c02adf-641d-5154-84f8-b2d122679508/SKILL.md",
+        "line": 42,
+        "section": "Contraindications",
+        "quote": "单人或无分工场景下允许直接改写"
+      },
+      "D_file": "D_SkillBank/b217/skills/a5c02adf-641d-5154-84f8-b2d122679508/SKILL.md",
+      "status": "PASS"
+    },
+    {
+      "defect_id": "b217-D02",
+      "C_evidence": {
+        "skill_id": "c96bd4f2-8658-5eb6-a92d-cfe36f82c16a",
+        "file": "04_Skill_C_Repaired/b217/skills/c96bd4f2-8658-5eb6-a92d-cfe36f82c16a/SKILL.md",
+        "line": 17,
+        "section": "front matter",
+        "quote": "删除或下调等级承诺"
+      },
+      "D_file": "D_SkillBank/b217/skills/c96bd4f2-8658-5eb6-a92d-cfe36f82c16a/SKILL.md",
+      "status": "PASS"
+    }
+  ],
+  "archive_arithmetic": {
+    "case": "b213",
+    "layout_current": 420,
+    "reported_delta": 63.8,
+    "sum": 483.8,
+    "effective_limit": 450,
+    "pending_proposal": 500
+  }
+}

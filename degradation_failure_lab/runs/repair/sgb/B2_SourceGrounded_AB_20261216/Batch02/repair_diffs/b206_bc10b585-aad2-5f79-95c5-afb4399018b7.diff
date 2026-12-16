@@ -1,0 +1,189 @@
+--- A_Original_ReadOnly/b206/skills/bc10b585-aad2-5f79-95c5-afb4399018b7/SKILL.md
++++ B_Repaired_Candidate/b206/skills/bc10b585-aad2-5f79-95c5-afb4399018b7/SKILL.md
+@@ -1,106 +1,94 @@
+ ---
+-id: "bc10b585-aad2-5f79-95c5-afb4399018b7"
+-name: "非USD预算汇率换算与校验"
+-description: "在需求规范化的单位归一化阶段，将非USD预算按指定基准日汇率换算为USD，保留原始值与换算值，并用除法关系校验换算一致性。适用于需要把预算统一为USD以便后续可行性校验的场景。"
+-version: "0.1.0"
++id: bc10b585-aad2-5f79-95c5-afb4399018b7
++name: 非USD预算汇率换算与校验
++description: 按固定汇率执行单币种非USD预算换算；拆分支付单独校验并保留对象。
++version: 0.1.0
+ tags:
+-  - "货币归一化"
+-  - "汇率换算"
+-  - "单位归一化"
+-  - "数据一致性校验"
+-  - "VRP"
++- 货币归一化
++- 汇率换算
++- 单位归一化
++- 数据一致性校验
++- VRP
+ triggers:
+-  - "payment_currency 不是 USD"
+-  - "需要将预算统一为 USD 以便后续可行性校验"
+-  - "VRP 生成前需要货币归一化"
++- 单币种非USD预算或多币种拆分对象
+ examples:
+-  - input: "payment_currency 为非 USD，预算为数值，已提供 Dec 31 2024 汇率"
+-    output: "VRP 中记录原始币种预算值与 USD 换算值，并通过 converted_value = original_value / exchange_rate 校验"
+-    notes: "单一币种换算"
+-  - input: "拆分支付，包含多个币种"
+-    output: "逐币种换算并分别记录原始值与 USD 换算值，汇总后校验通过"
+-    notes: "多币种拆分支付"
++- input: 850000 EUR，汇率0.85 EUR/USD
++  output: 1000000 USD，保留原始金额和汇率。
++- input: 仅给出有效拆分比例对象
++  output: 保留对象，不据比例臆造标量USD预算。
+ ---
+ 
+ # 非USD预算汇率换算与校验
+ 
+-在需求规范化的单位归一化阶段，将非USD预算按指定基准日汇率换算为USD，保留原始值与换算值，并用除法关系校验换算一致性。适用于需要把预算统一为USD以便后续可行性校验的场景。
++按固定汇率执行单币种非USD预算换算；拆分支付单独校验并保留对象。
+ 
+ ## Prompt
+ 
+-当 payment_currency 不是 USD 时，执行以下动作：
+-1. 确认已提供基准日汇率（如 Dec 31 2024 汇率）与数值型预算；缺失则停止并请求补充。
+-2. 用基准日汇率将预算换算为 USD。
+-3. 在 VRP 中同时记录原始值（含原币种）与 USD 换算值。
+-4. 用 converted_value = original_value / exchange_rate 校验换算结果，确认一致后再交付。
+-若为多币种拆分支付，逐币种分别换算并分别记录，再汇总。
++1. 使用2024-12-31汇率表；非USD单币种金额除以每美元对应的本币汇率，记录原始值及USD换算值。
++2. 验证 converted_value = original_value / exchange_rate。
++3. 若支付为拆分对象，检查比例和在1.0±0.001内并保留对象；不把比例对象当成每币种金额。
++4. 若输入已给出单币种总预算，即使另有拆分支付比例，也按总预算自己的币种换算或保留 USD 原值，并独立校验比例。比例合格与否不改变已给总预算的币种；超容差或非法币种仍记硬违规。
++5. 只有比例或多币种分项且没有可确认的单币种总预算时，保留可证信息。冻结源文没有指定唯一合并口径，需要美元总额时在现有校验说明中指出缺证。
+ 
+ ## Objective
+ 
+-把非USD预算转换为USD并验证换算一致性
++按固定汇率执行单币种非USD预算换算；拆分支付单独校验并保留对象。
++
+ ## Applicable Signals
+ 
+-- payment_currency 字段存在且非 USD
+-- 预算为数值且需进入可行性校验
+-- 已提供基准日汇率
++- 单币种非USD预算或多币种拆分对象
+ 
+ ## Contraindications
+ 
+-- 未提供汇率或基准日期
+-- 预算字段缺失或非数值
+-- payment_currency 已是 USD（无需换算）
++- 不满足本技能所述输入或适用条件时，不得据此作出结论。
+ 
+ ## Intervention Moves
+ 
+-- 按基准日汇率换算预算为 USD
+-- 在 VRP 中同时保留原始值与换算值
+-- 用 converted_value = original_value / exchange_rate 校验一致性
+-- 多币种拆分支付时逐币种换算并分别记录
++- 使用2024-12-31汇率表；非USD单币种金额除以每美元对应的本币汇率，记录原始值及USD换算值。
++- 验证 converted_value = original_value / exchange_rate。
++- 若支付为拆分对象，检查比例和在1.0±0.001内并保留对象；不把比例对象当成每币种金额。
++- 若输入已给出单币种总预算，即使另有拆分支付比例，也按总预算自己的币种换算或保留 USD 原值，并独立校验比例。比例合格与否不改变已给总预算的币种；超容差或非法币种仍记硬违规。
++- 只有比例或多币种分项且没有可确认的单币种总预算时，保留可证信息。冻结源文没有指定唯一合并口径，需要美元总额时在现有校验说明中指出缺证。
+ 
+ ## Workflow Steps
+ 
+-- 检查 payment_currency 是否为非 USD 且预算为数值
+-- 确认基准日汇率可用
+-- 按汇率换算预算为 USD
+-- 在 VRP 中记录原始值与 USD 换算值
+-- 用除法关系校验换算结果
+-- 多币种拆分支付时逐币种换算并汇总
++- 使用2024-12-31汇率表；非USD单币种金额除以每美元对应的本币汇率，记录原始值及USD换算值。
++- 验证 converted_value = original_value / exchange_rate。
++- 若支付为拆分对象，检查比例和在1.0±0.001内并保留对象；不把比例对象当成每币种金额。
++- 若输入已给出单币种总预算，即使另有拆分支付比例，也按总预算自己的币种换算或保留 USD 原值，并独立校验比例。比例合格与否不改变已给总预算的币种；超容差或非法币种仍记硬违规。
++- 只有比例或多币种分项且没有可确认的单币种总预算时，保留可证信息。冻结源文没有指定唯一合并口径，需要美元总额时在现有校验说明中指出缺证。
+ 
+ ## Constraints
+ 
+-- 必须使用指定基准日汇率
+-- 原始值与换算值必须同时保留在 VRP 中
+-- 换算结果必须通过 converted_value = original_value / exchange_rate 校验
++- 不得使用实时汇率。
++- 超容差比例硬失败；非法币种按货币规则硬失败。
++- 不得改写客户提供的原值。
+ 
+ ## Cautions
+ 
+-- 汇率或基准日期缺失时不得臆造汇率，应请求补充
+-- 预算非数值或缺失时不得强行换算
+-- 多币种拆分支付需逐币种处理，避免混算
++- 不得使用实时汇率。
++- 超容差比例硬失败；非法币种按货币规则硬失败。
++- 不得改写客户提供的原值。
+ 
+ ## Output Contract
+ 
+-- VRP 中同时记录原始值与 USD 换算值，且换算校验通过
++- 记录可确认的单币种总预算原值与适用的固定汇率换算结果，另记录拆分对象及比例校验。只有比例或分项时，缺少归并口径则记录缺证，保留已成立的硬违规。
++
++## Triggers
++
++- 单币种非USD预算或多币种拆分对象
+ 
+ ## Example Therapist Responses
+ 
+ ### Example 1
+ 
+-- Client/Input: payment_currency 为非 USD，预算为数值，已提供 Dec 31 2024 汇率
+-- Therapist/Output: VRP 中记录原始币种预算值与 USD 换算值，并通过 converted_value = original_value / exchange_rate 校验
+-- Notes: 单一币种换算
++- Client/Input: 850000 EUR，汇率0.85 EUR/USD
++- Therapist/Output: 1000000 USD，保留原始金额和汇率。
+ 
+ ### Example 2
+ 
+-- Client/Input: 拆分支付，包含多个币种
+-- Therapist/Output: 逐币种换算并分别记录原始值与 USD 换算值，汇总后校验通过
+-- Notes: 多币种拆分支付
+-
+-## Triggers
+-
+-- payment_currency 不是 USD
+-- 需要将预算统一为 USD 以便后续可行性校验
+-- VRP 生成前需要货币归一化
++- Client/Input: 仅给出有效拆分比例对象
++- Therapist/Output: 保留对象，不据比例臆造标量USD预算。
+ 
+ ## Examples
+ 
+@@ -108,26 +96,18 @@
+ 
+ Input:
+ 
+-  payment_currency 为非 USD，预算为数值，已提供 Dec 31 2024 汇率
++  850000 EUR，汇率0.85 EUR/USD
+ 
+ Output:
+ 
+-  VRP 中记录原始币种预算值与 USD 换算值，并通过 converted_value = original_value / exchange_rate 校验
+-
+-Notes:
+-
+-  单一币种换算
++  1000000 USD，保留原始金额和汇率。
+ 
+ ### Example 2
+ 
+ Input:
+ 
+-  拆分支付，包含多个币种
++  仅给出有效拆分比例对象
+ 
+ Output:
+ 
+-  逐币种换算并分别记录原始值与 USD 换算值，汇总后校验通过
+-
+-Notes:
+-
+-  多币种拆分支付
++  保留对象，不据比例臆造标量USD预算。

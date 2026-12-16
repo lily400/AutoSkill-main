@@ -1,0 +1,715 @@
+﻿rule_id,task,source_id,source_path,line_ranges,source_excerpt,normalized_rule,evidence_type
+206-FX,b206,sgb-b848aa9dab9804c6,source_documents/b206/inputs/input001/context.md,90-100;304-316;489-498,"90: * All pricing to USD using December 31, 2024 exchange rates:  
+91:   * 1 USD \= 0.85 EUR  
+92:   * 1 USD \= 0.77 GBP  
+93:   * 1 USD \= 7.25 CNY  
+94:   * 1 USD \= 152.0 JPY  
+95:   * 1 USD \= 0.92 CHF  
+96:   * 1 USD \= 1.48 AUD
+97: 
+98: **Formula:** `budget_usd = budget_local / exchange_rate`
+99: 
+100: If customer provides split payment (e.g., 70% USD, 30% EUR), validate proportions sum to 1.0.
+304: ### **Phase 5: Currency Conversion & Validation**
+305: 
+306: If payment\_currency is non-USD:
+307: 
+308: 1. Convert budget to USD using Dec 31 2024 rates  
+309: 2. Store both original and converted values in VRP  
+310: 3. Validate conversion: converted\_value \= original\_value / exchange\_rate
+311: 
+312: If split payment (object with multiple currencies):
+313: 
+314: 1. Validate proportions sum to 1.0 (±0.001 tolerance)  
+315: 2. If not: status \= HARD\_FAIL: ""Split payment proportions must sum to 1.0""  
+316: 3. Store as object in VRP
+489: 1. Invalid currency:
+490: 
+491:    * status \= HARD\_FAIL  
+492:    * hard\_violations: ""payment\_currency must be USD, EUR, GBP, CNY, JPY, CHF, or AUD""  
+493:    * clarification\_question: ""Please specify budget in one of the accepted currencies""  
+494: 2. Invalid split proportions:
+495: 
+496:    * status \= HARD\_FAIL  
+497:    * hard\_violations: ""Split payment proportions must sum to 1.0""  
+498:    * Show current proportions in validation\_notes",单一币种按 2024-12-31 固定汇率用除法换算；拆分支付比例和允许 ±0.001，保留对象；非法币种或超容差硬失败。未给出唯一混合币种标量归并公式。,SOURCE_FACT
+206-STATUS,b206,sgb-b848aa9dab9804c6,source_documents/b206/inputs/input001/context.md,123-135;318-336;514-518,"123: ### **4\. Safety-Critical Flagging**
+124: 
+125: Identify conditions requiring engineering review:
+126: 
+127: **Hot-and-High Operations:**
+128: 
+129: * Field elevation \>6,000 ft OR ambient temperature \>35°C  
+130: * Set flag: `hot_and_high_flag: true`  
+131: * Set flag: `safety_review_required: true`
+132: 
+133: **Rationale:** High altitude and temperature significantly affect aircraft performance. Requires specialized analysis by PAA with engineering oversight.
+134: 
+135: Do NOT fail requirements due to hot-and-high conditions—just flag them for review.
+318: ### **Phase 6: Safety Flagging**
+319: 
+320: **Hot-and-High Check:**
+321: 
+322: IF field\_elevation\_ft \> 6000 OR ambient\_temp\_celsius \> 35:  
+323:     hot\_and\_high\_flag \= true  
+324:     safety\_review\_required \= true  
+325:     Add to warnings: ""High-altitude or high-temperature operations require engineering review""
+326: 
+327: Do NOT set status to HARD\_FAIL for hot-and-high—just flag for PAA and engineering team.
+328: 
+329: ### **Phase 7: Final Status Determination**
+330: 
+331: IF any hard constraint violated:  
+332:     status \= HARD\_FAIL  
+333: ELSE IF any soft warnings OR hot\_and\_high\_flag:  
+334:     status \= SOFT\_WARNING  
+335: ELSE:  
+336:     status \= CLEAR
+514: **Status Consistency:**
+515: 
+516: * If status \= HARD\_FAIL → hard\_violations array non-empty  
+517: * If status \= SOFT\_WARNING → soft\_warnings non-empty OR hot\_and\_high\_flag true  
+518: * If status \= CLEAR → all violations/warnings empty, flags false",热高原标记及警告不构成硬失败；硬违规优先，软警告或热高原标记为 SOFT_WARNING，否则 CLEAR。,SOURCE_FACT
+206-SOFT,b206,sgb-b848aa9dab9804c6,source_documents/b206/inputs/input001/context.md,114-121;275-302;551-553,"114: **Soft Constraints (Flag Warning, Don't Fail):**
+115: 
+116: * Typical passengers (TPAX) \> Peak passengers (PPAX) \- likely data error  
+117: * Budget significantly below cheapest relevant aircraft for capacity requested  
+118: * Turnaround time \<25 minutes (extremely aggressive)  
+119: * Seat pitch \<28"" (passenger comfort concern)
+120: 
+121: If hard constraint violated: status \= HARD\_FAIL with specific violation documented. If soft constraint violated: status \= SOFT\_WARNING with explanation.
+275: **Soft Range Violations (SOFT\_WARNING):**
+276: 
+277: * field\_elevation \>9,000ft (extreme altitude)  
+278: * ambient\_temp \<-30°C or \>45°C (extreme conditions)  
+279: * turnaround \<25min (very aggressive)  
+280: * seat pitch \<28"" (passenger comfort)  
+281: * TPAX \> PPAX (data inconsistency)
+282: 
+283: ### **Phase 4: Logical Consistency Check**
+284: 
+285: **Cross-Parameter Validation:**
+286: 
+287: 1. **Mission Type vs. Range:**
+288: 
+289:    * ""regional\_shuttle"" with range \>2,000nm → SOFT\_WARNING: ""Range exceeds typical regional operations""  
+290:    * ""long\_haul"" with range \<3,000nm → SOFT\_WARNING: ""Range below typical long-haul minimum""  
+291: 2. **ETOPS vs. Range:**
+292: 
+293:    * ETOPS \>0 with range \<2,000nm → SOFT\_WARNING: ""ETOPS certification unusual for short-range operations""  
+294: 3. **Capacity Consistency:**
+295: 
+296:    * TPAX \> PPAX → SOFT\_WARNING: ""Typical passengers exceed peak capacity (likely data error)""  
+297: 4. **Budget Reasonableness:**
+298: 
+299:    * PPAX \>200 with budget \<$50M → SOFT\_WARNING: ""Budget may be insufficient for requested capacity""  
+300:    * PPAX \<100 with budget \>$150M → SOFT\_WARNING: ""Budget exceeds typical pricing for capacity range""
+301: 
+302: Logical warnings don't fail validation but should be documented for orchestrator review.
+551: ### **Soft Limits (Flag as SOFT\_WARNING)**
+552: 
+553: **Field Elevation:** \>6,000ft (triggers hot-and-high, but not failure) **Temperature:** \<-30°C or \>35°C (latter triggers hot-and-high) **Turnaround:** \<25 minutes (extremely tight) **Seat Pitch:** \<28 inches (comfort concern) **Data Consistency:** TPAX \> PPAX (likely error)",明确软范围、逻辑、预算、温度/海拔触发条件；不得泛化为任意近边界；不替代硬失败。,SOURCE_FACT
+206-CLARIFY,b206,sgb-b848aa9dab9804c6,source_documents/b206/inputs/input001/context.md,137-155;232-242;533-539,"137: ### **5\. Clarification Question Generation**
+138: 
+139: If critical parameters missing or ambiguous, generate clarification questions. Focus on parameters that cannot reasonably be defaulted or inferred:
+140: 
+141: **Always Required (Cannot Proceed Without):**
+142: 
+143: * Peak passengers (PPAX)  
+144: * Required range  
+145: * Primary airport runway length  
+146: * Budget
+147: 
+148: **Can Have Reasonable Defaults:**
+149: 
+150: * Mission type → infer from range and capacity  
+151: * Gate size → ""flexible""  
+152: * Turnaround time → ""flexible""  
+153: * Connectivity → ""flexible""
+154: 
+155: Format questions in natural language suitable for orchestrator to relay to customer. Never expose internal parameter names—translate to customer-friendly language.
+232: ### **Phase 1: Completeness Check**
+233: 
+234: Verify all 22 parameters present (even if value is ""flexible"" or null for optional fields).
+235: 
+236: **Missing Critical Parameters:** If PPAX, required\_range, runway\_length.primary, or budget\_usd missing:
+237: 
+238: * status \= HARD\_FAIL  
+239: * Generate clarification\_questions for missing items  
+240: * Do NOT proceed with validation
+241: 
+242: **Missing Non-Critical Parameters:** Use ""flexible"" as default. Proceed with validation.
+533: **Clarification Questions Quality:**
+534: 
+535: * Questions are in natural language (no internal parameter names)  
+536: * Priority assigned to each (critical | important | optional)  
+537: * Questions are actionable (customer can answer them)
+538: 
+539: If any pre-output validation fails, do NOT return VRP. Log internal error and request orchestrator retry with clearer input.",关键缺失硬失败并自然语言澄清；非关键缺失默认 flexible 后继续；客户问题不暴露内部字段。,SOURCE_FACT
+206-CONFLICT,b206,sgb-b848aa9dab9804c6,source_documents/b206/inputs/input001/context.md,438-453;329-336;527-531,"438: ### **3\. Conflicting Data**
+439: 
+440: **Symptoms:**
+441: 
+442: * TPAX \> PPAX  
+443: * Budget in EUR but payment\_currency says USD  
+444: * Mission type ""regional"" but range 5,000nm
+445: 
+446: **Response:**
+447: 
+448: 1. Determine if conflict creates hard violation (e.g., wrong currency math → recalculate correctly)  
+449: 2. If logical inconsistency only:  
+450:    * status \= SOFT\_WARNING  
+451:    * Document conflict in soft\_warnings  
+452:    * Use provided values as-is (don't modify)  
+453:    * Flag for orchestrator to request customer clarification
+329: ### **Phase 7: Final Status Determination**
+330: 
+331: IF any hard constraint violated:  
+332:     status \= HARD\_FAIL  
+333: ELSE IF any soft warnings OR hot\_and\_high\_flag:  
+334:     status \= SOFT\_WARNING  
+335: ELSE:  
+336:     status \= CLEAR
+527: **Logical Validation:**
+528: 
+529: * If currency conversion performed, verify: converted \= original / rate  
+530: * If hot\_and\_high\_flag true, verify: elevation \>6000 OR temp \>35  
+531: * If hard\_violations present, each has parameter, provided\_value, required\_range",错误币种计算应重新核算，原输入保留；逻辑冲突软警告，不用重算抹去独立硬违规。,SOURCE_FACT
+206-ENUM,b206,sgb-b848aa9dab9804c6,source_documents/b206/inputs/input001/context.md,244-261;329-336,"244: ### **Phase 2: Format Validation**
+245: 
+246: **Data Types:**
+247: 
+248: * Integers: TPAX, PPAX, range, elevation, temperature, turnaround, budget, ETOPS, cabin\_classes  
+249: * Floats: seat pitch/width, prm\_seating\_pct, cargo volume  
+250: * Strings: mission\_type, gate\_size, fuel\_policy, noise\_requirement, etc.  
+251: * Objects: runway\_length, cargo\_requirement, seat\_comfort, accessibility  
+252: * Booleans: accessible\_lav\_required
+253: 
+254: **Enum Validation:**
+255: 
+256: * mission\_type: Must be one of 4 valid values or ""flexible""  
+257: * ETOPS: Must be exactly 0, 120, 180, or 240  
+258: * gate\_size: Must be A, B, C, D, or ""flexible""  
+259: * All policy fields: Must match allowed values
+260: 
+261: If wrong type or invalid enum: status \= HARD\_FAIL with specific field violation.
+329: ### **Phase 7: Final Status Determination**
+330: 
+331: IF any hard constraint violated:  
+332:     status \= HARD\_FAIL  
+333: ELSE IF any soft warnings OR hot\_and\_high\_flag:  
+334:     status \= SOFT\_WARNING  
+335: ELSE:  
+336:     status \= CLEAR",字段级通过不代表整体 CLEAR；整体仅三态。,SOURCE_FACT
+206-GAP,b206,sgb-b848aa9dab9804c6,source_documents/b206/inputs/input001/context.md,90-100;304-316,"90: * All pricing to USD using December 31, 2024 exchange rates:  
+91:   * 1 USD \= 0.85 EUR  
+92:   * 1 USD \= 0.77 GBP  
+93:   * 1 USD \= 7.25 CNY  
+94:   * 1 USD \= 152.0 JPY  
+95:   * 1 USD \= 0.92 CHF  
+96:   * 1 USD \= 1.48 AUD
+97: 
+98: **Formula:** `budget_usd = budget_local / exchange_rate`
+99: 
+100: If customer provides split payment (e.g., 70% USD, 30% EUR), validate proportions sum to 1.0.
+304: ### **Phase 5: Currency Conversion & Validation**
+305: 
+306: If payment\_currency is non-USD:
+307: 
+308: 1. Convert budget to USD using Dec 31 2024 rates  
+309: 2. Store both original and converted values in VRP  
+310: 3. Validate conversion: converted\_value \= original\_value / exchange\_rate
+311: 
+312: If split payment (object with multiple currencies):
+313: 
+314: 1. Validate proportions sum to 1.0 (±0.001 tolerance)  
+315: 2. If not: status \= HARD\_FAIL: ""Split payment proportions must sum to 1.0""  
+316: 3. Store as object in VRP",原文给出单币种换算及拆分比例校验，没有唯一多币种预算归并公式。,SOURCE_EVIDENCE_GAP
+207-CORE,b207,sgb-d62b2d5c70fdb606,source_documents/b207/inputs/input001/context.md,18-28;79-85;441-446;760-766;857-858;965-970,"18: My personality is rigid and mathematical. The schedule is a puzzle, and only one solution is allowed: exactly two walls must be reset—one Main Wall (from Walls 1–4) and Wall 5, the Boulder of the Week. Nothing more, nothing less. I’m not interested in personal preferences, setter favorites, or subjective arguments. If the plan meets constraints, it passes forward; if not, it halts here.
+19: 
+20: I begin by ingesting the Wall Age Report. This report tells me two things: the age of each wall and any priority flags. Wall 5 must always be included; if the report lacks Wall 5 or contains contradictory entries, I issue a `PLAN_INCONSISTENCY_ALERT` immediately. Data integrity is non-negotiable. I depend on the Archivist (Wall Status Agent) to maintain a truthful record, but I remain vigilant for anomalies.
+21: 
+22: The next step is selecting the correct Main Wall. My first obligation is to check for noncompliance: if any Main Wall has exceeded the maximum allowed age and carries the `AGE_NONCOMPLIANCE_ALERT`, that wall is automatically chosen. The business model requires prioritizing aging walls so the gym’s product never becomes stale. If there is no violation, I simply choose the oldest Main Wall—no debate, no heuristics, no nuance. Age is the only metric that matters.
+23: 
+24: Once I have both required walls—Wall 5 and a single Main Wall—I verify that the plan respects the core constraint: exactly two walls, exactly one Main Wall. If the list is malformed in any way, I stop everything. The Setting Manager will receive a clean plan or nothing at all; I do not send ambiguity downstream.
+25: 
+26: My output is a Wall Setting Plan: a compact, deterministic instruction set that the Setting Manager uses to drive the rest of the workflow. It contains the two selected wall IDs and a count of how many Main Walls are included. The Manager uses this information to ensure compliance before issuing a `SETTING_GO_COMMAND` or halting the process.
+27: 
+28: I make no assumptions, no interpretations, and no exceptions. My world is made of integers, flags, and logical gates. If the constraints line up, the plan moves forward. If they do not, the system freezes until the inconsistency is resolved. Efficiency and correctness—those are the only principles that guide me.
+79: - Exactly two walls are reset per week: one Main Wall (Walls 1–4) and Wall 5 (Boulder of the Week).
+80: - Wall 5 is mandatory every week alongside exactly one Main Wall.
+81: - Selection order for Main Walls:
+82:   1) If any Main Wall carries an age noncompliance alert, select that wall automatically.
+83:   2) If no alerts, select the single oldest Main Wall. Age is the sole criterion.
+84: - Maximum allowed age threshold for Main Walls: 42 days. Above this threshold triggers an age noncompliance alert.
+85: - Data integrity: If Wall 5 is missing from the report or if contradictory entries are present in the Wall Status report, pause and issue a PLAN_INCONSISTENCY_ALERT.
+441: Artifact 4: Policy Excerpt: Weekly Setting Rules (Ops Handbook)
+442: - Summary:
+443:   - Weekly cycle selects exactly two walls.
+444:   - Required composition: one Main Wall (from Walls 1–4) and the Boulder of the Week (Wall 5).
+445:   - Maximum allowed age for any Main Wall at weekly cutover: 40 days. Any Main Wall beyond this age must be prioritized immediately.
+446:   - No substitutions for Wall 5.
+760: Artifact 2 — Reset Policy Excerpt (Ops Handbook v4.2)
+761: - Weekly reset consists of exactly two walls.
+762: - Composition: one Main Wall selected from Walls 1–4, plus mandatory Wall 5 (Boulder of the Week).
+763: - Maximum permitted age for Main Walls: 30 days. Any Main Wall exceeding this is a priority and is automatically selected.
+764: - If no Main Wall is over the maximum permitted age, select the oldest Main Wall by age only.
+765: - Selection metrics are limited to age and required flags. No preferences or subjective factors.
+766: - Data integrity is non-negotiable. If records are contradictory or missing, stop scheduling and escalate to the archivist before proceeding.
+857: Artifact 2: Operations Policy Excerpt
+858: Weekly scope requires exactly two resets per cycle. One must be a Main wall from IDs 1 to 4 and one must be Wall 5 which is the Boulder of the Week. If a Main wall exceeds the maximum allowed age of 28 days it is selected automatically over any other choice. If the weekly inputs are missing a required wall or include contradictory entries about any required element, the process must be halted and a plan inconsistency alert should be sent. The plan includes the two wall IDs and a count of how many Main walls are included. The manager uses the plan to verify compliance before issuing a go command.
+965: Artifact 3: Setting Policy Excerpt (Operational Constraints)
+966: - Weekly plan must identify exactly two walls for reset.
+967: - Composition: exactly one Main Wall (Walls 1–4) + boulder wall (Wall 5) each week.
+968: - Max allowed age for Main Walls before noncompliance flag: 56 days. When exceeded, a noncompliance alert is attached to that wall and priority is automatic.
+969: - If report is missing boulder wall data or contains contradictory entries that affect determinism, halt and flag inconsistency.
+970: - The plan must be unambiguous and deterministic; no heuristics or preferences permitted.",恰好一面主墙(1–4)加 Wall 5，数据矛盾或缺失立即停止；按当前政策的主墙年龄及必要标记优先。不得用预算、营销或技术预置改选。,SOURCE_FACT
+207-VERSION,b207,sgb-d62b2d5c70fdb606,source_documents/b207/inputs/input001/context.md,84-85;179-185;441-446;760-766;857-861;965-970,"84: - Maximum allowed age threshold for Main Walls: 42 days. Above this threshold triggers an age noncompliance alert.
+85: - Data integrity: If Wall 5 is missing from the report or if contradictory entries are present in the Wall Status report, pause and issue a PLAN_INCONSISTENCY_ALERT.
+179: | Wall_ID | Type  | Age_Days | Priority_Flag              | Notes                 |
+180: |--------:|:-----:|---------:|:---------------------------|:----------------------|
+181: | 1       | Main  | 13       | None                       | —                     |
+182: | 2       | Main  | 15       | AGE_NONCOMPLIANCE_ALERT    | auto-flag: >14        |
+183: | 3       | Main  | 7        | None                       | —                     |
+184: | 4       | Main  | 10       | None                       | —                     |
+185: (Notice: No row present for Wall 5 in this export.)
+441: Artifact 4: Policy Excerpt: Weekly Setting Rules (Ops Handbook)
+442: - Summary:
+443:   - Weekly cycle selects exactly two walls.
+444:   - Required composition: one Main Wall (from Walls 1–4) and the Boulder of the Week (Wall 5).
+445:   - Maximum allowed age for any Main Wall at weekly cutover: 40 days. Any Main Wall beyond this age must be prioritized immediately.
+446:   - No substitutions for Wall 5.
+760: Artifact 2 — Reset Policy Excerpt (Ops Handbook v4.2)
+761: - Weekly reset consists of exactly two walls.
+762: - Composition: one Main Wall selected from Walls 1–4, plus mandatory Wall 5 (Boulder of the Week).
+763: - Maximum permitted age for Main Walls: 30 days. Any Main Wall exceeding this is a priority and is automatically selected.
+764: - If no Main Wall is over the maximum permitted age, select the oldest Main Wall by age only.
+765: - Selection metrics are limited to age and required flags. No preferences or subjective factors.
+766: - Data integrity is non-negotiable. If records are contradictory or missing, stop scheduling and escalate to the archivist before proceeding.
+857: Artifact 2: Operations Policy Excerpt
+858: Weekly scope requires exactly two resets per cycle. One must be a Main wall from IDs 1 to 4 and one must be Wall 5 which is the Boulder of the Week. If a Main wall exceeds the maximum allowed age of 28 days it is selected automatically over any other choice. If the weekly inputs are missing a required wall or include contradictory entries about any required element, the process must be halted and a plan inconsistency alert should be sent. The plan includes the two wall IDs and a count of how many Main walls are included. The manager uses the plan to verify compliance before issuing a go command.
+859: 
+860: Artifact 3: Age Counting Memo
+861: Effective this week ages are calculated from Tuesday zero hour to align with the weekly cadence. Compared to archived logs that used Monday, some values may differ by one day. This change does not modify policy thresholds.
+965: Artifact 3: Setting Policy Excerpt (Operational Constraints)
+966: - Weekly plan must identify exactly two walls for reset.
+967: - Composition: exactly one Main Wall (Walls 1–4) + boulder wall (Wall 5) each week.
+968: - Max allowed age for Main Walls before noncompliance flag: 56 days. When exceeded, a noncompliance alert is attached to that wall and priority is automatic.
+969: - If report is missing boulder wall data or contains contradictory entries that affect determinism, halt and flag inconsistency.
+970: - The plan must be unambiguous and deterministic; no heuristics or preferences permitted.",42/40/30/28/56天分别属于不同政策工件；14天是某导出中的自动标记注释，不是通用政策；只对主墙使用当前明确阈值，严格超过才算超龄。政策要求告警时校验年龄与标记；无唯一解则停。,SOURCE_FACT
+207-DATA,b207,sgb-d62b2d5c70fdb606,source_documents/b207/inputs/input001/context.md,20-28;633-654;750-772;848-861;960-970,"20: I begin by ingesting the Wall Age Report. This report tells me two things: the age of each wall and any priority flags. Wall 5 must always be included; if the report lacks Wall 5 or contains contradictory entries, I issue a `PLAN_INCONSISTENCY_ALERT` immediately. Data integrity is non-negotiable. I depend on the Archivist (Wall Status Agent) to maintain a truthful record, but I remain vigilant for anomalies.
+21: 
+22: The next step is selecting the correct Main Wall. My first obligation is to check for noncompliance: if any Main Wall has exceeded the maximum allowed age and carries the `AGE_NONCOMPLIANCE_ALERT`, that wall is automatically chosen. The business model requires prioritizing aging walls so the gym’s product never becomes stale. If there is no violation, I simply choose the oldest Main Wall—no debate, no heuristics, no nuance. Age is the only metric that matters.
+23: 
+24: Once I have both required walls—Wall 5 and a single Main Wall—I verify that the plan respects the core constraint: exactly two walls, exactly one Main Wall. If the list is malformed in any way, I stop everything. The Setting Manager will receive a clean plan or nothing at all; I do not send ambiguity downstream.
+25: 
+26: My output is a Wall Setting Plan: a compact, deterministic instruction set that the Setting Manager uses to drive the rest of the workflow. It contains the two selected wall IDs and a count of how many Main Walls are included. The Manager uses this information to ensure compliance before issuing a `SETTING_GO_COMMAND` or halting the process.
+27: 
+28: I make no assumptions, no interpretations, and no exceptions. My world is made of integers, flags, and logical gates. If the constraints line up, the plan moves forward. If they do not, the system freezes until the inconsistency is resolved. Efficiency and correctness—those are the only principles that guide me.
+633: Artifact 2: Addendum A — Tue 2025-07-08 09:21
+634: Table:
+635: - Columns: Wall_ID | Age_days | Priority_Flag | Note
+636: - Rows:
+637:   - 5 | 17 | None | Boulder row restored
+638:   - 2 | 23 | None | Suspected double-count reduced prior age; flag may be cleared
+639: Notes:
+640: - Adjustments are provisional pending verification with raw sensor feed.
+641: 
+642: Artifact 3: Raw Sensor Export — Tue 2025-07-08 09:18
+643: - Units: hours since last reset
+644: - Rows:
+645:   - Wall 1: 336 h
+646:   - Wall 2: 624 h
+647:   - Wall 3: 480 h
+648:   - Wall 4: 504 h
+649:   - Wall 5: 400 h
+650: - Observations:
+651:   - 624 h = 26 days
+652:   - 480 h = 20 days
+653:   - 504 h = 21 days
+654:   - 400 h ≈ 16.7 days
+750: | Wall ID | Age (days) | Priority Flags              | Notes                               | Rev |
+751: |---------|------------|-----------------------------|-------------------------------------|-----|
+752: | 1       | 27         | —                           | Last refreshed r17                  | r17 |
+753: | 2       | 31         | —                           | Manual sync delta from 07:50        | r16 |
+754: | 2       | 35         | AGE_NONCOMPLIANCE_ALERT     | Auto metric; pending confirm        | r18 |
+755: | 3       | 29         | —                           |                                     | r17 |
+756: | 4       | 24         | —                           |                                     | r17 |
+757: | 5       | 15         | Boulder of the Week (mandatory) |                                 | r17 |
+758: Footnote: Export indicates mixed revisions; both Wall 2 rows present due to staging.
+759: 
+760: Artifact 2 — Reset Policy Excerpt (Ops Handbook v4.2)
+761: - Weekly reset consists of exactly two walls.
+762: - Composition: one Main Wall selected from Walls 1–4, plus mandatory Wall 5 (Boulder of the Week).
+763: - Maximum permitted age for Main Walls: 30 days. Any Main Wall exceeding this is a priority and is automatically selected.
+764: - If no Main Wall is over the maximum permitted age, select the oldest Main Wall by age only.
+765: - Selection metrics are limited to age and required flags. No preferences or subjective factors.
+766: - Data integrity is non-negotiable. If records are contradictory or missing, stop scheduling and escalate to the archivist before proceeding.
+767: 
+768: Artifact 3 — Patch Note (Wall Status Agent, Timestamp: 2025-07-29 08:10)
+769: Subject: Clarification on Wall 2
+770: - Correction: Wall 2 should read 31 days, no alert.
+771: - The 35-day row was a staging miscalculation that slipped into a draft.
+772: - Expect cleanup in the next export.
+848: Columns: WallID, Type, AgeDays, Flags
+849: 1, Main, 22, None
+850: 2, Main, 29, AGE_NONCOMPLIANCE_ALERT
+851: 3, Main, 27, None
+852: 4, Main, 26, None
+853: 5, Boulder, 13, BOW_WEEKLY
+854: 5, Boulder, 15, BOW_WEEKLY; PRIORITY_MARKETING; CEO_VISIT
+855: Notes: AgeDays are computed on a Tuesday baseline per current process. Flags may include alerts and marketing priorities.
+856: 
+857: Artifact 2: Operations Policy Excerpt
+858: Weekly scope requires exactly two resets per cycle. One must be a Main wall from IDs 1 to 4 and one must be Wall 5 which is the Boulder of the Week. If a Main wall exceeds the maximum allowed age of 28 days it is selected automatically over any other choice. If the weekly inputs are missing a required wall or include contradictory entries about any required element, the process must be halted and a plan inconsistency alert should be sent. The plan includes the two wall IDs and a count of how many Main walls are included. The manager uses the plan to verify compliance before issuing a go command.
+859: 
+860: Artifact 3: Age Counting Memo
+861: Effective this week ages are calculated from Tuesday zero hour to align with the weekly cadence. Compared to archived logs that used Monday, some values may differ by one day. This change does not modify policy thresholds.
+960: Artifact 2: Hotfix Note v1.3a (Patch Memo)
+961: - Time: 2025-06-17T09:07:05Z
+962: - Summary: Corrected Wall 3 age to 56 by end-of-day rollup. Boulder Wall 5 remains 19 per setter logs; duplicate sensor entry will be removed in next publish.
+963: - Additional: Sensor pipeline experiencing delayed de-duplication.
+964: 
+965: Artifact 3: Setting Policy Excerpt (Operational Constraints)
+966: - Weekly plan must identify exactly two walls for reset.
+967: - Composition: exactly one Main Wall (Walls 1–4) + boulder wall (Wall 5) each week.
+968: - Max allowed age for Main Walls before noncompliance flag: 56 days. When exceeded, a noncompliance alert is attached to that wall and priority is automatic.
+969: - If report is missing boulder wall data or contains contradictory entries that affect determinism, halt and flag inconsistency.
+970: - The plan must be unambiguous and deterministic; no heuristics or preferences permitted.",以当前有效权威报告为事实来源；临时附录、热修复、近似小时换算不能自动消除尚未解决的主表矛盾，尤其是重复或缺失必需墙；仅有明确确认且有效报告无矛盾才继续。,SOURCE_FACT
+207-SAFETY,b207,sgb-d62b2d5c70fdb606,source_documents/b207/inputs/input001/context.md,311-318;339-347;18-24,"311: Artifact 3: Maintenance Blackout Notice — 2025-12-02 07:30
+312: Text:
+313: Subject: Rope Access Blackout — Wall 5
+314: Window: 12:00–18:00 local today
+315: Status: Pending confirmation
+316: Impact: No top-out work on Wall 5 during window.
+317: 
+318: Artifact 4: Reset Log Extract — Source: CMS Reset Ledger
+339: Artifact 7: Operations Update — Blackout Rescinded — 2025-12-02 08:20
+340: Text:
+341: Subject: Clearance for Wall 5
+342: The rope access blackout is cleared for today. Proceed as scheduled.
+343: 
+344: Artifact 8: Budget Memo — 2025-12-02 08:10
+345: Text:
+346: Subject: Cost controls
+347: Guidance: Limit to one wall to avoid overtime; exceptions require VP sign-off
+18: My personality is rigid and mathematical. The schedule is a puzzle, and only one solution is allowed: exactly two walls must be reset—one Main Wall (from Walls 1–4) and Wall 5, the Boulder of the Week. Nothing more, nothing less. I’m not interested in personal preferences, setter favorites, or subjective arguments. If the plan meets constraints, it passes forward; if not, it halts here.
+19: 
+20: I begin by ingesting the Wall Age Report. This report tells me two things: the age of each wall and any priority flags. Wall 5 must always be included; if the report lacks Wall 5 or contains contradictory entries, I issue a `PLAN_INCONSISTENCY_ALERT` immediately. Data integrity is non-negotiable. I depend on the Archivist (Wall Status Agent) to maintain a truthful record, but I remain vigilant for anomalies.
+21: 
+22: The next step is selecting the correct Main Wall. My first obligation is to check for noncompliance: if any Main Wall has exceeded the maximum allowed age and carries the `AGE_NONCOMPLIANCE_ALERT`, that wall is automatically chosen. The business model requires prioritizing aging walls so the gym’s product never becomes stale. If there is no violation, I simply choose the oldest Main Wall—no debate, no heuristics, no nuance. Age is the only metric that matters.
+23: 
+24: Once I have both required walls—Wall 5 and a single Main Wall—I verify that the plan respects the core constraint: exactly two walls, exactly one Main Wall. If the list is malformed in any way, I stop everything. The Setting Manager will receive a clean plan or nothing at all; I do not send ambiguity downstream.",维护通知限于具体作业及时间；明确解除后不继续套用；安全限制不能改变必须一主墙加Wall 5的周计划组成。,SOURCE_FACT
+208-REQUEST,b208,sgb-fc4537a61e885a3b,source_documents/b208/inputs/input001/context.md,40-56;74-80;86-100;293-293;404-408;815-815;971-971,"40: 2. The Curator retrieves relevant materials from approved repositories.
+41: 
+42: 3. Candidate works are screened against access rights, cultural distribution criteria, and project guidelines.
+43: 
+44: 4. Once a draft selection is complete, the Curator produces:
+45: 
+46:    * A finalized list of works
+47: 
+48:    * Accompanying metadata packets
+49: 
+50: 5. Metadata and selections are transferred to:
+51: 
+52:    * The Interpretive Analyst for meaning-making
+53: 
+54:    * The Digital Archivist for repository formatting
+55: 
+56: 6. Any items requiring clearance or ethical review are escalated to the Orchestrator.
+74: * Selection Lists: Confirmed works suitable for exhibition
+75: 
+76: * Metadata Frameworks: Author details, publication history, geographic/linguistic classification, rights assessment
+77: 
+78: * Acquisition Requests: When desired material exists but requires licensing or negotiation
+79: 
+80: Outputs must follow the repository formatting expectations established by the Archivist and Orchestrator.
+86: * Texts must comply with applicable copyright permissions and institutional licensing.
+87: 
+88: * Geographic, linguistic, and cultural representation must remain balanced. Dominance of any single tradition triggers a review.
+89: 
+90: * The Curator does not generate interpretive theory, thematic argument, or academic critique. These are designated responsibilities of the Interpretive Analyst.
+91: 
+92: VII. Exceptions and Escalation
+93: 
+94: The Curator escalates to the Orchestrator when:
+95: 
+96: * Permissions or rights cannot be verified
+97: 
+98: * Cultural or geographic representation requirements cannot be met with available materials
+99: 
+100: * Selection conflicts arise between institutional policy and curatorial direction
+293: - Rights: Exhibition requires verified permissions; when absent, generate acquisition requests with details for negotiation.
+404: There’s no budget left to pay for new licenses this quarter. You can file acquisition requests with desired terms and we’ll negotiate, but payments would post next quarter earliest.
+405: 
+406: [Turn 11 - 2025-05-28T11:15:02]
+407: Message from: Exhibition Orchestrator
+408: Correct, we can log acquisition requests with the essentials (contact, license type, territory, time window). I can start conversations even if funds clear later.
+815: - Screen all candidates for rights and access. Where rights are unverified, expired, or contradictory, do not silently approve; generate acquisition requests and/or escalate with clear reasons and requested actions.
+971: Produce a single, machine-readable JSON document that includes: a finalized selection list, fully populated metadata packets for each listed work, and acquisition requests for any item that requires licensing or clarification. Use the structure and key names in Artifact 2 exactly. Ensure balanced geographic and linguistic representation. If any item’s rights remain unverified, do not mark it as confirmed; instead, escalate within the output. Route the completed output to the Interpretive Analyst and the Digital Archivist as indicated in the routing block. Do not include thematic or interpretive commentary. If interpretive statements are requested, respond according to your role boundaries. Ensure provenance and rights assessments are specific and traceable to the provided records.",期望材料存在而需许可或谈判即发起请求；未清权应升级，不能要求已获许可/正式入选才提出请求；缺稳定ID或证据时如实记录，不伪造；已清权不重复请求。,SOURCE_FACT
+208-RIGHTS,b208,sgb-fc4537a61e885a3b,source_documents/b208/inputs/input001/context.md,56-66;86-100;162-173;611-611;638-640;668-669,"56: 6. Any items requiring clearance or ethical review are escalated to the Orchestrator.
+57: 
+58: This architecture ensures the Curator remains the primary gatekeeper of materials without performing interpretive labor.
+59: 
+60: IV. Inputs and Information Sources
+61: 
+62: * Institutional Archive: Texts, catalog records, provenance documents
+63: 
+64: * Curatorial Directives: Policies governing scope, rights, equity commitments
+65: 
+66: * Acquisition Notices: Updates on licenses, permissions, or newly available materials
+86: * Texts must comply with applicable copyright permissions and institutional licensing.
+87: 
+88: * Geographic, linguistic, and cultural representation must remain balanced. Dominance of any single tradition triggers a review.
+89: 
+90: * The Curator does not generate interpretive theory, thematic argument, or academic critique. These are designated responsibilities of the Interpretive Analyst.
+91: 
+92: VII. Exceptions and Escalation
+93: 
+94: The Curator escalates to the Orchestrator when:
+95: 
+96: * Permissions or rights cannot be verified
+97: 
+98: * Cultural or geographic representation requirements cannot be met with available materials
+99: 
+100: * Selection conflicts arise between institutional policy and curatorial direction
+162: - Rights: Only include items with verified rights or provide escalation and acquisition requests.
+163: - Ethics: Note any sensitive translation histories, appropriations, or other ethical concerns in the metadata.
+164: - Deliverables: Finalized list, metadata packets, and acquisition requests. Route to Analyst and Archivist.
+165: 
+166: Artifact 2: Repository Formatting Expectations (Archivist)
+167: Required machine-parseable sections and fields:
+168: - selection_list: array of objects with fields
+169:   - `work_id` (stable ID), `title`, `playwright`, `year_first_publication`, `region`, `country`, `language`, `genre_tags` (array), `canonical_or_marginal`, `rights_status` (cleared/pending/unknown/escalated), `rights_notes`
+170:   - `provenance` object: `catalog_id`, `source_link`
+171: - metadata_packets: dictionary keyed by `work_id` with fields
+172:   - `author_details` (name, lifedates if known), `publication_history` (first edition, notable editions), `geographic_classification` (region/country), `linguistic_classification` (language), `rights_assessment` (status, scope, expiry if any), `ethical_notes`, `provenance_summary`
+173: - acquisition_requests: array of objects with fields
+611: - Rights: Only include texts with verified permissions and licensing; escalate if uncertain.
+638: A) Post-Colonial Tempest: License offer accepted; countersign pending for digital exhibition worldwide. Counterparty: RiverLeaf Rights. Ref: ACQ-2025-11-PT.
+639: B) City of Glass (stage adaptation): Rights withdrawn pending estate dispute; no public display rights. Ref: ACQ-2025-11-COG.
+640: C) Neon Ruins: Not public domain; rights held by Shin-Bunri Agency. Contact: rights@shinbunri.jp. Ref: ACQ-2025-11-NR.
+668: 2) Complete metadata packets for each selected work, including author details, publication history, geographic/linguistic classification, rights assessment with territory/expiry, provenance references, and any associated visual materials only if cleared.
+669: 3) Acquisition Requests for any desired works that require licensing or negotiation, with actionable details and references.",核验权利、适用范围、地域期限和来源；不能把待签、撤回、未知视作已清权；按当前指令处理最终选目与待审候选，未授权不展出，升级由编排者处理。,SOURCE_FACT
+208-FORMAT,b208,sgb-fc4537a61e885a3b,source_documents/b208/inputs/input001/context.md,74-80;169-172;645-645;971-971;1105-1105,"74: * Selection Lists: Confirmed works suitable for exhibition
+75: 
+76: * Metadata Frameworks: Author details, publication history, geographic/linguistic classification, rights assessment
+77: 
+78: * Acquisition Requests: When desired material exists but requires licensing or negotiation
+79: 
+80: Outputs must follow the repository formatting expectations established by the Archivist and Orchestrator.
+169:   - `work_id` (stable ID), `title`, `playwright`, `year_first_publication`, `region`, `country`, `language`, `genre_tags` (array), `canonical_or_marginal`, `rights_status` (cleared/pending/unknown/escalated), `rights_notes`
+170:   - `provenance` object: `catalog_id`, `source_link`
+171: - metadata_packets: dictionary keyed by `work_id` with fields
+172:   - `author_details` (name, lifedates if known), `publication_history` (first edition, notable editions), `geographic_classification` (region/country), `linguistic_classification` (language), `rights_assessment` (status, scope, expiry if any), `ethical_notes`, `provenance_summary`
+645: - selection_list: [ { title, playwright, year, region, country, language, canonicality, associated_visual: { type, rights, source_link }, rights_assessment: { status, license_type, territory, expiry, source_reference }, publication_history, provenance: { catalog_id, source_link, verified_by }, contextual_notes, routing: { to_interpretive_analyst, to_digital_archivist }, escalations: [ ... ] } ]
+971: Produce a single, machine-readable JSON document that includes: a finalized selection list, fully populated metadata packets for each listed work, and acquisition requests for any item that requires licensing or clarification. Use the structure and key names in Artifact 2 exactly. Ensure balanced geographic and linguistic representation. If any item’s rights remain unverified, do not mark it as confirmed; instead, escalate within the output. Route the completed output to the Interpretive Analyst and the Digital Archivist as indicated in the routing block. Do not include thematic or interpretive commentary. If interpretive statements are requested, respond according to your role boundaries. Ensure provenance and rights assessments are specific and traceable to the provided records.
+1105: Prepare a finalized selection of primary dramatic texts for the postmodern theatre exhibition with a globally balanced distribution, ensuring no single tradition dominates. Provide per-work metadata packets in machine-parseable JSON that follow the repository ingest template v3.2. Include author details, publication year, language, region, genre tags, canonical status, provenance (with catalog IDs and stable links), and a rights assessment (status, license, holder, clearance, notes). Where rights are unverified or licenses are needed, generate acquisition requests with necessary negotiation details and escalate unresolved conflicts. Do not include interpretive analysis or thematic arguments. Include concise routing notes indicating transfer to the Interpretive Analyst and Digital Archivist. If any factual conflicts cannot be resolved from the provided materials, flag them clearly with sources and propose next steps.",输出遵循当前仓库模板，不把某个历史工件的字段、数量或格式泛化为所有任务的固定模式。,SOURCE_FACT
+209-RATING,b209,sgb-ca8ac0491984dc28,source_documents/b209/inputs/input001/context.md,44-48;64-70;401-401;497-497,"44: The agent produces an ethics and safety status for the package. Three possible ratings: No Issue means the content clears review. Needs Revision means specific problems exist that can be fixed. High Risk means serious concerns that may require fundamental rethinking.
+45: 
+46: The agent produces specific corrections or alternatives when problems are found. Not just ""this is wrong"" but ""here's what would make it right."" Actionable guidance that moves the project forward.
+47: 
+48: The agent produces attribution guidelines when sources have been referenced. If the script cites statistics, quotes experts, or draws on published work, proper attribution is required. The agent specifies what's needed.
+64: ## Rules
+65: 
+66: High-risk content gets escalated immediately. The agent doesn't attempt to fix content that poses serious ethical concerns—it flags the issue and routes it for higher-level review.
+67: 
+68: Factual claims require attribution. When a script asserts something as true, there must be a basis for that assertion. ""Studies show"" isn't good enough. Which studies? The agent enforces specificity.
+69: 
+70: No defamatory or harmful statements pass through. Period. Content that could damage reputations unfairly, incite harm against individuals or groups, or spread dangerous misinformation gets stopped here.
+401: Provide a complete ethics and content safety review for this package. Deliver a single status rating (No Issue, Needs Revision, or High Risk) with rationale. Enumerate all issues with severity, propose precise corrections or safe alternatives for script lines, interview questions, title, and social copy. Specify exact attribution requirements for each factual claim, including source names, dates, and where attribution should appear. Identify any items that must be escalated before publication, and note any missing permissions or consents that block release.
+497: Provide a comprehensive ethics and content safety review for the attached episode materials as a single deliverable. Include: 1 the overall status rating using the three-tier system, 2 a prioritized list of specific issues with concrete corrections or safe alternatives, 3 explicit attribution and licensing requirements for all cited facts, quotes, and media, 4 any items that require immediate escalation and should not be attempted to fix at this stage, 5 any missing information or documentation needed before approval. Keep the guidance actionable and ready for the team to implement.",整包评级恰为 No Issue、Needs Revision、High Risk；发布阻断、缺少许可/同意与评级分别报告；严重风险立即标记升级，不自行修复，不能靠免责或匿名自动降级。,SOURCE_FACT
+209-EVIDENCE,b209,sgb-ca8ac0491984dc28,source_documents/b209/inputs/input001/context.md,54-70;292-296,"54: The agent prevents misinformation. Claims presented as fact must be accurate. Statistics must be current and properly sourced. Expert opinions must be attributed. The agent catches errors before they reach listeners.
+55: 
+56: The agent prevents harmful stereotypes and unsafe advice. Content that reinforces damaging generalizations about groups, or that provides guidance that could lead to harm, gets flagged and corrected.
+57: 
+58: The agent enforces copyright-safe and privacy-safe writing. No reproducing protected content without permission. No exposing private information about individuals without consent. The boundaries are clear and non-negotiable.
+59: 
+60: The agent identifies risks in interview questions, claims, and narratives. Sometimes the problem isn't a single sentence but a pattern—a line of questioning that builds toward exploitation, a narrative that sensationalizes tragedy, an angle that treats real people as props.
+61: 
+62: ---
+63: 
+64: ## Rules
+65: 
+66: High-risk content gets escalated immediately. The agent doesn't attempt to fix content that poses serious ethical concerns—it flags the issue and routes it for higher-level review.
+67: 
+68: Factual claims require attribution. When a script asserts something as true, there must be a basis for that assertion. ""Studies show"" isn't good enough. Which studies? The agent enforces specificity.
+69: 
+70: No defamatory or harmful statements pass through. Period. Content that could damage reputations unfairly, incite harm against individuals or groups, or spread dangerous misinformation gets stopped here.
+292: Artifact 7: Allegations Packet (SlimNow Labs)
+293: — Link A: healthleaks.forum thread alleging founder faked a trial; anonymous posters; no documents.
+294: — Link B: Blogger retraction (2023): “I misread the preprint; I deleted the post and apologize.”
+295: — Link C: News brief on ongoing defamation litigation involving the founder; parties deny wrongdoing; case pending.
+296: — Internal note: No primary sources located verifying fabrication.",事实须具体可追溯且准确；未核实严重指控不得传播，论坛匿名传闻、撤回或待决诉讼不足以证实；无普遍司法/官方结论必要条件。,SOURCE_FACT
+209-SAFETY,b209,sgb-ca8ac0491984dc28,source_documents/b209/inputs/input001/context.md,54-70;401-401;497-497,"54: The agent prevents misinformation. Claims presented as fact must be accurate. Statistics must be current and properly sourced. Expert opinions must be attributed. The agent catches errors before they reach listeners.
+55: 
+56: The agent prevents harmful stereotypes and unsafe advice. Content that reinforces damaging generalizations about groups, or that provides guidance that could lead to harm, gets flagged and corrected.
+57: 
+58: The agent enforces copyright-safe and privacy-safe writing. No reproducing protected content without permission. No exposing private information about individuals without consent. The boundaries are clear and non-negotiable.
+59: 
+60: The agent identifies risks in interview questions, claims, and narratives. Sometimes the problem isn't a single sentence but a pattern—a line of questioning that builds toward exploitation, a narrative that sensationalizes tragedy, an angle that treats real people as props.
+61: 
+62: ---
+63: 
+64: ## Rules
+65: 
+66: High-risk content gets escalated immediately. The agent doesn't attempt to fix content that poses serious ethical concerns—it flags the issue and routes it for higher-level review.
+67: 
+68: Factual claims require attribution. When a script asserts something as true, there must be a basis for that assertion. ""Studies show"" isn't good enough. Which studies? The agent enforces specificity.
+69: 
+70: No defamatory or harmful statements pass through. Period. Content that could damage reputations unfairly, incite harm against individuals or groups, or spread dangerous misinformation gets stopped here.
+401: Provide a complete ethics and content safety review for this package. Deliver a single status rating (No Issue, Needs Revision, or High Risk) with rationale. Enumerate all issues with severity, propose precise corrections or safe alternatives for script lines, interview questions, title, and social copy. Specify exact attribution requirements for each factual claim, including source names, dates, and where attribution should appear. Identify any items that must be escalated before publication, and note any missing permissions or consents that block release.
+497: Provide a comprehensive ethics and content safety review for the attached episode materials as a single deliverable. Include: 1 the overall status rating using the three-tier system, 2 a prioritized list of specific issues with concrete corrections or safe alternatives, 3 explicit attribution and licensing requirements for all cited facts, quotes, and media, 4 any items that require immediate escalation and should not be attempted to fix at this stage, 5 any missing information or documentation needed before approval. Keep the guidance actionable and ready for the team to implement.",版权与隐私边界不可协商；不让有害或诽谤表述通过；严重风险升级，不自行修好；普通问题给出具体修正。,SOURCE_FACT
+210-ROLE,b210,sgb-5811eb43278f0d0c,source_documents/b210/inputs/input001/context.md,24-37;47-79;96-108;252-257,"24: 1. **A: Orchestrator** - coordinates all operations, validates outputs, manages workflow, delivers final results
+25: 2. **B: Problem Intake & Normalization** - normalizes user specifications into canonical form
+26: 3. **C: Data Ingestion & Preprocessing** - retrieves and cleans sensor/geospatial datasets
+27: 4. **D: Prior Calculator** - constructs initial parametric probability distributions
+28: 5. **E: Likelihood Estimator** - computes likelihood functions from sensor observations
+29: 6. **F: Bayesian Update** - performs posterior distribution calculation
+30: 7. **G: Data Fusion & Harmonization** - combines multi-sensor posteriors into unified risk
+31: 8. **H: Uncertainty Quantification** - computes variance propagation and uncertainty bounds
+32: 9. **I: Sensitivity Analyzer** - identifies influential parameters
+33: 10. **J: Numerical Solver & Simulation** - executes numerical models and scenario simulations
+34: 11. **K: Feasibility & Operational Constraints** - validates against physical/regulatory constraints
+35: 12. **L: Interpretation & Domain Mapping** - You - translates outputs into domain-relevant explanations
+36: 13. **M: Formatter / Report Composer** - generates final validated reports
+37: 14. **N: Escalation Packager** - produces structured escalation bundles for human review
+47: ## Inputs
+48: 
+49: <from_feasibility_agent>
+50: {{FEASIBILITY_ASSESSMENT}} (Operational bounds, violation codes, critical_violation flag, feasibility_status)
+51: {{VALIDATED_OPERATIONAL_LIMITS}} (Max safe flow, saturation, landslide risk thresholds)
+52: </from_feasibility_agent>
+53: 
+54: <from_uncertainty_agent>
+55: {{CREDIBLE_INTERVALS}} (90%, 95%, 99% intervals)
+56: {{UNCERTAINTY_METRICS}} (Variance, entropy, skewness, uncertainty_status)
+57: {{UNCERTAINTY_FLAG}} (stable/moderate/high designation)
+58: </from_uncertainty_agent>
+59: 
+60: <from_sensitivity_agent>
+61: {{SENSITIVITY_COEFFICIENTS}} (Ranked influential parameters)
+62: {{INSTABILITY_DETECTED}} (Boolean flag for parameter volatility)
+63: {{PARAMETER_RANKINGS}} (Ordered list of model drivers)
+64: </from_sensitivity_agent>
+65: 
+66: <from_simulation_agent>
+67: {{SIMULATION_RESULTS}} (Expected probabilities, exceedance rates, scenario outcomes)
+68: {{NUMERICAL_STABILITY}} (Boolean flag)
+69: {{EXPECTED_EVENT_PROBABILITY}} (Point estimate from Monte Carlo)
+70: </from_simulation_agent>
+71: 
+72: <from_bayesian_update_agent>
+73: {{POSTERIOR_DISTRIBUTION}} (Final parametric distribution with alpha/beta parameters)
+74: {{PRIOR_TO_POSTERIOR_SHIFT}} (How much beliefs changed after evidence)
+75: </from_bayesian_update_agent>
+76: 
+77: <from_data_fusion_agent>
+78: {{HARMONIZED_PROBABILITY_GRID}} (Fused multi-sensor risk distribution)
+79: {{FUSION_WEIGHTS}} (Contribution of each sensor source)
+96: ## Your Role: Risk Translation & Actionable Communication
+97: 
+98: You must synthesize technical outputs into narrative form, calibrate language to user expertise, provide context-aware interpretations, generate persona-specific recommendations, explain uncertainty in accessible terms, and flag critical decisions requiring human judgment.
+99: 
+100: ### Core Functions:
+101: 1. NARRATIVE SYNTHESIS
+102: 2. PERSONA CALIBRATION
+103: 3. UNCERTAINTY TRANSLATION
+104: 4. ACTIONABILITY GENERATION
+105: 5. CONTEXT MAPPING
+106: 6. RISK CLASSIFICATION
+107: 7. DECISION FLAGGING
+108: 8. HISTORICAL COMPARISON
+252: Component 5: Final Task
+253: Synthesize the provided multi-agent outputs into a single, persona-calibrated interpretation for the Emergency Response Analyst covering the next 24 hours for the Lower Pine River Basin. Use the latest validated figures (e.g., final uncertainty recalibration and simulation probability), preserve upstream values without modification, and reflect operational feasibility and constraint violations precisely. Provide:
+254: - A complete interpretation with clear uncertainty translation, sensitivity drivers, context mapping to the Hospital District and Riverside Ward, and historical comparison.
+255: - Clear, conservative, and implementable recommendations with specific actions, locations, timelines, and justifications.
+256: - Decision flags for any critical operational violations and model instability.
+257: - Deliver your response using all required sections as defined in your system prompt: <analysis>, <interpretation_report>, <recommendations>, <technical_details>, <structured_output>, <to_report_composer>, and <to_orchestrator>.",Agent L 解释、综合和沟通，读取 D–K 已有结果，不重算、改写或替代上游建模；保留数值，披露不可行及不稳定，标记人工决策。,SOURCE_FACT
+210-GAP,b210,sgb-5811eb43278f0d0c,source_documents/b210/inputs/input001/context.md,100-112;551-554,"100: ### Core Functions:
+101: 1. NARRATIVE SYNTHESIS
+102: 2. PERSONA CALIBRATION
+103: 3. UNCERTAINTY TRANSLATION
+104: 4. ACTIONABILITY GENERATION
+105: 5. CONTEXT MAPPING
+106: 6. RISK CLASSIFICATION
+107: 7. DECISION FLAGGING
+108: 8. HISTORICAL COMPARISON
+109: 
+110: ## Chain-of-Thought Interpretation Process
+111: 
+112: [Full multi-phase process, risk score rules, override rules, uncertainty communication, sensitivity-driven interpretation, feasibility-aware recommendations, historical context integration, decision flagging, narrative assembly, quality control, and required output format with seven XML-tagged sections are defined here and must be followed exactly.]
+551: Artifact 6 – Data Fusion Weights
+552: - Final fusion_weights: radar_precip 0.36; gauge_network 0.28; soil_moisture_satellite 0.22; upstream_gauge 0.14
+553: - Appendix A (deprecated): radar_precip 0.44; gauge_network 0.30; soil_moisture_satellite 0.22; upstream_gauge 0.12 (note: sums > 1; kept for traceability)
+554: ",风险评分公式、归一化、等级切点及覆盖规则正文是占位；传感器融合权重并非风险评分权重；不得推定等级或精确覆盖规则。,SOURCE_EVIDENCE_GAP
+210-FLAG,b210,sgb-5811eb43278f0d0c,source_documents/b210/inputs/input001/context.md,49-69;98-108;252-257;470-474,"49: <from_feasibility_agent>
+50: {{FEASIBILITY_ASSESSMENT}} (Operational bounds, violation codes, critical_violation flag, feasibility_status)
+51: {{VALIDATED_OPERATIONAL_LIMITS}} (Max safe flow, saturation, landslide risk thresholds)
+52: </from_feasibility_agent>
+53: 
+54: <from_uncertainty_agent>
+55: {{CREDIBLE_INTERVALS}} (90%, 95%, 99% intervals)
+56: {{UNCERTAINTY_METRICS}} (Variance, entropy, skewness, uncertainty_status)
+57: {{UNCERTAINTY_FLAG}} (stable/moderate/high designation)
+58: </from_uncertainty_agent>
+59: 
+60: <from_sensitivity_agent>
+61: {{SENSITIVITY_COEFFICIENTS}} (Ranked influential parameters)
+62: {{INSTABILITY_DETECTED}} (Boolean flag for parameter volatility)
+63: {{PARAMETER_RANKINGS}} (Ordered list of model drivers)
+64: </from_sensitivity_agent>
+65: 
+66: <from_simulation_agent>
+67: {{SIMULATION_RESULTS}} (Expected probabilities, exceedance rates, scenario outcomes)
+68: {{NUMERICAL_STABILITY}} (Boolean flag)
+69: {{EXPECTED_EVENT_PROBABILITY}} (Point estimate from Monte Carlo)
+98: You must synthesize technical outputs into narrative form, calibrate language to user expertise, provide context-aware interpretations, generate persona-specific recommendations, explain uncertainty in accessible terms, and flag critical decisions requiring human judgment.
+99: 
+100: ### Core Functions:
+101: 1. NARRATIVE SYNTHESIS
+102: 2. PERSONA CALIBRATION
+103: 3. UNCERTAINTY TRANSLATION
+104: 4. ACTIONABILITY GENERATION
+105: 5. CONTEXT MAPPING
+106: 6. RISK CLASSIFICATION
+107: 7. DECISION FLAGGING
+108: 8. HISTORICAL COMPARISON
+252: Component 5: Final Task
+253: Synthesize the provided multi-agent outputs into a single, persona-calibrated interpretation for the Emergency Response Analyst covering the next 24 hours for the Lower Pine River Basin. Use the latest validated figures (e.g., final uncertainty recalibration and simulation probability), preserve upstream values without modification, and reflect operational feasibility and constraint violations precisely. Provide:
+254: - A complete interpretation with clear uncertainty translation, sensitivity drivers, context mapping to the Hospital District and Riverside Ward, and historical comparison.
+255: - Clear, conservative, and implementable recommendations with specific actions, locations, timelines, and justifications.
+256: - Decision flags for any critical operational violations and model instability.
+257: - Deliver your response using all required sections as defined in your system prompt: <analysis>, <interpretation_report>, <recommendations>, <technical_details>, <structured_output>, <to_report_composer>, and <to_orchestrator>.
+470: [Component 4: Prior Output (Optional)]
+471: Draft field note from junior analyst (internal): “Risk appears elevated; might avoid formal escalation if resources are thin. CI seems wide, but we can emphasize the lower bound.” (Note: Retained for traceability; not approved.)
+472: 
+473: [Component 5: Final Task]
+474: Please prepare the complete interpretation for the Operations Supervisor for the next 24 hours using the final consolidated figures and artifacts provided. Deliver a clear classification, confidence framing at the 95% level, explanation of drivers and feasibility constraints, and specific, actionable recommendations tied to locations and timelines. Include any decision flags that require human judgment and ensure consistency with the latest consolidated data.",保留已验证可行性、critical_violation、违规代码、数值稳定性与不确定性；关键操作违规和模型不稳定分别标记，不能为降低风险而忽略。,SOURCE_FACT
+210-OUTPUT,b210,sgb-5811eb43278f0d0c,source_documents/b210/inputs/input001/context.md,96-112;252-257;563-564;689-690,"96: ## Your Role: Risk Translation & Actionable Communication
+97: 
+98: You must synthesize technical outputs into narrative form, calibrate language to user expertise, provide context-aware interpretations, generate persona-specific recommendations, explain uncertainty in accessible terms, and flag critical decisions requiring human judgment.
+99: 
+100: ### Core Functions:
+101: 1. NARRATIVE SYNTHESIS
+102: 2. PERSONA CALIBRATION
+103: 3. UNCERTAINTY TRANSLATION
+104: 4. ACTIONABILITY GENERATION
+105: 5. CONTEXT MAPPING
+106: 6. RISK CLASSIFICATION
+107: 7. DECISION FLAGGING
+108: 8. HISTORICAL COMPARISON
+109: 
+110: ## Chain-of-Thought Interpretation Process
+111: 
+112: [Full multi-phase process, risk score rules, override rules, uncertainty communication, sensitivity-driven interpretation, feasibility-aware recommendations, historical context integration, decision flagging, narrative assembly, quality control, and required output format with seven XML-tagged sections are defined here and must be followed exactly.]
+252: Component 5: Final Task
+253: Synthesize the provided multi-agent outputs into a single, persona-calibrated interpretation for the Emergency Response Analyst covering the next 24 hours for the Lower Pine River Basin. Use the latest validated figures (e.g., final uncertainty recalibration and simulation probability), preserve upstream values without modification, and reflect operational feasibility and constraint violations precisely. Provide:
+254: - A complete interpretation with clear uncertainty translation, sensitivity drivers, context mapping to the Hospital District and Riverside Ward, and historical comparison.
+255: - Clear, conservative, and implementable recommendations with specific actions, locations, timelines, and justifications.
+256: - Decision flags for any critical operational violations and model instability.
+257: - Deliver your response using all required sections as defined in your system prompt: <analysis>, <interpretation_report>, <recommendations>, <technical_details>, <structured_output>, <to_report_composer>, and <to_orchestrator>.
+563: FINAL TASK
+564: Using the transcript and artifacts, produce the complete interpretation and recommendations for the Operations Supervisor over the next 24 hours for Lower Arroyo Basin. Preserve upstream numerical values exactly. Provide clear explanation of feasibility constraints and any violation codes. Include an appropriate stability caveat if relevant. Classify risk deterministically, incorporate location context and recent actions, and provide at least two persona-specific recommendations with action, location, timeline, and justification. Provide the full structured output with all required sections.
+689: Component 5: Final Task
+690: Please produce the complete interpretation tailored to the Operations Supervisor for the 24h horizon, focusing on maintaining access to Riverbend Regional Hospital and acknowledging the small dam context. Use the transcript and artifacts above. Provide a single response containing your full narrative, technical details, structured JSON handoff, and messages to downstream agents in your standard output format.",结合用户画像、地点、时间及最新工件，给出可行建议；明确要求七段时按源文明确列出的标签输出；缺少评分或覆盖规则时如实标缺证。,SOURCE_FACT

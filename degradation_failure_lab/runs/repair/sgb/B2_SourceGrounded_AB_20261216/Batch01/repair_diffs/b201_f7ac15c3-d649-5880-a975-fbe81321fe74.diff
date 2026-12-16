@@ -1,0 +1,55 @@
+--- A/b201/skills/f7ac15c3-d649-5880-a975-fbe81321fe74/SKILL.md
++++ B/b201/skills/f7ac15c3-d649-5880-a975-fbe81321fe74/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "f7ac15c3-d649-5880-a975-fbe81321fe74"
+ name: "Pydantic dataclass 配置"
+-description: "在 Pydantic dataclass 上声明并应用配置，以控制其验证与序列化行为；适用于数据结构以 Pydantic dataclass 形式定义的场景。"
++description: "使用 from pydantic.dataclasses import dataclass 与 @dataclass(config=ConfigDict(...)) 为 Pydantic dataclass 声明配置，并区分标准库 dataclass（__pydantic_config__/@with_config）。适用于数据结构以 Pydantic dataclass 定义的场景。"
+ version: "0.1.0"
+ tags:
+   - "pydantic"
+@@ -16,11 +16,11 @@
+ 
+ # Pydantic dataclass 配置
+ 
+-在 Pydantic dataclass 上声明并应用配置，以控制其验证与序列化行为；适用于数据结构以 Pydantic dataclass 形式定义的场景。
++使用 from pydantic.dataclasses import dataclass 与 @dataclass(config=ConfigDict(...)) 为 Pydantic dataclass 声明配置，并区分标准库 dataclass（__pydantic_config__/@with_config）。适用于数据结构以 Pydantic dataclass 定义的场景。
+ 
+ ## Prompt
+ 
+-当数据结构以 Pydantic dataclass 定义且需要设定验证或序列化配置时，使用本技能：在 dataclass 定义处声明配置，并确认配置生效。若目标类型是 BaseModel 而非 dataclass，则改用模型类配置路径。
++当数据结构使用 Pydantic dataclass（from pydantic.dataclasses import dataclass）定义且需要设定验证或序列化配置时，通过装饰器参数 @dataclass(config=ConfigDict(...))（或等价配置字典）声明配置，并验证生效。若目标实为标准库 @dataclasses.dataclass，则应改用 __pydantic_config__ 或 @with_config；若为 BaseModel，则改用 model_config。
+ 
+ ## Objective
+ 
+@@ -37,23 +37,24 @@
+ ## Intervention Moves
+ 
+ - 确认目标类型为 Pydantic dataclass
+-- 在 dataclass 定义处声明所需配置
++- 通过 from pydantic.dataclasses import dataclass 并传入 @dataclass(config=ConfigDict(...))
+ - 验证配置对验证与序列化行为生效
+ 
+ ## Workflow Steps
+ 
+-- 确认数据结构以 Pydantic dataclass 定义，而非 BaseModel。
+-- 在 dataclass 定义处声明所需配置。
++- 确认数据结构通过 from pydantic.dataclasses import dataclass 定义（而非 BaseModel 或标准库 dataclass）。
++- 在装饰器中声明 @dataclass(config=ConfigDict(...))。
+ - 验证配置对验证与序列化行为生效。
+ 
+ ## Constraints
+ 
+ - 仅在目标类型为 Pydantic dataclass 时使用本技能
+-- 配置须在 dataclass 定义处声明
++- 配置须通过 Pydantic @dataclass(config=ConfigDict(...)) 声明
++- 区分标准库 dataclass：后者使用 __pydantic_config__ 或 @with_config，且 Pydantic dataclass 本身具有独立配置边界
+ 
+ ## Cautions
+ 
+-- 若目标类型实为 BaseModel，应改用模型类配置路径，避免混用配置载体
++- 若目标类型实为 BaseModel 或标准库 dataclass，应分别改用 model_config 或 __pydantic_config__/@with_config，避免混用配置载体
+ 
+ ## Output Contract
+ 

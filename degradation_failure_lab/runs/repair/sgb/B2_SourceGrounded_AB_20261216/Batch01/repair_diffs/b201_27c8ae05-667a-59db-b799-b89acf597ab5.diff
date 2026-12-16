@@ -1,0 +1,50 @@
+--- A/b201/skills/27c8ae05-667a-59db-b799-b89acf597ab5/SKILL.md
++++ B/b201/skills/27c8ae05-667a-59db-b799-b89acf597ab5/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "27c8ae05-667a-59db-b799-b89acf597ab5"
+ name: "Pydantic 模型配置应用"
+-description: "通过 Config 类、类参数或普通字典为 Pydantic BaseModel 设置配置项（如 str_max_length），使校验行为按配置生效。适用于需要为 BaseModel 定制校验约束的场景。"
++description: "通过 model_config 类属性（ConfigDict 或普通字典）或类参数为 Pydantic BaseModel 设置配置项（如 str_max_length），使校验行为按配置生效；V1 Config 内部类仅作已弃用兼容提示。适用于需要为 BaseModel 定制校验约束的场景。"
+ version: "0.1.0"
+ tags:
+   - "pydantic"
+@@ -20,11 +20,11 @@
+ 
+ # Pydantic 模型配置应用
+ 
+-通过 Config 类、类参数或普通字典为 Pydantic BaseModel 设置配置项（如 str_max_length），使校验行为按配置生效。适用于需要为 BaseModel 定制校验约束的场景。
++通过 model_config 类属性（ConfigDict 或普通字典）或类参数为 Pydantic BaseModel 设置配置项（如 str_max_length），使校验行为按配置生效；V1 Config 内部类仅作已弃用兼容提示。适用于需要为 BaseModel 定制校验约束的场景。
+ 
+ ## Prompt
+ 
+-当需要为 Pydantic BaseModel 定制校验约束时，选择一种配置声明方式（Config 类、类参数或普通字典）将配置项应用到模型上，然后实例化模型验证配置是否按预期生效。注意 Config 类在 V2 中仍受支持但已弃用。
++当需要为 Pydantic BaseModel 定制校验约束时，优先选用 Pydantic V2 声明方式——在类体内使用 model_config = ConfigDict(...)（或普通字典）或传入类参数（如 frozen=True）——将配置项应用到模型上，然后实例化模型验证配置是否按预期生效。注意 V1 内部类 Config 在 V2 中虽仍受支持但已弃用，不应作为首选方式。
+ 
+ ## Objective
+ 
+@@ -42,21 +42,21 @@
+ 
+ ## Intervention Moves
+ 
+-- 选择配置声明方式：Config 类、类参数或普通字典
++- 优先选择 V2 配置声明方式：model_config（ConfigDict 或普通字典）或类参数（仅在兼容排查时识别已弃用 V1 Config 类）
+ - 将配置项（如 str_max_length）应用到目标 BaseModel
+ - 实例化模型并触发校验以确认配置生效
+ 
+ ## Workflow Steps
+ 
+ - 确认目标为 Pydantic BaseModel 且需要定制校验约束
+-- 选择配置声明方式：Config 类、类参数或普通字典
++- 优先选择 V2 配置声明方式：model_config（ConfigDict 或普通字典）或类参数（仅在兼容排查时识别已弃用 V1 Config 类）
+ - 将配置项应用到模型定义
+ - 实例化模型并传入触发校验的输入
+ - 检查是否产生预期的校验错误（如 string_too_long）
+ 
+ ## Constraints
+ 
+-- Config 类在 Pydantic V2 中仍受支持但已弃用，优先使用类参数或字典方式
++- Config 内部类在 Pydantic V2 中仍受支持但已弃用，优先使用 model_config = ConfigDict(...)、普通字典或类参数方式
+ - 配置项需与目标校验行为匹配
+ 
+ ## Cautions

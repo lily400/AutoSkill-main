@@ -1,0 +1,36 @@
+--- A/b201/skills/889ea889-1754-5175-8f96-f640b32ea851/SKILL.md
++++ B/b201/skills/889ea889-1754-5175-8f96-f640b32ea851/SKILL.md
+@@ -24,7 +24,7 @@
+ 
+ ## Prompt
+ 
+-在 Pydantic 模型类中声明 model_config = ConfigDict(...)，按需设置配置项（如 str_to_lower=True）。确认配置作用于该模型自身的验证与序列化流程，并在实例化时验证配置已生效。若目标类型为 stdlib 类型（dataclass、TypedDict）且其自身已设置配置，则不要覆盖其配置。
++在 Pydantic 模型类中声明 model_config = ConfigDict(...)，按需设置配置项（如 str_to_lower=True）。确认配置作用于该模型自身的验证与序列化流程，并在实例化时验证配置已生效。model_config 声明在 BaseModel 本身；若嵌套其他 Pydantic 模型或 Pydantic dataclass，各类型维持自身配置边界而不从外层传播；若嵌套未设配置的 stdlib 类型（dataclass、TypedDict），仅在字典/原始输入构造时接受父配置传播，若该 stdlib 类型自身已设配置（__pydantic_config__ 或 @with_config）则不传播、不覆盖（已构造实例行为在冻结源文中未规定，属 UNKNOWN）。
+ 
+ ## Objective
+ 
+@@ -39,7 +39,7 @@
+ 
+ - 配置需按实例动态变化
+ - 目标对象非 Pydantic 模型
+-- 目标 stdlib 类型已自带配置且不应被覆盖
++- 目标类型是 stdlib dataclass 或 TypedDict 自身定义（应使用 __pydantic_config__ 或 @with_config，不可直接套用 BaseModel.model_config）
+ 
+ ## Intervention Moves
+ 
+@@ -56,12 +56,13 @@
+ ## Constraints
+ 
+ - 配置以声明式方式写在模型定义处
+-- 对 stdlib 类型（dataclass、TypedDict）配置会传播，除非该类型已设置自身配置
++- 嵌套 Pydantic BaseModel 与 Pydantic dataclass 保留独立配置边界（父配置不传播）
++- 嵌套 stdlib dataclass/TypedDict 在未自带配置且由字典输入构造时接受父配置传播；已有实例传播未在源文规定（UNKNOWN）
+ 
+ ## Cautions
+ 
+ - 不要用该技能处理需按实例动态变化的配置
+-- 避免覆盖 stdlib 类型已有的自身配置
++- 避免混淆 BaseModel 自身配置与嵌套边界，更不得覆盖 stdlib 类型已有的自身配置
+ 
+ ## Output Contract
+ 

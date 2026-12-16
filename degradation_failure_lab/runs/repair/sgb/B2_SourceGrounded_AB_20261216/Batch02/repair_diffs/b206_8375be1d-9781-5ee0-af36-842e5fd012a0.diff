@@ -1,0 +1,29 @@
+--- A_Original_ReadOnly/b206/skills/8375be1d-9781-5ee0-af36-842e5fd012a0/SKILL.md
++++ B_Repaired_Candidate/b206/skills/8375be1d-9781-5ee0-af36-842e5fd012a0/SKILL.md
+@@ -27,7 +27,7 @@
+ 
+ ## Prompt
+ 
+-确认前置步骤已完成：22 项参数均已解析并标准化，可行性状态已判定。按标准化格式逐项列出全部 22 项参数，不得遗漏。为需求包标注整体状态等级：CLEAR（全部硬约束满足、数据完整有效）、SOFT_WARNING（硬约束满足但存在软警告）、HARD_FAIL（存在硬约束违反，不可继续）。附上可行性标记、警告清单与澄清问题（如有）。输出完整的验证需求包。
++确认前置步骤已完成：22 项参数均已解析并标准化，可行性状态已判定。按标准化格式逐项列出全部 22 项参数，不得遗漏。为需求包标注整体状态等级：CLEAR（数据完整有效、无硬违规、无软警告且 hot_and_high_flag 为 false）、SOFT_WARNING（无硬违规但有软警告或 hot_and_high_flag 为 true）、HARD_FAIL（存在硬约束违反，不可继续）。附上可行性标记、警告清单与澄清问题（如有）。输出完整的验证需求包。
+ 
+ ## Objective
+ 
+@@ -60,6 +60,8 @@
+ 
+ ## Constraints
+ 
++- 最终状态：任一硬违规 HARD_FAIL；否则有软警告或 hot_and_high_flag=true 为 SOFT_WARNING；否则 CLEAR。
++
+ - 必须包含全部 22 项参数，不得遗漏
+ - 状态等级须为 CLEAR、SOFT_WARNING、HARD_FAIL 之一
+ - HARD_FAIL 表示存在硬约束违反，不可继续推进
+@@ -67,7 +69,7 @@
+ ## Cautions
+ 
+ - 若参数未全部标准化或可行性未判定，不应生成需求包
+-- 软警告存在时状态应为 SOFT_WARNING 而非 CLEAR
++- 无硬违规且有软警告或 hot_and_high_flag 为 true 时状态应为 SOFT_WARNING 而非 CLEAR；有硬违规则 HARD_FAIL 优先
+ 
+ ## Output Contract
+ 

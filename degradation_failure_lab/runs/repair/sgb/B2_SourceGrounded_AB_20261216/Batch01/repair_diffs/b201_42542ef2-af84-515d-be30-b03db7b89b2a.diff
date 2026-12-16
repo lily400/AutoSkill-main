@@ -1,0 +1,58 @@
+--- A/b201/skills/42542ef2-af84-515d-be30-b03db7b89b2a/SKILL.md
++++ B/b201/skills/42542ef2-af84-515d-be30-b03db7b89b2a/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "42542ef2-af84-515d-be30-b03db7b89b2a"
+ name: "TypeAdapter 配置与验证/序列化"
+-description: "通过 TypeAdapter 为任意受支持类型应用配置，以控制验证与序列化行为；适用于非 BaseModel 类型的独立验证或序列化场景。"
++description: "通过 TypeAdapter 为不直接支持自身配置的受支持类型应用配置，以控制验证与序列化行为；若直接包装已支持配置的类型并传参 config 将引发 usage error。适用于非 BaseModel 类型的独立验证或序列化场景。"
+ version: "0.1.0"
+ tags:
+   - "pydantic"
+@@ -16,11 +16,11 @@
+ 
+ # TypeAdapter 配置与验证/序列化
+ 
+-通过 TypeAdapter 为任意受支持类型应用配置，以控制验证与序列化行为；适用于非 BaseModel 类型的独立验证或序列化场景。
++通过 TypeAdapter 为不直接支持自身配置的受支持类型应用配置，以控制验证与序列化行为；若直接包装已支持配置的类型并传参 config 将引发 usage error。适用于非 BaseModel 类型的独立验证或序列化场景。
+ 
+ ## Prompt
+ 
+-当需要对非 BaseModel 的受支持类型进行验证或序列化时，使用 TypeAdapter 承载该类型并应用配置。先确认目标类型不是已有模型类可直接承载配置的情形，再构造 TypeAdapter 实例，按需传入配置，最后通过该实例执行验证或序列化并检查结果。
++当需要对非 BaseModel 的受支持类型进行验证或序列化时，使用 TypeAdapter 承载该类型并应用配置。先确认目标类型不是已有模型类可直接承载配置的情形，再构造 TypeAdapter 实例，按需传入配置，最后通过该实例执行验证或序列化并检查结果。强制限制：若 TypeAdapter 直接包装本身支持配置的类型（如 BaseModel、Pydantic dataclass 或带配置的 dataclass/TypedDict）时同时传入 config 参数，会抛出 usage error；此外，TypeAdapter 上的配置传播遵循与模型相同的传播规则。
+ 
+ ## Objective
+ 
+@@ -33,6 +33,7 @@
+ ## Contraindications
+ 
+ - 已有模型类可直接承载配置时，应优先在模型上配置
++- TypeAdapter 直接包装本身支持配置的类型并传参 config=...（会触发 usage error）
+ 
+ ## Intervention Moves
+ 
+@@ -44,19 +45,21 @@
+ ## Workflow Steps
+ 
+ - 确认目标类型不是 BaseModel 且属于受支持类型
+-- 构造 TypeAdapter 实例并绑定目标类型
+-- 按需应用配置以控制验证与序列化行为
++- 确认目标类型不直接支持自身配置，再构造 TypeAdapter 实例并绑定目标类型
++- 按需传入 config=ConfigDict(...) 以控制验证与序列化行为（配置传播规则同样适用）
+ - 调用实例执行验证或序列化
+ - 检查输出是否符合预期
+ 
+ ## Constraints
+ 
+ - 仅对受支持类型使用 TypeAdapter
+-- 配置应作用于 TypeAdapter 实例而非模型类
++- 若 TypeAdapter 直接包装本身支持配置的类型，禁止向 TypeAdapter 传入 config（将抛出 usage error）
++- TypeAdapter 的配置传播与模型配置传播规则一致
+ 
+ ## Cautions
+ 
+ - 若已有模型类可直接承载配置，改用模型配置以避免重复抽象
++- 对已自带/直接支持配置的类型传入 TypeAdapter(..., config=...) 会导致 usage error
+ 
+ ## Output Contract
+ 

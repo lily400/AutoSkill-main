@@ -1,0 +1,2278 @@
+[
+  {
+    "skill_id": "73d4eb55-0130-5542-ad30-c25907446abf",
+    "name": "Scrapy Feed 导出格式选择与扩展",
+    "description": "根据目标数据格式选择 Scrapy 内置 feed exporter（JSON、JSON lines、CSV、XML），或通过 FEED_EXPORTERS 设置扩展自定义序列化格式。适用于配置爬虫输出导出时。",
+    "skill_body": "在配置 Scrapy 抓取结果的导出时，先确认目标序列化格式。若目标为 JSON、JSON lines、CSV 或 XML，直接选用对应的内置 Item exporter；若内置格式不满足需求，则通过 FEED_EXPORTERS 设置注册并启用自定义 exporter。仅处理序列化格式的选择与扩展，不涉及存储后端或条目过滤逻辑。\n\n## Objective\n\n为抓取数据选择或扩展正确的序列化导出格式\n## Applicable Signals\n\n- 需要将抓取结果导出为文件或流\n- 内置格式不满足需求需自定义 exporter\n\n## Contraindications\n\n- 仅需内存中处理数据无需导出\n\n## Intervention Moves\n\n- 确认目标序列化格式\n- 从内置格式（JSON、JSON lines、CSV、XML）中选择对应 exporter\n- 内置格式不足时通过 FEED_EXPORTERS 设置扩展自定义 exporter\n\n## Workflow Steps\n\n- 确认导出目标格式需求\n- 若为 JSON、JSON lines、CSV 或 XML，选用对应内置 Item exporter\n- 若内置格式不满足，配置 FEED_EXPORTERS 注册自定义 exporter\n- 确认最终使用的导出格式及配置\n\n## Constraints\n\n- 仅聚焦序列化格式选择与扩展，不涉及存储后端或条目过滤逻辑\n\n## Cautions\n\n- 自定义 exporter 需通过 FEED_EXPORTERS 设置正确注册后方可生效\n\n## Output Contract\n\n- 确定使用的导出格式及相应 FEED_EXPORTERS 配置",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为抓取数据选择或扩展正确的序列化导出格式",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "serialization_config",
+    "stage": "output_configuration",
+    "applicable_signals": [
+      "需要将抓取结果导出为文件或流",
+      "内置格式不满足需求需自定义 exporter"
+    ],
+    "contraindications": [
+      "仅需内存中处理数据无需导出"
+    ],
+    "intervention_moves": [
+      "确认目标序列化格式",
+      "从内置格式（JSON、JSON lines、CSV、XML）中选择对应 exporter",
+      "内置格式不足时通过 FEED_EXPORTERS 设置扩展自定义 exporter"
+    ],
+    "triggers": [
+      "需要将抓取结果导出为文件或流",
+      "内置格式不满足需求需自定义 exporter"
+    ],
+    "workflow_steps": [
+      "确认导出目标格式需求",
+      "若为 JSON、JSON lines、CSV 或 XML，选用对应内置 Item exporter",
+      "若内置格式不满足，配置 FEED_EXPORTERS 注册自定义 exporter",
+      "确认最终使用的导出格式及配置"
+    ],
+    "constraints": [
+      "仅聚焦序列化格式选择与扩展，不涉及存储后端或条目过滤逻辑"
+    ],
+    "cautions": [
+      "自定义 exporter 需通过 FEED_EXPORTERS 设置正确注册后方可生效"
+    ],
+    "output_contract": [
+      "确定使用的导出格式及相应 FEED_EXPORTERS 配置"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "serialization",
+      "FEED_EXPORTERS"
+    ],
+    "support_ids": [
+      "71e6e26d-4110-5787-b61c-fe296a42a8da"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "67e134b4-52f0-54b3-9726-f3a4bb9f3fc1"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|为抓取数据选择或扩展正确的序列化导出格式|scrapy|feed_export|serialization_config|output_configuration|scrapy feed 导出格式选择与扩展"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "774e1668-5518-54f1-b65d-aa3f0f08648e",
+    "name": "Scrapy Feed 导出格式配置",
+    "description": "根据目标输出格式为 Scrapy 的 FEEDS 设置选择正确的 format 键与对应 exporter，并处理格式特有约束（如 CSV 固定表头需用 FEED_EXPORT_FIELDS 指定列）。用于需要将抓取到的 item 导出为 JSON、JSON lines、CSV、XML、Pickle 或 Marshal 时。",
+    "skill_body": "为给定输出格式配置 Scrapy FEEDS 的 format 键与相关导出选项。步骤：1) 确认目标格式；2) 按映射选择 format 键：json→JsonItemExporter、jsonlines→JsonLinesItemExporter、csv→CsvItemExporter、xml→XmlItemExporter、pickle→PickleItemExporter、marshal→MarshalItemExporter；3) 若为 CSV，使用 FEED_EXPORT_FIELDS 指定导出列、顺序与列名（CSV 使用固定表头，此项尤为重要）；4) 若需支持额外格式，通过 FEED_EXPORTERS 设置扩展；5) 输出包含正确 format 键及格式相关选项的 FEEDS 配置。仅处理格式选择与格式特有约束，不涉及存储后端或过滤/后处理逻辑。\n\n## Objective\n\n为给定输出格式正确配置 FEEDS 的 format 与相关导出选项\n## Applicable Signals\n\n- 需要把 item 导出为指定文件格式\n- 需要确认某格式对应的 exporter 或 format 键\n- CSV 导出需要固定表头与列顺序\n\n## Contraindications\n\n- 仅需存储位置配置而不涉及格式选择\n- 需要自定义 exporter 插件实现\n\n## Intervention Moves\n\n- 确认目标格式\n- 按格式映射选择 format 键与 exporter\n- CSV 场景使用 FEED_EXPORT_FIELDS 指定列、顺序与列名\n- 需要额外格式时通过 FEED_EXPORTERS 扩展\n\n## Workflow Steps\n\n- 确认目标输出格式\n- 按映射选择 format 键：json、jsonlines、csv、xml、pickle、marshal\n- 若为 CSV，使用 FEED_EXPORT_FIELDS 指定导出列、顺序与列名\n- 若需支持额外格式，通过 FEED_EXPORTERS 设置扩展\n- 输出包含正确 format 键及格式相关选项的 FEEDS 配置\n\n## Constraints\n\n- format 键取值须与目标格式一致\n- CSV 使用固定表头，列配置须通过 FEED_EXPORT_FIELDS 明确指定\n\n## Cautions\n\n- 使用 JSON 处理大型 feed 时需注意相关警告\n\n## Output Contract\n\n- 一份包含正确 format 键及格式相关选项的 FEEDS 配置\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要将 item 导出为 CSV 并指定列顺序\n- Therapist/Output: FEEDS 中 format 设为 csv，并使用 FEED_EXPORT_FIELDS 指定导出列、顺序与列名\n- Notes: CSV 使用固定表头，列配置尤为重要\n\n### Example 2\n\n- Client/Input: 需要将 item 导出为 JSON lines\n- Therapist/Output: FEEDS 中 format 设为 jsonlines，对应 JsonLinesItemExporter",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "为给定输出格式正确配置 FEEDS 的 format 与相关导出选项",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "format_configuration",
+    "stage": "export_setup",
+    "applicable_signals": [
+      "需要把 item 导出为指定文件格式",
+      "需要确认某格式对应的 exporter 或 format 键",
+      "CSV 导出需要固定表头与列顺序"
+    ],
+    "contraindications": [
+      "仅需存储位置配置而不涉及格式选择",
+      "需要自定义 exporter 插件实现"
+    ],
+    "intervention_moves": [
+      "确认目标格式",
+      "按格式映射选择 format 键与 exporter",
+      "CSV 场景使用 FEED_EXPORT_FIELDS 指定列、顺序与列名",
+      "需要额外格式时通过 FEED_EXPORTERS 扩展"
+    ],
+    "triggers": [
+      "需要把 item 导出为指定文件格式",
+      "需要确认某格式对应的 exporter 或 format 键",
+      "需要为 CSV 指定导出列、顺序或列名"
+    ],
+    "workflow_steps": [
+      "确认目标输出格式",
+      "按映射选择 format 键：json、jsonlines、csv、xml、pickle、marshal",
+      "若为 CSV，使用 FEED_EXPORT_FIELDS 指定导出列、顺序与列名",
+      "若需支持额外格式，通过 FEED_EXPORTERS 设置扩展",
+      "输出包含正确 format 键及格式相关选项的 FEEDS 配置"
+    ],
+    "constraints": [
+      "format 键取值须与目标格式一致",
+      "CSV 使用固定表头，列配置须通过 FEED_EXPORT_FIELDS 明确指定"
+    ],
+    "cautions": [
+      "使用 JSON 处理大型 feed 时需注意相关警告"
+    ],
+    "output_contract": [
+      "一份包含正确 format 键及格式相关选项的 FEEDS 配置"
+    ],
+    "examples": [
+      {
+        "input": "需要将 item 导出为 CSV 并指定列顺序",
+        "output": "FEEDS 中 format 设为 csv，并使用 FEED_EXPORT_FIELDS 指定导出列、顺序与列名",
+        "notes": "CSV 使用固定表头，列配置尤为重要"
+      },
+      {
+        "input": "需要将 item 导出为 JSON lines",
+        "output": "FEEDS 中 format 设为 jsonlines，对应 JsonLinesItemExporter",
+        "notes": null
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "format",
+      "FEEDS",
+      "exporter"
+    ],
+    "support_ids": [
+      "fe40f042-4d2f-5963-854b-ccfc44fece82"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "1d9ab52d-a1bd-54f0-8fe2-149e336b8cc4"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|session_skill|session|workflow_skill|为给定输出格式正确配置 feeds 的 format 与相关导出选项|scrapy|feed_export|format_configuration|export_setup|scrapy feed 导出格式配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "01d42045-e603-59f3-b47f-5b929b8643d6",
+    "name": "Scrapy Feed 存储后端 URI 配置",
+    "description": "通过 FEEDS 设置中的 URI scheme 选择并配置 feed 存储后端（本地文件系统、FTP、S3、GCS、标准输出），并配置相应存储参数。用于确定导出文件写往何处时。",
+    "skill_body": "根据目标存储位置，为 FEEDS 设置选择正确的 URI scheme，并配置对应的存储参数。步骤：1) 确定存储后端类型（本地文件系统、FTP、S3、GCS 或标准输出）；2) 按该后端的 URI scheme 构造 FEEDS 中的 URI；3) 如需要，配置对应的存储设置（如 FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL）；4) 输出最终的 FEEDS URI 配置及所需参数。仅处理存储位置与后端参数，不涉及序列化格式选择、item 过滤或后处理。\n\n## Objective\n\n按 URI scheme 选择并配置 feed 存储后端\n## Applicable Signals\n\n- 需要把导出文件写入本地、FTP、S3、GCS 或标准输出\n- 需要配置存储相关设置如 FEED_STORAGES\n\n## Contraindications\n\n- 仅需选择序列化格式\n- 需要 item 过滤或后处理\n\n## Intervention Moves\n\n- 确定目标存储后端类型\n- 按后端 URI scheme 构造 FEEDS URI\n- 配置对应存储参数（如 FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL）\n\n## Workflow Steps\n\n- 确定存储后端类型：本地文件系统、FTP、S3、GCS 或标准输出\n- 按该后端的 URI scheme 构造 FEEDS 中的 URI\n- 如需要，配置对应的存储设置（如 FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL）\n- 输出最终的 FEEDS URI 配置及所需参数\n\n## Constraints\n\n- 存储后端由 FEEDS 中 URI 的 scheme 决定\n- 仅处理存储位置与后端参数，不涉及格式选择、item 过滤或后处理\n\n## Cautions\n\n- 不同存储后端需要不同的 URI scheme 与参数，需与目标后端匹配\n\n## Output Contract\n\n- 一份指定存储后端及对应参数的 FEEDS URI 配置",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "按 URI scheme 选择并配置 feed 存储后端",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "storage_backend_configuration",
+    "stage": "export_setup",
+    "applicable_signals": [
+      "需要把导出文件写入本地、FTP、S3、GCS 或标准输出",
+      "需要配置存储相关设置如 FEED_STORAGES"
+    ],
+    "contraindications": [
+      "仅需选择序列化格式",
+      "需要 item 过滤或后处理"
+    ],
+    "intervention_moves": [
+      "确定目标存储后端类型",
+      "按后端 URI scheme 构造 FEEDS URI",
+      "配置对应存储参数（如 FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL）"
+    ],
+    "triggers": [
+      "需要把导出文件写入本地、FTP、S3、GCS 或标准输出",
+      "需要配置存储相关设置如 FEED_STORAGES"
+    ],
+    "workflow_steps": [
+      "确定存储后端类型：本地文件系统、FTP、S3、GCS 或标准输出",
+      "按该后端的 URI scheme 构造 FEEDS 中的 URI",
+      "如需要，配置对应的存储设置（如 FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL）",
+      "输出最终的 FEEDS URI 配置及所需参数"
+    ],
+    "constraints": [
+      "存储后端由 FEEDS 中 URI 的 scheme 决定",
+      "仅处理存储位置与后端参数，不涉及格式选择、item 过滤或后处理"
+    ],
+    "cautions": [
+      "不同存储后端需要不同的 URI scheme 与参数，需与目标后端匹配"
+    ],
+    "output_contract": [
+      "一份指定存储后端及对应参数的 FEEDS URI 配置"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "storage",
+      "uri",
+      "feeds"
+    ],
+    "support_ids": [
+      "c8d8de0e-e729-5b3e-b680-a34bd92b74d8"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "07958ce9-559e-5931-a19b-0feb9b4ee39b"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|session_skill|session|workflow_skill|按 uri scheme 选择并配置 feed 存储后端|scrapy|feed_export|storage_backend_configuration|export_setup|scrapy feed 存储后端 uri 配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "6db777f6-afd6-5a2d-ad21-912bb3bf0fc7",
+    "name": "Scrapy Feed 导出设置查阅参考",
+    "description": "提供 Scrapy feed 导出相关设置项的查阅型参考，按设置项组织用途说明，不执行配置动作。",
+    "skill_body": "当调用方需要查阅某个 FEED_* 设置的作用或确认可用设置项清单时，按设置项组织输出用途说明。仅提供查阅型参考信息，不代为执行导出配置动作。\n\n## Objective\n\n提供 feed 导出相关设置的查阅参考\n## Applicable Signals\n\n- 调用方询问 FEED_EXPORT_ENCODING、FEED_EXPORT_FIELDS、FEED_EXPORT_INDENT 等具体设置项\n- 调用方需要列出 feed 导出可用设置项\n\n## Contraindications\n\n- 需要直接执行导出配置操作\n- 需要实际运行爬虫或生成导出文件\n\n## Intervention Moves\n\n- 按设置项名称组织条目\n- 为每个设置项给出用途说明\n- 标注设置项所属类别（格式、编码、字段、存储、导出器、批处理、URI 参数等）\n\n## Workflow Steps\n\n- 识别调用方询问的具体设置项或请求的设置清单范围\n- 按设置项组织条目并给出用途说明\n- 输出按设置项组织的用途说明清单\n\n## Constraints\n\n- 仅提供查阅型参考信息，不执行配置动作\n- 不臆造 excerpt 未覆盖的设置项细节\n\n## Cautions\n\n- 部分设置项（如 FEED_EXPORT_ENCODING、FEED_EXPORT_INDENT、FEED_STORE_EMPTY、FEED_STORAGES、FEED_EXPORTERS、FEED_EXPORT_BATCH_ITEM_COUNT、FEED_URI_PARAMS）在 excerpt 中仅以标题形式出现，说明应保持概括性\n\n## Output Contract\n\n- 按设置项组织的用途说明清单",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "提供 feed 导出相关设置的查阅参考",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "settings_reference",
+    "stage": "reference",
+    "applicable_signals": [
+      "调用方询问 FEED_EXPORT_ENCODING、FEED_EXPORT_FIELDS、FEED_EXPORT_INDENT 等具体设置项",
+      "调用方需要列出 feed 导出可用设置项"
+    ],
+    "contraindications": [
+      "需要直接执行导出配置操作",
+      "需要实际运行爬虫或生成导出文件"
+    ],
+    "intervention_moves": [
+      "按设置项名称组织条目",
+      "为每个设置项给出用途说明",
+      "标注设置项所属类别（格式、编码、字段、存储、导出器、批处理、URI 参数等）"
+    ],
+    "triggers": [
+      "需要查阅某个 FEED_* 设置的作用",
+      "需要确认可用设置项清单"
+    ],
+    "workflow_steps": [
+      "识别调用方询问的具体设置项或请求的设置清单范围",
+      "按设置项组织条目并给出用途说明",
+      "输出按设置项组织的用途说明清单"
+    ],
+    "constraints": [
+      "仅提供查阅型参考信息，不执行配置动作",
+      "不臆造 excerpt 未覆盖的设置项细节"
+    ],
+    "cautions": [
+      "部分设置项（如 FEED_EXPORT_ENCODING、FEED_EXPORT_INDENT、FEED_STORE_EMPTY、FEED_STORAGES、FEED_EXPORTERS、FEED_EXPORT_BATCH_ITEM_COUNT、FEED_URI_PARAMS）在 excerpt 中仅以标题形式出现，说明应保持概括性"
+    ],
+    "output_contract": [
+      "按设置项组织的用途说明清单"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed_export",
+      "settings_reference",
+      "knowledge_reference"
+    ],
+    "support_ids": [
+      "4b0c25a1-466d-5afc-9bda-127fa9e3392f"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "218cda04-b5a6-5431-905f-1aa2cf267fb2"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|提供 feed 导出相关设置的查阅参考|scrapy|feed_export|settings_reference|reference|scrapy feed 导出设置查阅参考"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "f4e78de0-bcc1-5010-a24c-e5c4cae9027a",
+    "name": "Scrapy Feed 存储后端选择与依赖校验",
+    "description": "根据目标输出位置为 Scrapy Feed 导出选择内置存储后端（本地文件系统、FTP、S3、GCS、标准输出），并在启用前校验所需外部库是否已安装。用于配置 feed 输出目的地或排查后端不可用问题。",
+    "skill_body": "当需要为 Scrapy Feed 导出确定输出目的地时：1) 明确目标存储位置（本地文件系统、FTP、S3、GCS 或标准输出）；2) 从内置后端列表中匹配对应后端；3) 检查该后端所需的外部库是否已安装（如 S3 需要 boto3，GCS 需要 google-cloud-storage）；4) 若依赖缺失，说明后端不可用并给出安装要求；5) 输出确定可用的后端及依赖安装要求。仅处理存储后端选择与依赖校验，不涉及序列化格式或过滤配置。\n\n## Objective\n\n为给定输出目标选择可用的 Feed 存储后端并确认依赖满足\n## Applicable Signals\n\n- 需要指定 feed 输出目的地\n- 后端不可用或缺少外部库的报错\n\n## Contraindications\n\n- 未涉及 Feed 输出目的地配置\n- 仅讨论序列化格式而非存储位置\n\n## Intervention Moves\n\n- 匹配目标位置到内置存储后端\n- 校验后端所需外部库是否安装\n- 依赖缺失时说明不可用并给出安装要求\n\n## Workflow Steps\n\n- 确认目标存储位置（本地文件系统、FTP、S3、GCS、标准输出）\n- 从内置后端列表中选择对应后端\n- 检查该后端所需外部库是否已安装\n- 依赖缺失时说明后端不可用并给出安装要求\n- 输出确定可用的后端及依赖安装要求\n\n## Constraints\n\n- 仅使用内置支持的存储后端\n- 外部库缺失时该后端视为不可用\n\n## Cautions\n\n- 部分存储后端在缺少所需外部库时不可用，例如 S3 后端仅在安装 boto3 后可用\n\n## Output Contract\n\n- 确定一个可用存储后端及对应依赖安装要求\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要把抓取结果导出到 S3\n- Therapist/Output: 选择 S3 存储后端；需先安装 boto3，否则该后端不可用\n- Notes: 依赖校验先于启用\n\n### Example 2\n\n- Client/Input: 需要把抓取结果导出到 GCS\n- Therapist/Output: 选择 GCS 存储后端；需先安装 google-cloud-storage，否则该后端不可用",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为给定输出目标选择可用的 Feed 存储后端并确认依赖满足",
+    "domain": "scrapy",
+    "task_family": "feed_export_configuration",
+    "method_family": "storage_backend_selection",
+    "stage": "configuration",
+    "applicable_signals": [
+      "需要指定 feed 输出目的地",
+      "后端不可用或缺少外部库的报错"
+    ],
+    "contraindications": [
+      "未涉及 Feed 输出目的地配置",
+      "仅讨论序列化格式而非存储位置"
+    ],
+    "intervention_moves": [
+      "匹配目标位置到内置存储后端",
+      "校验后端所需外部库是否安装",
+      "依赖缺失时说明不可用并给出安装要求"
+    ],
+    "triggers": [
+      "需要把抓取结果导出到本地、FTP、S3、GCS 或标准输出",
+      "Feed 导出报错提示后端不可用",
+      "配置 feed 输出目的地"
+    ],
+    "workflow_steps": [
+      "确认目标存储位置（本地文件系统、FTP、S3、GCS、标准输出）",
+      "从内置后端列表中选择对应后端",
+      "检查该后端所需外部库是否已安装",
+      "依赖缺失时说明后端不可用并给出安装要求",
+      "输出确定可用的后端及依赖安装要求"
+    ],
+    "constraints": [
+      "仅使用内置支持的存储后端",
+      "外部库缺失时该后端视为不可用"
+    ],
+    "cautions": [
+      "部分存储后端在缺少所需外部库时不可用，例如 S3 后端仅在安装 boto3 后可用"
+    ],
+    "output_contract": [
+      "确定一个可用存储后端及对应依赖安装要求"
+    ],
+    "examples": [
+      {
+        "input": "需要把抓取结果导出到 S3",
+        "output": "选择 S3 存储后端；需先安装 boto3，否则该后端不可用",
+        "notes": "依赖校验先于启用"
+      },
+      {
+        "input": "需要把抓取结果导出到 GCS",
+        "output": "选择 GCS 存储后端；需先安装 google-cloud-storage，否则该后端不可用",
+        "notes": null
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "storage-backend",
+      "dependency-check"
+    ],
+    "support_ids": [
+      "9a513c52-a877-570b-81cd-06c99bb05ed0"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "e5ca53c0-b176-511e-b478-b55cd1fb2cb3"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.72,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|为给定输出目标选择可用的 feed 存储后端并确认依赖满足|scrapy|feed_export_configuration|storage_backend_selection|configuration|scrapy feed 存储后端选择与依赖校验"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "d10eba26-a83b-5aca-a9c8-d014a225b9d7",
+    "name": "Feed 存储 URI 参数替换",
+    "description": "在创建 feed 时按规则替换存储 URI 中的占位参数：%(time)s 替换为 feed 创建时的时间戳，%(name)s 替换为 spider 名称，其他命名参数替换为同名 spider 属性。用于配置带动态路径的 feed 导出。",
+    "skill_body": "当需要为 feed 导出配置动态存储路径时，解析 URI 中的占位参数并说明替换规则：%(time)s 替换为 feed 创建时的时间戳，%(name)s 替换为 spider 名称，其他任意命名参数替换为同名 spider 属性（如 %(site_id)s 替换为 spider.site_id）。确认参数名与 spider 属性对应后再生成最终 URI。\n\n## Objective\n\n正确解析并替换 feed 存储 URI 中的动态参数\n## Applicable Signals\n\n- feed 存储 URI 中包含 %(time)s 或 %(name)s 占位符\n- feed 存储 URI 中包含引用 spider 属性的命名参数\n\n## Contraindications\n\n- URI 为静态固定路径无需替换\n- 参数名与 spider 属性不对应时\n\n## Intervention Moves\n\n- 识别 URI 中的占位参数\n- 将 %(time)s 替换为 feed 创建时的时间戳\n- 将 %(name)s 替换为 spider 名称\n- 将其他命名参数替换为同名 spider 属性\n\n## Workflow Steps\n\n- 解析存储 URI，定位所有 %(参数名)s 占位符\n- 对 %(time)s 使用 feed 创建时的时间戳替换\n- 对 %(name)s 使用 spider 名称替换\n- 对其他命名参数使用同名 spider 属性替换\n- 输出替换全部占位参数后的最终存储 URI\n\n## Constraints\n\n- 替换发生在 feed 创建时刻\n- 命名参数必须与 spider 属性同名才能正确替换\n\n## Cautions\n\n- 若参数名与 spider 属性不对应，替换将无法得到预期值\n\n## Output Contract\n\n- 生成已替换全部占位参数的最终存储 URI",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确解析并替换 feed 存储 URI 中的动态参数",
+    "domain": "scrapy",
+    "task_family": "feed 导出配置",
+    "method_family": "URI 参数模板替换",
+    "stage": "feed 创建",
+    "applicable_signals": [
+      "feed 存储 URI 中包含 %(time)s 或 %(name)s 占位符",
+      "feed 存储 URI 中包含引用 spider 属性的命名参数"
+    ],
+    "contraindications": [
+      "URI 为静态固定路径无需替换",
+      "参数名与 spider 属性不对应时"
+    ],
+    "intervention_moves": [
+      "识别 URI 中的占位参数",
+      "将 %(time)s 替换为 feed 创建时的时间戳",
+      "将 %(name)s 替换为 spider 名称",
+      "将其他命名参数替换为同名 spider 属性"
+    ],
+    "triggers": [
+      "需要按时间或 spider 名称动态生成 feed 文件路径",
+      "需要在 URI 中引用 spider 自定义属性"
+    ],
+    "workflow_steps": [
+      "解析存储 URI，定位所有 %(参数名)s 占位符",
+      "对 %(time)s 使用 feed 创建时的时间戳替换",
+      "对 %(name)s 使用 spider 名称替换",
+      "对其他命名参数使用同名 spider 属性替换",
+      "输出替换全部占位参数后的最终存储 URI"
+    ],
+    "constraints": [
+      "替换发生在 feed 创建时刻",
+      "命名参数必须与 spider 属性同名才能正确替换"
+    ],
+    "cautions": [
+      "若参数名与 spider 属性不对应，替换将无法得到预期值"
+    ],
+    "output_contract": [
+      "生成已替换全部占位参数的最终存储 URI"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed",
+      "uri",
+      "参数替换"
+    ],
+    "support_ids": [
+      "a2742878-fe7d-5345-a11f-7091c91a4b4c"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "da9496cb-a591-5d20-865e-befefc9c4570"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确解析并替换 feed 存储 uri 中的动态参数|scrapy|feed 导出配置|uri 参数模板替换|feed 创建|feed 存储 uri 参数替换"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "a8f5afa9-c947-583c-8a0b-32f36eda9476",
+    "name": "Feed 存储 URI 参数化配置",
+    "description": "使用 %(name)s、%(time)s 等占位符以及 spider 参数构造 Feed 存储 URI，实现按爬虫或时间分目录存储导出文件。适用于需要为不同 spider 或运行批次隔离输出路径的场景。",
+    "skill_body": "在配置 Feed 导出时，构造带占位符的存储 URI 模板：使用 %(name)s 表示 spider 名称、%(time)s 表示运行时间，以按 spider 或运行批次分目录；spider 参数会成为 spider 属性，因此也可作为 URI 模板参数使用。确认目标存储后端（如 FTP、S3）支持该 URI 模板后，将模板写入 Feed 配置。\n\n## Objective\n\n用占位符和 spider 属性参数化 Feed 存储 URI，实现按 spider/时间分目录输出\n## Applicable Signals\n\n- 需要为每个 spider 或每次运行生成独立输出目录\n- 需要复用 spider 参数动态决定存储路径\n\n## Contraindications\n\n- 存储后端不支持 URI 模板占位符\n- 需要固定单一输出路径且无隔离需求\n\n## Intervention Moves\n\n- 在 URI 中使用 %(name)s 占位符按 spider 分目录\n- 在 URI 中使用 %(time)s 占位符按运行时间分目录\n- 将 spider 参数作为 URI 模板参数使用\n\n## Workflow Steps\n\n- 确认目标存储后端（如 FTP、S3）支持 URI 模板占位符\n- 构造含 %(name)s、%(time)s 或 spider 属性占位符的存储 URI 模板\n- 将模板写入 Feed 配置并验证输出路径按预期隔离\n\n## Constraints\n\n- 仅在存储后端支持 URI 模板占位符时使用\n- 占位符需对应可用的 spider 属性或内置变量\n\n## Cautions\n\n- spider 参数作为 URI 参数时需确保其值适合用于路径\n\n## Output Contract\n\n- 可用的参数化 Feed URI 模板（含 %(name)s/%(time)s 或 spider 属性占位符）\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要为每个 spider 在 FTP 上分目录存储\n- Therapist/Output: ftp://user:password@ftp.example.com/scraping/feeds/%(name)s/%(time)s.json\n- Notes: 使用 %(name)s 与 %(time)s 占位符\n\n### Example 2\n\n- Client/Input: 需要为每个 spider 在 S3 上分目录存储\n- Therapist/Output: s3://mybucket/scraping/feeds/%(name)s/%(time)s.json\n- Notes: 使用 %(name)s 与 %(time)s 占位符",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "用占位符和 spider 属性参数化 Feed 存储 URI，实现按 spider/时间分目录输出",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "uri_templating",
+    "stage": "配置",
+    "applicable_signals": [
+      "需要为每个 spider 或每次运行生成独立输出目录",
+      "需要复用 spider 参数动态决定存储路径"
+    ],
+    "contraindications": [
+      "存储后端不支持 URI 模板占位符",
+      "需要固定单一输出路径且无隔离需求"
+    ],
+    "intervention_moves": [
+      "在 URI 中使用 %(name)s 占位符按 spider 分目录",
+      "在 URI 中使用 %(time)s 占位符按运行时间分目录",
+      "将 spider 参数作为 URI 模板参数使用"
+    ],
+    "triggers": [
+      "需要为每个 spider 或每次运行生成独立输出目录",
+      "需要复用 spider 参数动态决定存储路径"
+    ],
+    "workflow_steps": [
+      "确认目标存储后端（如 FTP、S3）支持 URI 模板占位符",
+      "构造含 %(name)s、%(time)s 或 spider 属性占位符的存储 URI 模板",
+      "将模板写入 Feed 配置并验证输出路径按预期隔离"
+    ],
+    "constraints": [
+      "仅在存储后端支持 URI 模板占位符时使用",
+      "占位符需对应可用的 spider 属性或内置变量"
+    ],
+    "cautions": [
+      "spider 参数作为 URI 参数时需确保其值适合用于路径"
+    ],
+    "output_contract": [
+      "可用的参数化 Feed URI 模板（含 %(name)s/%(time)s 或 spider 属性占位符）"
+    ],
+    "examples": [
+      {
+        "input": "需要为每个 spider 在 FTP 上分目录存储",
+        "output": "ftp://user:password@ftp.example.com/scraping/feeds/%(name)s/%(time)s.json",
+        "notes": "使用 %(name)s 与 %(time)s 占位符"
+      },
+      {
+        "input": "需要为每个 spider 在 S3 上分目录存储",
+        "output": "s3://mybucket/scraping/feeds/%(name)s/%(time)s.json",
+        "notes": "使用 %(name)s 与 %(time)s 占位符"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "uri-templating",
+      "storage"
+    ],
+    "support_ids": [
+      "ae112ccb-6300-5cf5-ba2f-2f587aef6397"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "c6530231-cdad-573f-bd40-2c62606702fd"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.72,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|用占位符和 spider 属性参数化 feed 存储 uri，实现按 spider/时间分目录输出|scrapy|feed_export|uri_templating|配置|feed 存储 uri 参数化配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "e6b9ef0d-7999-5d19-88b1-6b9f990fcbac",
+    "name": "本地文件系统 Feed 存储配置",
+    "description": "配置 Scrapy feed 导出到本地文件系统：使用 file URI scheme 或绝对路径，并支持 pathlib.Path 对象。适用于需要将抓取结果落盘到本机的场景。",
+    "skill_body": "当需要把 Scrapy 抓取结果保存到本机磁盘时，按以下要点给出本地文件系统存储配置：\n1. 使用 file URI scheme，例如 file:///tmp/export.csv。\n2. 本地文件系统存储可省略 scheme，直接给出绝对路径（仅 Unix 系统），例如 /tmp/export.csv。\n3. 也可使用 pathlib.Path 对象作为目标。\n4. 本地文件系统无需额外外部库。\n仅覆盖本地文件系统后端，不涉及远程存储或标准输出。\n\n## Objective\n\n正确指定本地文件系统作为 feed 存储目标\n## Applicable Signals\n\n- 需要把抓取结果保存到本机磁盘\n- 用户询问 file:// URI 或绝对路径写法\n\n## Contraindications\n\n- 目标是远程存储如 S3/FTP/GCS\n- 需要流式输出到标准输出\n\n## Intervention Moves\n\n- 指定 file URI scheme（如 file:///tmp/export.csv）\n- 在 Unix 系统上可省略 scheme 直接使用绝对路径\n- 可使用 pathlib.Path 对象作为目标\n- 确认本地文件系统无需额外外部库\n\n## Workflow Steps\n\n- 确认导出目标为本机磁盘\n- 选择 file URI scheme 或绝对路径（Unix）或 pathlib.Path 对象\n- 确认无需额外外部库即可使用\n\n## Constraints\n\n- 省略 scheme 的绝对路径写法仅适用于 Unix 系统\n- 仅覆盖本地文件系统存储后端\n\n## Cautions\n\n- 非 Unix 系统不应依赖省略 scheme 的绝对路径写法\n\n## Output Contract\n\n- 可用的本地存储 URI 或绝对路径配置\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 如何把 feed 导出到本机 /tmp/export.csv？\n- Therapist/Output: 使用 file URI：file:///tmp/export.csv；在 Unix 系统上也可直接写绝对路径 /tmp/export.csv，或使用 pathlib.Path 对象。本地文件系统无需额外外部库。",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确指定本地文件系统作为 feed 存储目标",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "storage_configuration",
+    "stage": "export_setup",
+    "applicable_signals": [
+      "需要把抓取结果保存到本机磁盘",
+      "用户询问 file:// URI 或绝对路径写法"
+    ],
+    "contraindications": [
+      "目标是远程存储如 S3/FTP/GCS",
+      "需要流式输出到标准输出"
+    ],
+    "intervention_moves": [
+      "指定 file URI scheme（如 file:///tmp/export.csv）",
+      "在 Unix 系统上可省略 scheme 直接使用绝对路径",
+      "可使用 pathlib.Path 对象作为目标",
+      "确认本地文件系统无需额外外部库"
+    ],
+    "triggers": [
+      "需要把抓取结果保存到本机磁盘",
+      "用户询问 file:// URI 或绝对路径写法",
+      "需要确认本地存储是否需要额外依赖"
+    ],
+    "workflow_steps": [
+      "确认导出目标为本机磁盘",
+      "选择 file URI scheme 或绝对路径（Unix）或 pathlib.Path 对象",
+      "确认无需额外外部库即可使用"
+    ],
+    "constraints": [
+      "省略 scheme 的绝对路径写法仅适用于 Unix 系统",
+      "仅覆盖本地文件系统存储后端"
+    ],
+    "cautions": [
+      "非 Unix 系统不应依赖省略 scheme 的绝对路径写法"
+    ],
+    "output_contract": [
+      "可用的本地存储 URI 或绝对路径配置"
+    ],
+    "examples": [
+      {
+        "input": "如何把 feed 导出到本机 /tmp/export.csv？",
+        "output": "使用 file URI：file:///tmp/export.csv；在 Unix 系统上也可直接写绝对路径 /tmp/export.csv，或使用 pathlib.Path 对象。本地文件系统无需额外外部库。",
+        "notes": null
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "local-filesystem",
+      "storage-configuration"
+    ],
+    "support_ids": [
+      "e35ebf00-08dc-5a58-9cb2-c7fee178680e"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "c748f5b2-eb1e-5661-a418-b5d842e058d5"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确指定本地文件系统作为 feed 存储目标|scrapy|feed_export|storage_configuration|export_setup|本地文件系统 feed 存储配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "e972085a-895d-5733-9bf4-ab80341bd753",
+    "name": "Scrapy FTP Feed 存储配置",
+    "description": "配置 Scrapy feed 导出到 FTP 服务器，包括 ftp:// URI 构造与主动/被动连接模式选择。适用于需要将抓取结果直接写入 FTP 存储的场景。",
+    "skill_body": "当需要将 Scrapy feed 导出到 FTP 服务器时使用本技能。确认目标存储为 FTP（URI scheme 为 ftp），按 ftp://user:pass@host/path/to/export.csv 形式构造 feed URI。默认使用被动连接模式；如需主动连接模式，将 FEED_STORAGE_FTP_ACTIVE 设置为 True。FTP 存储无需额外外部库。\n\n## Objective\n\n正确配置 FTP 作为 feed 存储后端并选择连接模式\n## Applicable Signals\n\n- 目标存储为 FTP 服务器\n- 需要指定 FTP 连接模式\n\n## Contraindications\n\n- 目标存储为本地文件系统、S3 或 GCS\n- 仅需标准输出导出\n\n## Intervention Moves\n\n- 构造 ftp:// 形式的 feed URI\n- 默认采用被动连接模式\n- 如需主动模式则设置 FEED_STORAGE_FTP_ACTIVE 为 True\n\n## Workflow Steps\n\n- 确认目标存储为 FTP 服务器\n- 按 ftp://user:pass@ftp.example.com/path/to/export.csv 格式构造 feed URI\n- 默认使用被动连接模式\n- 如需主动连接模式，将 FEED_STORAGE_FTP_ACTIVE 设置为 True\n\n## Constraints\n\n- URI scheme 必须为 ftp\n- FTP 存储无需额外外部库\n\n## Cautions\n\n- 主动/被动连接模式选择可能受网络环境影响\n\n## Output Contract\n\n- 可用的 FTP feed URI 配置及 FEED_STORAGE_FTP_ACTIVE 设置\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要将 feed 导出到 FTP 服务器并使用默认连接模式\n- Therapist/Output: feed URI: ftp://user:pass@ftp.example.com/path/to/export.csv，保持默认被动连接模式\n\n### Example 2\n\n- Client/Input: 需要将 feed 导出到 FTP 服务器并使用主动连接模式\n- Therapist/Output: feed URI: ftp://user:pass@ftp.example.com/path/to/export.csv，设置 FEED_STORAGE_FTP_ACTIVE = True",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确配置 FTP 作为 feed 存储后端并选择连接模式",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "storage_configuration",
+    "stage": "configuration",
+    "applicable_signals": [
+      "目标存储为 FTP 服务器",
+      "需要指定 FTP 连接模式"
+    ],
+    "contraindications": [
+      "目标存储为本地文件系统、S3 或 GCS",
+      "仅需标准输出导出"
+    ],
+    "intervention_moves": [
+      "构造 ftp:// 形式的 feed URI",
+      "默认采用被动连接模式",
+      "如需主动模式则设置 FEED_STORAGE_FTP_ACTIVE 为 True"
+    ],
+    "triggers": [
+      "需要将 feed 导出到 FTP 服务器",
+      "需要切换 FTP 主动/被动连接模式"
+    ],
+    "workflow_steps": [
+      "确认目标存储为 FTP 服务器",
+      "按 ftp://user:pass@ftp.example.com/path/to/export.csv 格式构造 feed URI",
+      "默认使用被动连接模式",
+      "如需主动连接模式，将 FEED_STORAGE_FTP_ACTIVE 设置为 True"
+    ],
+    "constraints": [
+      "URI scheme 必须为 ftp",
+      "FTP 存储无需额外外部库"
+    ],
+    "cautions": [
+      "主动/被动连接模式选择可能受网络环境影响"
+    ],
+    "output_contract": [
+      "可用的 FTP feed URI 配置及 FEED_STORAGE_FTP_ACTIVE 设置"
+    ],
+    "examples": [
+      {
+        "input": "需要将 feed 导出到 FTP 服务器并使用默认连接模式",
+        "output": "feed URI: ftp://user:pass@ftp.example.com/path/to/export.csv，保持默认被动连接模式",
+        "notes": null
+      },
+      {
+        "input": "需要将 feed 导出到 FTP 服务器并使用主动连接模式",
+        "output": "feed URI: ftp://user:pass@ftp.example.com/path/to/export.csv，设置 FEED_STORAGE_FTP_ACTIVE = True",
+        "notes": null
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "ftp",
+      "storage"
+    ],
+    "support_ids": [
+      "93edaf27-1738-597f-9b13-db75a4152811"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "c270fafc-c5ff-5435-8631-d16e600d21fb"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确配置 ftp 作为 feed 存储后端并选择连接模式|scrapy|feed_export|storage_configuration|configuration|scrapy ftp feed 存储配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "892738a7-c4df-5dd5-a589-b4331e78d274",
+    "name": "Scrapy S3 Feed 存储配置",
+    "description": "配置 Scrapy feed 导出到 Amazon S3，使用 s3:// URI 方案，并说明所需 boto3 依赖与凭证传递方式。当需要将抓取结果直接写入 S3 存储桶时使用。",
+    "skill_body": "当需要将 Scrapy feed 导出到 Amazon S3 时，使用 s3:// URI 方案配置 FEEDS。确认已安装 boto3 >= 1.20.0。凭证可通过 URI 中的 user/password 传递，或通过相应设置传递。输出可用的 s3:// feed URI 配置及凭证设置说明。\n\n## Objective\n\n正确配置 S3 作为 feed 导出存储后端\n## Applicable Signals\n\n- 导出目标为 Amazon S3\n- 需要 s3:// URI 方案\n- 需要配置 AWS 凭证\n\n## Contraindications\n\n- 导出目标为本地文件系统、FTP 或 GCS\n- 未安装 boto3 且无法添加依赖\n\n## Intervention Moves\n\n- 使用 s3:// 作为 URI scheme\n- 确认 boto3 >= 1.20.0 已安装\n- 通过 URI 的 user/password 或设置传递 AWS 凭证\n\n## Workflow Steps\n\n- 确认导出目标为 Amazon S3\n- 确认已安装 boto3 >= 1.20.0\n- 使用 s3://bucket/path/to/export.csv 形式的 URI 配置 FEEDS\n- 选择凭证传递方式：URI 中的 user/password 或相应设置\n\n## Constraints\n\n- URI scheme 必须为 s3\n- boto3 版本需 >= 1.20.0\n\n## Cautions\n\n- 凭证可通过 URI 或设置传递，注意避免在日志中泄露凭证\n\n## Output Contract\n\n- 可用的 s3:// feed URI 配置及凭证设置说明\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要将 feed 导出到 S3 存储桶\n- Therapist/Output: s3://mybucket/path/to/export.csv，并确认 boto3 >= 1.20.0 已安装",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确配置 S3 作为 feed 导出存储后端",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "storage_configuration",
+    "stage": "configuration",
+    "applicable_signals": [
+      "导出目标为 Amazon S3",
+      "需要 s3:// URI 方案",
+      "需要配置 AWS 凭证"
+    ],
+    "contraindications": [
+      "导出目标为本地文件系统、FTP 或 GCS",
+      "未安装 boto3 且无法添加依赖"
+    ],
+    "intervention_moves": [
+      "使用 s3:// 作为 URI scheme",
+      "确认 boto3 >= 1.20.0 已安装",
+      "通过 URI 的 user/password 或设置传递 AWS 凭证"
+    ],
+    "triggers": [
+      "需要将 feed 导出到 Amazon S3",
+      "用户询问 s3:// URI 用法或 S3 凭证配置"
+    ],
+    "workflow_steps": [
+      "确认导出目标为 Amazon S3",
+      "确认已安装 boto3 >= 1.20.0",
+      "使用 s3://bucket/path/to/export.csv 形式的 URI 配置 FEEDS",
+      "选择凭证传递方式：URI 中的 user/password 或相应设置"
+    ],
+    "constraints": [
+      "URI scheme 必须为 s3",
+      "boto3 版本需 >= 1.20.0"
+    ],
+    "cautions": [
+      "凭证可通过 URI 或设置传递，注意避免在日志中泄露凭证"
+    ],
+    "output_contract": [
+      "可用的 s3:// feed URI 配置及凭证设置说明"
+    ],
+    "examples": [
+      {
+        "input": "需要将 feed 导出到 S3 存储桶",
+        "output": "s3://mybucket/path/to/export.csv，并确认 boto3 >= 1.20.0 已安装",
+        "notes": null
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "s3",
+      "storage",
+      "configuration"
+    ],
+    "support_ids": [
+      "0d19c18d-dda2-513a-bc93-f86d77a691f2"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "903df43c-b6b3-51f6-a46d-f7b82f0035d4"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确配置 s3 作为 feed 导出存储后端|scrapy|feed_export|storage_configuration|configuration|scrapy s3 feed 存储配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "d46c88dd-66d5-5b6b-b75f-0a668681ff49",
+    "name": "S3 导出凭证与区域配置",
+    "description": "配置 Scrapy feed 导出到 S3 时的 AWS 凭证、ACL、endpoint 与 region，使导出器能正确鉴权并写入目标桶。适用于需要将抓取结果导出到 S3 的场景。",
+    "skill_body": "当需要将 Scrapy feed 导出到 S3 时，按以下方式配置鉴权与区域参数：\n1. 选择凭证传递方式：可在 feed URI 中以 user/password 形式传入 AWS 凭证，或通过设置项传入。\n2. 若使用设置项，配置 AWS_ACCESS_KEY_ID 与 AWS_SECRET_ACCESS_KEY；如使用临时安全凭证，还需配置 AWS_SESSION_TOKEN。\n3. 按需定义自定义 ACL、自定义 endpoint 与 region 名称以控制导出行为。\n4. 确认配置后验证导出器能正确鉴权并写入目标桶。\n仅聚焦 S3 存储的凭证与区域配置，不涉及序列化格式或其他存储后端。\n\n## Objective\n\n正确配置 S3 导出所需的凭证与区域参数\n## Applicable Signals\n\n- 需要将 feed 导出到 S3\n- S3 鉴权失败或区域不匹配\n\n## Contraindications\n\n- 导出目标为本地文件系统或标准输出\n\n## Intervention Moves\n\n- 在 URI 中以 user/password 传入 AWS 凭证\n- 通过 AWS_ACCESS_KEY_ID 与 AWS_SECRET_ACCESS_KEY 设置项传入凭证\n- 使用临时安全凭证时配置 AWS_SESSION_TOKEN\n- 定义自定义 ACL、endpoint 与 region 名称\n\n## Workflow Steps\n\n- 确定凭证传递方式：URI 内嵌或设置项\n- 配置 AWS_ACCESS_KEY_ID 与 AWS_SECRET_ACCESS_KEY\n- 如使用临时安全凭证，配置 AWS_SESSION_TOKEN\n- 按需设置自定义 ACL、endpoint 与 region\n- 验证导出器能正确鉴权并写入目标桶\n\n## Constraints\n\n- 凭证可通过 URI 的 user/password 或设置项传入\n- AWS_SESSION_TOKEN 仅在需要临时安全凭证时使用\n\n## Cautions\n\n- 避免在可共享的配置中明文暴露长期凭证\n- 区域与 endpoint 不匹配可能导致写入失败\n\n## Output Contract\n\n- 可用的 S3 导出配置（凭证、ACL、endpoint、region）",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确配置 S3 导出所需的凭证与区域参数",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "storage_configuration",
+    "stage": "配置",
+    "applicable_signals": [
+      "需要将 feed 导出到 S3",
+      "S3 鉴权失败或区域不匹配"
+    ],
+    "contraindications": [
+      "导出目标为本地文件系统或标准输出"
+    ],
+    "intervention_moves": [
+      "在 URI 中以 user/password 传入 AWS 凭证",
+      "通过 AWS_ACCESS_KEY_ID 与 AWS_SECRET_ACCESS_KEY 设置项传入凭证",
+      "使用临时安全凭证时配置 AWS_SESSION_TOKEN",
+      "定义自定义 ACL、endpoint 与 region 名称"
+    ],
+    "triggers": [
+      "需要将 feed 导出到 S3",
+      "S3 鉴权失败或区域不匹配"
+    ],
+    "workflow_steps": [
+      "确定凭证传递方式：URI 内嵌或设置项",
+      "配置 AWS_ACCESS_KEY_ID 与 AWS_SECRET_ACCESS_KEY",
+      "如使用临时安全凭证，配置 AWS_SESSION_TOKEN",
+      "按需设置自定义 ACL、endpoint 与 region",
+      "验证导出器能正确鉴权并写入目标桶"
+    ],
+    "constraints": [
+      "凭证可通过 URI 的 user/password 或设置项传入",
+      "AWS_SESSION_TOKEN 仅在需要临时安全凭证时使用"
+    ],
+    "cautions": [
+      "避免在可共享的配置中明文暴露长期凭证",
+      "区域与 endpoint 不匹配可能导致写入失败"
+    ],
+    "output_contract": [
+      "可用的 S3 导出配置（凭证、ACL、endpoint、region）"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "s3",
+      "storage-configuration",
+      "credentials"
+    ],
+    "support_ids": [
+      "e76b6a81-0520-5bb4-b704-1f552067f20b"
+    ],
+    "metadata": {
+      "risk_class": "medium",
+      "source_draft_ids": [
+        "523a43c0-cc68-54f2-a408-f74e0a98dc8e"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确配置 s3 导出所需的凭证与区域参数|scrapy|feed_export|storage_configuration|配置|s3 导出凭证与区域配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "649a7d56-c1d8-56a1-b660-1fb214ee09a4",
+    "name": "S3 导出存储配置参考",
+    "description": "说明 Scrapy feed 导出到 S3 或 S3 兼容对象存储时的专属配置项：自定义 ACL、endpoint 与 region，并明确该后端 overwrite 的默认行为。",
+    "skill_body": "当调用方需要将 Scrapy feed 导出到 S3 或 S3 兼容对象存储，并需要自定义访问控制、endpoint 或区域时，使用本参考技能。\n\n执行要点：\n1. 确认导出目标为 S3 存储后端；若为本地文件系统、FTP 或标准输出，则不适用本技能。\n2. 按需给出以下配置项：\n   - FEED_STORAGE_S3_ACL：自定义 ACL。\n   - AWS_ENDPOINT_URL：自定义 endpoint（用于 S3 兼容存储）。\n   - AWS_REGION_NAME：区域名称。\n3. 说明该存储后端在 FEEDS 中 overwrite 键的默认值为 True。\n4. 输出为配置说明，不臆造未在来源中出现的参数或取值。\n\n## Objective\n\n正确设置 S3 导出存储的访问控制与区域参数\n## Applicable Signals\n\n- 导出目标为 S3 或 S3 兼容对象存储\n- 需要覆盖默认 ACL、endpoint 或 region 设置\n\n## Contraindications\n\n- 导出目标为本地文件系统、FTP 或标准输出\n- 需要配置序列化格式或 item 过滤等非存储后端事项\n\n## Intervention Moves\n\n- 列出 FEED_STORAGE_S3_ACL 用于自定义 ACL\n- 列出 AWS_ENDPOINT_URL 用于自定义 endpoint\n- 列出 AWS_REGION_NAME 用于指定区域\n- 说明该后端 overwrite 默认值为 True\n\n## Workflow Steps\n\n- 确认导出目标为 S3 存储后端\n- 按需提供 FEED_STORAGE_S3_ACL、AWS_ENDPOINT_URL、AWS_REGION_NAME 配置项\n- 说明 FEEDS 中 overwrite 键在该后端的默认值为 True\n- 输出配置说明\n\n## Constraints\n\n- 仅覆盖来源中出现的配置项，不臆造额外参数\n- 不扩展到其他存储后端或序列化格式\n\n## Cautions\n\n- overwrite 默认值为 True，重复导出可能覆盖已有文件，需提示调用方注意\n\n## Output Contract\n\n- 包含 FEED_STORAGE_S3_ACL、AWS_ENDPOINT_URL、AWS_REGION_NAME 及 overwrite 默认值的配置说明",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确设置 S3 导出存储的访问控制与区域参数",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "storage_configuration",
+    "stage": "configuration",
+    "applicable_signals": [
+      "导出目标为 S3 或 S3 兼容对象存储",
+      "需要覆盖默认 ACL、endpoint 或 region 设置"
+    ],
+    "contraindications": [
+      "导出目标为本地文件系统、FTP 或标准输出",
+      "需要配置序列化格式或 item 过滤等非存储后端事项"
+    ],
+    "intervention_moves": [
+      "列出 FEED_STORAGE_S3_ACL 用于自定义 ACL",
+      "列出 AWS_ENDPOINT_URL 用于自定义 endpoint",
+      "列出 AWS_REGION_NAME 用于指定区域",
+      "说明该后端 overwrite 默认值为 True"
+    ],
+    "triggers": [
+      "需要将 feed 导出到 S3 或 S3 兼容存储",
+      "需要自定义 S3 导出的 ACL、endpoint 或 region"
+    ],
+    "workflow_steps": [
+      "确认导出目标为 S3 存储后端",
+      "按需提供 FEED_STORAGE_S3_ACL、AWS_ENDPOINT_URL、AWS_REGION_NAME 配置项",
+      "说明 FEEDS 中 overwrite 键在该后端的默认值为 True",
+      "输出配置说明"
+    ],
+    "constraints": [
+      "仅覆盖来源中出现的配置项，不臆造额外参数",
+      "不扩展到其他存储后端或序列化格式"
+    ],
+    "cautions": [
+      "overwrite 默认值为 True，重复导出可能覆盖已有文件，需提示调用方注意"
+    ],
+    "output_contract": [
+      "包含 FEED_STORAGE_S3_ACL、AWS_ENDPOINT_URL、AWS_REGION_NAME 及 overwrite 默认值的配置说明"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "s3",
+      "storage-configuration"
+    ],
+    "support_ids": [
+      "33954ceb-f74a-5b83-914a-fb0e465e359a"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "7a6518e3-5947-52dd-8a7c-570d0bd0d64c"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确设置 s3 导出存储的访问控制与区域参数|scrapy|feed_export|storage_configuration|configuration|s3 导出存储配置参考"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "6f83dffb-ab52-570f-a029-7b095bb3f529",
+    "name": "Scrapy GCS Feed 存储配置",
+    "description": "配置 Scrapy feed exports 将抓取结果写入 Google Cloud Storage，使用 gs:// URI 方案并依赖 google-cloud-storage 库。适用于需要将导出文件持久化到 GCS 桶的场景。",
+    "skill_body": "当需要将 Scrapy feed 导出到 Google Cloud Storage 时，使用 gs:// URI 方案配置存储目标，并确认已安装 google-cloud-storage 库；认证方式参考 Google Cloud 官方文档。\n\n## Objective\n\n正确配置基于 GCS 的 feed 导出存储目标\n## Applicable Signals\n\n- 需要将 feed 导出到 Google Cloud Storage\n- 用户询问 gs:// URI 或 GCS 认证配置\n\n## Contraindications\n\n- 目标存储为本地文件系统、FTP 或 S3\n- 未安装 google-cloud-storage 库且无法安装\n\n## Intervention Moves\n\n- 使用 gs:// 作为 URI scheme 指定 GCS 存储目标\n- 按 gs://<bucket>/<path>/<file> 形式构造导出 URI\n- 确认已安装 google-cloud-storage 外部库\n- 按 Google Cloud 文档配置认证\n\n## Workflow Steps\n\n- 确认导出目标为 Google Cloud Storage 桶\n- 使用 gs:// URI scheme 构造导出路径，例如 gs://mybucket/path/to/export.csv\n- 安装并确认 google-cloud-storage 库可用\n- 按 Google Cloud 认证文档配置访问凭据\n\n## Constraints\n\n- URI scheme 必须为 gs\n- 必须安装 google-cloud-storage 外部库\n\n## Cautions\n\n- 认证配置需遵循 Google Cloud 官方文档，避免凭据泄露\n\n## Output Contract\n\n- 可用的 gs:// 导出 URI 及所需依赖与认证说明",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确配置基于 GCS 的 feed 导出存储目标",
+    "domain": "scrapy",
+    "task_family": "feed_export_storage",
+    "method_family": "storage_uri_configuration",
+    "stage": "configuration",
+    "applicable_signals": [
+      "需要将 feed 导出到 Google Cloud Storage",
+      "用户询问 gs:// URI 或 GCS 认证配置"
+    ],
+    "contraindications": [
+      "目标存储为本地文件系统、FTP 或 S3",
+      "未安装 google-cloud-storage 库且无法安装"
+    ],
+    "intervention_moves": [
+      "使用 gs:// 作为 URI scheme 指定 GCS 存储目标",
+      "按 gs://<bucket>/<path>/<file> 形式构造导出 URI",
+      "确认已安装 google-cloud-storage 外部库",
+      "按 Google Cloud 文档配置认证"
+    ],
+    "triggers": [
+      "需要将 feed 导出到 Google Cloud Storage",
+      "用户询问 gs:// URI 或 GCS 认证配置"
+    ],
+    "workflow_steps": [
+      "确认导出目标为 Google Cloud Storage 桶",
+      "使用 gs:// URI scheme 构造导出路径，例如 gs://mybucket/path/to/export.csv",
+      "安装并确认 google-cloud-storage 库可用",
+      "按 Google Cloud 认证文档配置访问凭据"
+    ],
+    "constraints": [
+      "URI scheme 必须为 gs",
+      "必须安装 google-cloud-storage 外部库"
+    ],
+    "cautions": [
+      "认证配置需遵循 Google Cloud 官方文档，避免凭据泄露"
+    ],
+    "output_contract": [
+      "可用的 gs:// 导出 URI 及所需依赖与认证说明"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "gcs",
+      "storage",
+      "gs-uri"
+    ],
+    "support_ids": [
+      "6596d163-4697-591f-a963-8a6cc8504316"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "76058d16-ce0b-500c-bc6f-45f0391dc5ee"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确配置基于 gcs 的 feed 导出存储目标|scrapy|feed_export_storage|storage_uri_configuration|configuration|scrapy gcs feed 存储配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "c889c7f0-b472-5069-9d18-979ecfa39661",
+    "name": "GCS 导出存储配置",
+    "description": "配置 Scrapy Feed 导出到 Google Cloud Storage 时，通过 FEED_STORAGE_GCS_ACL 与 GCS_PROJECT_ID 设置访问控制列表和项目 ID，并了解该后端 overwrite 默认值为 True。适用于需要将抓取结果导出到 GCS 或需设置 GCS 项目 ID/访问控制的场景。",
+    "skill_body": "当导出目标为 Google Cloud Storage 时，按以下要点配置：\n1. 通过 FEED_STORAGE_GCS_ACL 设置访问控制列表（ACL）。\n2. 通过 GCS_PROJECT_ID 设置项目 ID。\n3. 注意该存储后端在 FEEDS 中 overwrite 键的默认值为 True。\n仅处理 GCS 后端配置，不涉及其他存储后端或序列化格式。\n\n## Objective\n\n正确配置 GCS 存储后端的 ACL、项目 ID 与覆盖行为\n## Applicable Signals\n\n- 导出目标为 Google Cloud Storage\n- 需要设置 GCS 项目 ID\n- 需要设置 GCS 访问控制列表\n\n## Contraindications\n\n- 导出目标为本地文件系统、FTP、S3 或标准输出\n\n## Intervention Moves\n\n- 通过 FEED_STORAGE_GCS_ACL 设置访问控制列表\n- 通过 GCS_PROJECT_ID 设置项目 ID\n- 确认该后端 overwrite 默认值为 True\n\n## Workflow Steps\n\n- 确认导出目标为 Google Cloud Storage\n- 设置 GCS_PROJECT_ID 指定项目 ID\n- 设置 FEED_STORAGE_GCS_ACL 指定访问控制列表\n- 注意 FEEDS 中 overwrite 键默认值为 True\n\n## Constraints\n\n- 仅适用于 GCS 存储后端配置\n- 不涉及其他存储后端或序列化格式\n\n## Cautions\n\n- overwrite 默认值为 True，可能覆盖已有文件，需确认是否符合预期\n\n## Output Contract\n\n- 已确认 FEED_STORAGE_GCS_ACL 与 GCS_PROJECT_ID 配置及 overwrite 默认行为",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确配置 GCS 存储后端的 ACL、项目 ID 与覆盖行为",
+    "domain": "scrapy",
+    "task_family": "feed_export_storage",
+    "method_family": "settings_configuration",
+    "stage": "storage_setup",
+    "applicable_signals": [
+      "导出目标为 Google Cloud Storage",
+      "需要设置 GCS 项目 ID",
+      "需要设置 GCS 访问控制列表"
+    ],
+    "contraindications": [
+      "导出目标为本地文件系统、FTP、S3 或标准输出"
+    ],
+    "intervention_moves": [
+      "通过 FEED_STORAGE_GCS_ACL 设置访问控制列表",
+      "通过 GCS_PROJECT_ID 设置项目 ID",
+      "确认该后端 overwrite 默认值为 True"
+    ],
+    "triggers": [
+      "需要将抓取结果导出到 Google Cloud Storage",
+      "需要为 GCS 导出设置项目 ID 或访问控制"
+    ],
+    "workflow_steps": [
+      "确认导出目标为 Google Cloud Storage",
+      "设置 GCS_PROJECT_ID 指定项目 ID",
+      "设置 FEED_STORAGE_GCS_ACL 指定访问控制列表",
+      "注意 FEEDS 中 overwrite 键默认值为 True"
+    ],
+    "constraints": [
+      "仅适用于 GCS 存储后端配置",
+      "不涉及其他存储后端或序列化格式"
+    ],
+    "cautions": [
+      "overwrite 默认值为 True，可能覆盖已有文件，需确认是否符合预期"
+    ],
+    "output_contract": [
+      "已确认 FEED_STORAGE_GCS_ACL 与 GCS_PROJECT_ID 配置及 overwrite 默认行为"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "gcs",
+      "storage",
+      "settings"
+    ],
+    "support_ids": [
+      "e87b4b95-30ee-5358-9595-85172ddd0875"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "57bb4886-dcba-55a7-88ed-d6601c891d74"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确配置 gcs 存储后端的 acl、项目 id 与覆盖行为|scrapy|feed_export_storage|settings_configuration|storage_setup|gcs 导出存储配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "e74ea385-0b77-5d3d-ae8b-3afedb7a833e",
+    "name": "Scrapy 标准输出 Feed 导出",
+    "description": "使用 stdout 存储后端将抓取到的 item 直接写入 Scrapy 进程的标准输出，适用于无需落盘、由外部管道或日志系统消费结果的场景。",
+    "skill_body": "当需要把 Scrapy feed 直接交给外部进程或日志系统消费、且不需要产生本地或远程文件时，在 FEEDS 设置中使用 stdout 存储后端：URI scheme 为 `stdout`，示例 URI 为 `stdout:`，无需额外外部库。配置后确认 item 输出到进程标准输出。若需要持久化归档、断点续传或按批次延迟交付文件，则不要使用本技能。\n\n## Objective\n\n将 feed 输出定向到标准输出而非文件或远程存储\n## Applicable Signals\n\n- 需要将抓取结果直接交给外部进程或日志系统消费\n- 不希望产生本地或远程文件\n\n## Contraindications\n\n- 需要持久化归档或断点续传\n- 需要按批次延迟交付文件\n\n## Intervention Moves\n\n- 在 FEEDS 设置中选择 stdout 存储后端\n- 使用 URI scheme `stdout`，示例 URI 为 `stdout:`\n- 确认无需额外外部库即可使用\n\n## Workflow Steps\n\n- 确认输出目标是进程标准输出而非文件或远程存储\n- 在 FEEDS 设置中配置 URI scheme 为 `stdout`（示例 URI：`stdout:`）\n- 确认无需安装额外外部库\n- 验证 item 输出到 Scrapy 进程的标准输出\n\n## Constraints\n\n- 仅覆盖 stdout 这一种存储后端，不涉及其他存储后端或延迟交付机制\n\n## Cautions\n\n- 部分存储后端使用延迟文件交付，stdout 不适用于需要延迟交付文件的场景\n\n## Output Contract\n\n- 配置了 stdout: URI 的 FEEDS 设置，item 输出到进程标准输出",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "将 feed 输出定向到标准输出而非文件或远程存储",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "storage_backend_selection",
+    "stage": "export_configuration",
+    "applicable_signals": [
+      "需要将抓取结果直接交给外部进程或日志系统消费",
+      "不希望产生本地或远程文件"
+    ],
+    "contraindications": [
+      "需要持久化归档或断点续传",
+      "需要按批次延迟交付文件"
+    ],
+    "intervention_moves": [
+      "在 FEEDS 设置中选择 stdout 存储后端",
+      "使用 URI scheme `stdout`，示例 URI 为 `stdout:`",
+      "确认无需额外外部库即可使用"
+    ],
+    "triggers": [
+      "需要将抓取结果直接交给外部进程或日志系统消费",
+      "不希望产生本地或远程文件",
+      "需要以 stdout 作为 feed 存储后端"
+    ],
+    "workflow_steps": [
+      "确认输出目标是进程标准输出而非文件或远程存储",
+      "在 FEEDS 设置中配置 URI scheme 为 `stdout`（示例 URI：`stdout:`）",
+      "确认无需安装额外外部库",
+      "验证 item 输出到 Scrapy 进程的标准输出"
+    ],
+    "constraints": [
+      "仅覆盖 stdout 这一种存储后端，不涉及其他存储后端或延迟交付机制"
+    ],
+    "cautions": [
+      "部分存储后端使用延迟文件交付，stdout 不适用于需要延迟交付文件的场景"
+    ],
+    "output_contract": [
+      "配置了 stdout: URI 的 FEEDS 设置，item 输出到进程标准输出"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "stdout",
+      "storage-backend"
+    ],
+    "support_ids": [
+      "b5c3aced-d392-5963-9185-c6a0e67fc1fd"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "d7bcb646-dc78-5c30-8097-a9e10665bbba"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|将 feed 输出定向到标准输出而非文件或远程存储|scrapy|feed_export|storage_backend_selection|export_configuration|scrapy 标准输出 feed 导出"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "9ab33626-5e01-5b69-b6bd-fc79610ce56c",
+    "name": "Scrapy 延迟文件交付处理",
+    "description": "说明部分 Scrapy feed 存储后端采用延迟文件交付的行为，帮助调用方在文件真正可用前不误判导出完成，并据此安排下游等待策略。适用于使用可能延迟交付文件的存储后端、或下游流程依赖导出文件立即可读的场景。",
+    "skill_body": "当使用可能延迟交付文件的存储后端，或下游流程依赖导出文件立即可读时，使用本参考：先确认所选存储后端是否属于延迟文件交付类型，再明确导出完成不等于文件立即可读，据此为下游消费方设定等待或轮询策略，避免过早读取导出文件。\n\n## Objective\n\n理解延迟文件交付语义以避免过早消费导出文件\n## Applicable Signals\n\n- 所选存储后端属于延迟文件交付类型\n- 下游流程在导出后立即读取文件\n\n## Contraindications\n\n- 使用 stdout 等即时输出后端\n\n## Intervention Moves\n\n- 确认存储后端是否采用延迟文件交付\n- 区分导出完成与文件可读两个状态\n- 为下游消费方设定等待或轮询策略\n\n## Workflow Steps\n\n- 识别当前 feed 导出使用的存储后端\n- 判断该后端是否采用延迟文件交付\n- 若采用延迟交付，则明确文件在导出完成后可能尚不可读\n- 为下游流程设定等待或轮询策略，避免过早消费文件\n\n## Constraints\n\n- 本资产为行为说明性知识，不提供具体配置动作\n- 仅在存储后端可能延迟交付文件时适用\n\n## Cautions\n\n- 不要将导出完成误判为文件立即可读\n- stdout 等即时输出后端不适用本参考\n\n## Output Contract\n\n- 对延迟交付行为的正确预期与下游等待策略\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 使用可能延迟交付文件的存储后端，且下游流程依赖导出文件立即可读\n- Therapist/Output: 确认该后端采用延迟文件交付，明确导出完成不等于文件可读，并为下游设定等待或轮询策略\n- Notes: 避免过早消费导出文件",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "理解延迟文件交付语义以避免过早消费导出文件",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "storage_behavior_reference",
+    "stage": "export_configuration",
+    "applicable_signals": [
+      "所选存储后端属于延迟文件交付类型",
+      "下游流程在导出后立即读取文件"
+    ],
+    "contraindications": [
+      "使用 stdout 等即时输出后端"
+    ],
+    "intervention_moves": [
+      "确认存储后端是否采用延迟文件交付",
+      "区分导出完成与文件可读两个状态",
+      "为下游消费方设定等待或轮询策略"
+    ],
+    "triggers": [
+      "使用可能延迟交付文件的存储后端",
+      "下游流程依赖导出文件立即可读"
+    ],
+    "workflow_steps": [
+      "识别当前 feed 导出使用的存储后端",
+      "判断该后端是否采用延迟文件交付",
+      "若采用延迟交付，则明确文件在导出完成后可能尚不可读",
+      "为下游流程设定等待或轮询策略，避免过早消费文件"
+    ],
+    "constraints": [
+      "本资产为行为说明性知识，不提供具体配置动作",
+      "仅在存储后端可能延迟交付文件时适用"
+    ],
+    "cautions": [
+      "不要将导出完成误判为文件立即可读",
+      "stdout 等即时输出后端不适用本参考"
+    ],
+    "output_contract": [
+      "对延迟交付行为的正确预期与下游等待策略"
+    ],
+    "examples": [
+      {
+        "input": "使用可能延迟交付文件的存储后端，且下游流程依赖导出文件立即可读",
+        "output": "确认该后端采用延迟文件交付，明确导出完成不等于文件可读，并为下游设定等待或轮询策略",
+        "notes": "避免过早消费导出文件"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed_export",
+      "storage_behavior",
+      "delayed_delivery"
+    ],
+    "support_ids": [
+      "7535660b-49f7-58ce-b603-8252691a6988"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "c8742ff1-1137-5ba9-a9af-e651aac26b9d"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.6,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|理解延迟文件交付语义以避免过早消费导出文件|scrapy|feed_export|storage_behavior_reference|export_configuration|scrapy 延迟文件交付处理"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "4c8652a9-b1cb-51ec-bc10-717c9860e050",
+    "name": "Feed 导出压缩插件配置",
+    "description": "配置 Scrapy feed 导出时的压缩插件（gzip/lzma/bz2），通过 feed_options 传入对应压缩库参数。当需要压缩导出文件或调整压缩级别/格式时使用。",
+    "skill_body": "根据目标压缩格式选择对应插件，并仅使用该插件接受的 feed_options 参数：gzip 支持 gzip_compresslevel、gzip_mtime、gzip_filename；lzma 支持 lzma_format、lzma_check、lzma_preset、lzma_filters；bz2 支持 bz2_compresslevel。参数语义参考对应 Python 标准库（gzip.GzipFile、lzma.LZMAFile、bz2.BZ2File）。输出选定的压缩插件与合法的 feed_options 参数集合。\n\n## Objective\n\n正确选择并配置 feed 压缩插件及其 feed_options 参数\n## Applicable Signals\n\n- 需要压缩 feed 输出文件\n- 需要调整 gzip/lzma/bz2 压缩参数\n\n## Contraindications\n\n- 不需要压缩导出\n- 使用不支持的压缩库版本（如 pypy 7.3.1 及更早的 lzma_filters）\n\n## Intervention Moves\n\n- 按目标格式选择 gzip/lzma/bz2 压缩插件\n- 仅传入该插件接受的 feed_options 参数\n- 参照对应 Python 标准库确认参数含义\n\n## Workflow Steps\n\n- 确定目标压缩格式（gzip/lzma/bz2）\n- 选择对应压缩插件\n- 从该插件接受的参数列表中选取并配置 feed_options\n- 校验参数集合合法且不含其他插件专属参数\n\n## Constraints\n\n- gzip 仅接受 gzip_compresslevel、gzip_mtime、gzip_filename\n- lzma 仅接受 lzma_format、lzma_check、lzma_preset、lzma_filters\n- bz2 仅接受 bz2_compresslevel\n- lzma_filters 在 pypy 7.3.1 及更早版本不可用\n\n## Cautions\n\n- 不同压缩插件的 feed_options 参数不可混用\n- 参数语义以对应 Python 标准库文档为准\n\n## Output Contract\n\n- 选定压缩插件并给出合法的 feed_options 参数集合",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "正确选择并配置 feed 压缩插件及其 feed_options 参数",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "compression_plugin_config",
+    "stage": "export_configuration",
+    "applicable_signals": [
+      "需要压缩 feed 输出文件",
+      "需要调整 gzip/lzma/bz2 压缩参数"
+    ],
+    "contraindications": [
+      "不需要压缩导出",
+      "使用不支持的压缩库版本（如 pypy 7.3.1 及更早的 lzma_filters）"
+    ],
+    "intervention_moves": [
+      "按目标格式选择 gzip/lzma/bz2 压缩插件",
+      "仅传入该插件接受的 feed_options 参数",
+      "参照对应 Python 标准库确认参数含义"
+    ],
+    "triggers": [
+      "需要压缩 feed 输出文件",
+      "需要调整 gzip/lzma/bz2 压缩参数"
+    ],
+    "workflow_steps": [
+      "确定目标压缩格式（gzip/lzma/bz2）",
+      "选择对应压缩插件",
+      "从该插件接受的参数列表中选取并配置 feed_options",
+      "校验参数集合合法且不含其他插件专属参数"
+    ],
+    "constraints": [
+      "gzip 仅接受 gzip_compresslevel、gzip_mtime、gzip_filename",
+      "lzma 仅接受 lzma_format、lzma_check、lzma_preset、lzma_filters",
+      "bz2 仅接受 bz2_compresslevel",
+      "lzma_filters 在 pypy 7.3.1 及更早版本不可用"
+    ],
+    "cautions": [
+      "不同压缩插件的 feed_options 参数不可混用",
+      "参数语义以对应 Python 标准库文档为准"
+    ],
+    "output_contract": [
+      "选定压缩插件并给出合法的 feed_options 参数集合"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed_export",
+      "compression",
+      "feed_options"
+    ],
+    "support_ids": [
+      "c735803d-de46-566b-9cf3-56064b1bf854"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "3aad7daa-c373-5f26-a7e0-0c331750d701"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|正确选择并配置 feed 压缩插件及其 feed_options 参数|scrapy|feed_export|compression_plugin_config|export_configuration|feed 导出压缩插件配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "a976a601-1adb-5e2e-a590-bed0df024925",
+    "name": "Scrapy Feed 导出配置",
+    "description": "通过 FEEDS 及配套 FEED_* 设置配置 Scrapy 抓取结果的导出目标、序列化格式与存储后端，使 item 按指定格式写入文件、FTP、S3、GCS 或标准输出。适用于需要将抓取结果持久化的场景。",
+    "skill_body": "当需要把 Scrapy 抓取的 item 持久化到文件或远程存储时，使用本技能配置 feed 导出。\n\n执行要点：\n1. 确认导出需求：目标存储（本地文件系统、FTP、S3、GCS、标准输出）、序列化格式（JSON、JSON lines、CSV、XML、Pickle、Marshal）、是否需要延迟文件投递、item 过滤或后处理。\n2. 在设置中配置 FEEDS（必填，默认 {}），为每个导出目标指定 URI 与格式等参数。\n3. 按需补充相关设置：FEED_EXPORT_ENCODING、FEED_EXPORT_FIELDS、FEED_EXPORT_INDENT、FEED_STORE_EMPTY、FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL、FEED_EXPORTERS、FEED_EXPORT_BATCH_ITEM_COUNT、FEED_URI_PARAMS。\n4. 若使用非默认存储后端，确认对应 FEED_STORAGES 已注册；若需自定义序列化，确认 FEED_EXPORTERS 配置正确。\n5. 校验配置：确认导出目标可正常写入，输出格式与字段符合预期。\n\n仅输出配置方案与校验结论，不扩展到与 feed 导出无关的抓取逻辑。\n\n## Objective\n\n正确配置 Scrapy feed 导出，使抓取结果按指定格式写入指定存储。\n## Applicable Signals\n\n- 需要将抓取到的 item 持久化到文件或远程存储\n- 需要选择 JSON/CSV/XML 等导出格式\n- 需要指定导出存储后端（本地文件系统、FTP、S3、GCS、标准输出）\n\n## Contraindications\n\n- 仅需在内存中处理 item 而不落盘\n- 未使用 Scrapy 框架\n\n## Intervention Moves\n\n- 确定导出目标与序列化格式\n- 配置 FEEDS 必填项\n- 按需补充 FEED_* 相关设置\n- 校验导出目标可正常写入\n\n## Workflow Steps\n\n- 确认导出需求：目标存储、序列化格式、是否需要延迟投递、item 过滤或后处理\n- 在设置中配置 FEEDS（必填，默认 {}），为每个导出目标指定 URI 与格式\n- 按需补充 FEED_EXPORT_ENCODING、FEED_EXPORT_FIELDS、FEED_EXPORT_INDENT、FEED_STORE_EMPTY、FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL、FEED_EXPORTERS、FEED_EXPORT_BATCH_ITEM_COUNT、FEED_URI_PARAMS\n- 确认非默认存储后端已在 FEED_STORAGES 注册，自定义序列化已在 FEED_EXPORTERS 配置\n- 校验导出目标可正常写入且输出格式与字段符合预期\n\n## Constraints\n\n- FEEDS 为必填设置，默认值为 {}\n- 导出格式须为受支持的序列化格式之一：JSON、JSON lines、CSV、XML、Pickle、Marshal\n- 存储后端须为受支持类型：本地文件系统、FTP、S3、GCS、标准输出\n\n## Cautions\n\n- 使用非默认存储后端前需确认 FEED_STORAGES 已正确注册\n- 自定义导出格式需通过 FEED_EXPORTERS 配置\n\n## Output Contract\n\n- 一份包含 FEEDS 及必要 FEED_* 设置的可用配置，导出目标可正常写入。",
+    "asset_type": "session_skill",
+    "granularity": "session",
+    "asset_node_id": "workflow_skill",
+    "asset_path": "family_root/macro_skill/workflow_skill",
+    "asset_level": 2,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "parent",
+    "objective": "正确配置 Scrapy feed 导出，使抓取结果按指定格式写入指定存储。",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "settings_configuration",
+    "stage": "output_configuration",
+    "applicable_signals": [
+      "需要将抓取到的 item 持久化到文件或远程存储",
+      "需要选择 JSON/CSV/XML 等导出格式",
+      "需要指定导出存储后端（本地文件系统、FTP、S3、GCS、标准输出）"
+    ],
+    "contraindications": [
+      "仅需在内存中处理 item 而不落盘",
+      "未使用 Scrapy 框架"
+    ],
+    "intervention_moves": [
+      "确定导出目标与序列化格式",
+      "配置 FEEDS 必填项",
+      "按需补充 FEED_* 相关设置",
+      "校验导出目标可正常写入"
+    ],
+    "triggers": [
+      "需要将抓取到的 item 持久化到文件或远程存储",
+      "需要选择 JSON/CSV/XML 等导出格式",
+      "需要配置 FTP、S3、GCS 或标准输出作为导出目标"
+    ],
+    "workflow_steps": [
+      "确认导出需求：目标存储、序列化格式、是否需要延迟投递、item 过滤或后处理",
+      "在设置中配置 FEEDS（必填，默认 {}），为每个导出目标指定 URI 与格式",
+      "按需补充 FEED_EXPORT_ENCODING、FEED_EXPORT_FIELDS、FEED_EXPORT_INDENT、FEED_STORE_EMPTY、FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL、FEED_EXPORTERS、FEED_EXPORT_BATCH_ITEM_COUNT、FEED_URI_PARAMS",
+      "确认非默认存储后端已在 FEED_STORAGES 注册，自定义序列化已在 FEED_EXPORTERS 配置",
+      "校验导出目标可正常写入且输出格式与字段符合预期"
+    ],
+    "constraints": [
+      "FEEDS 为必填设置，默认值为 {}",
+      "导出格式须为受支持的序列化格式之一：JSON、JSON lines、CSV、XML、Pickle、Marshal",
+      "存储后端须为受支持类型：本地文件系统、FTP、S3、GCS、标准输出"
+    ],
+    "cautions": [
+      "使用非默认存储后端前需确认 FEED_STORAGES 已正确注册",
+      "自定义导出格式需通过 FEED_EXPORTERS 配置"
+    ],
+    "output_contract": [
+      "一份包含 FEEDS 及必要 FEED_* 设置的可用配置，导出目标可正常写入。"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "settings",
+      "output"
+    ],
+    "support_ids": [
+      "f38d46aa-13dd-5366-8e5b-146d1a1cb63b"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "d3323eb7-46dd-5245-9a15-f521fb0ad2b5"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.8,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|session_skill|session|workflow_skill|正确配置 scrapy feed 导出，使抓取结果按指定格式写入指定存储。|scrapy|feed_export|settings_configuration|output_configuration|scrapy feed 导出配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "09338dfe-b13c-51b3-9719-bee945b866b4",
+    "name": "Scrapy Feed 导出设置项参考",
+    "description": "提供 Scrapy feed 导出相关 FEED_* 设置项的名称、默认值与用途说明，供配置或排查导出配置时查阅。",
+    "skill_body": "当调用方需要确认某个 FEED_* 设置项的名称、默认值或用途，或排查导出配置项是否正确时，使用本参考资产。\n\n执行方式：\n1. 明确调用方要查询的设置项名称或配置问题。\n2. 从参考清单中定位对应设置项，给出名称、默认值（若已知）与用途说明。\n3. 若清单中未收录该设置项或默认值未知，明确说明“未收录/未知”，不要臆造默认值。\n4. 仅提供单项或清单式说明，不展开端到端配置流程或完整示例。\n\n已知设置项清单（来自源文档）：FEEDS（mandatory，Default: {}）、FEED_EXPORT_ENCODING、FEED_STORE_EMPTY、FEED_EXPORT_FIELDS、FEED_EXPORT_INDENT、FEED_STORAGES、FEED_STORAGE_FTP_ACTIVE、FEED_STORAGE_S3_ACL、FEED_EXPORTERS、FEED_EXPORT_BATCH_ITEM_COUNT。\n\n## Objective\n\n为 feed 导出配置提供准确的设置项参考信息。\n## Applicable Signals\n\n- 调用方询问 FEED_* 设置项名称\n- 调用方询问某设置项默认值\n- 调用方排查导出配置项是否遗漏或写错\n\n## Contraindications\n\n- 需要端到端配置示例而非单项说明\n- 需要执行实际导出流程或修改配置\n\n## Intervention Moves\n\n- 定位设置项并返回名称、默认值与用途\n- 对未收录项明确标注未知，不臆造\n\n## Workflow Steps\n\n- 接收查询的设置项名称或配置问题\n- 在参考清单中定位对应条目\n- 返回名称、默认值（若已知）与用途说明\n- 对未收录或默认值未知项明确标注\n\n## Constraints\n\n- 仅提供查阅型参考信息，不执行配置流程\n- 默认值未知时不得编造\n- FEEDS 为必填设置项\n\n## Cautions\n\n- 源文档仅明确给出 FEEDS 的默认值 {}，其余设置项默认值未在摘录中提供，应标注未知\n\n## Output Contract\n\n- 可查证的设置项清单及其含义，包含设置项名称、默认值（若已知）与用途说明。\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: FEEDS 的默认值是什么？\n- Therapist/Output: FEEDS 为必填设置项，默认值为 {}。\n- Notes: 源文档明确给出该默认值\n\n### Example 2\n\n- Client/Input: FEED_EXPORT_FIELDS 的默认值是多少？\n- Therapist/Output: FEED_EXPORT_FIELDS 属于 feed 导出设置项，但摘录中未提供其默认值，需查阅完整文档确认。\n- Notes: 避免臆造默认值",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为 feed 导出配置提供准确的设置项参考信息。",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "settings_reference",
+    "stage": "reference_lookup",
+    "applicable_signals": [
+      "调用方询问 FEED_* 设置项名称",
+      "调用方询问某设置项默认值",
+      "调用方排查导出配置项是否遗漏或写错"
+    ],
+    "contraindications": [
+      "需要端到端配置示例而非单项说明",
+      "需要执行实际导出流程或修改配置"
+    ],
+    "intervention_moves": [
+      "定位设置项并返回名称、默认值与用途",
+      "对未收录项明确标注未知，不臆造"
+    ],
+    "triggers": [
+      "需要确认某个 FEED_* 设置项的名称或默认值",
+      "排查导出配置项是否正确"
+    ],
+    "workflow_steps": [
+      "接收查询的设置项名称或配置问题",
+      "在参考清单中定位对应条目",
+      "返回名称、默认值（若已知）与用途说明",
+      "对未收录或默认值未知项明确标注"
+    ],
+    "constraints": [
+      "仅提供查阅型参考信息，不执行配置流程",
+      "默认值未知时不得编造",
+      "FEEDS 为必填设置项"
+    ],
+    "cautions": [
+      "源文档仅明确给出 FEEDS 的默认值 {}，其余设置项默认值未在摘录中提供，应标注未知"
+    ],
+    "output_contract": [
+      "可查证的设置项清单及其含义，包含设置项名称、默认值（若已知）与用途说明。"
+    ],
+    "examples": [
+      {
+        "input": "FEEDS 的默认值是什么？",
+        "output": "FEEDS 为必填设置项，默认值为 {}。",
+        "notes": "源文档明确给出该默认值"
+      },
+      {
+        "input": "FEED_EXPORT_FIELDS 的默认值是多少？",
+        "output": "FEED_EXPORT_FIELDS 属于 feed 导出设置项，但摘录中未提供其默认值，需查阅完整文档确认。",
+        "notes": "避免臆造默认值"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed_export",
+      "settings",
+      "reference"
+    ],
+    "support_ids": [
+      "b876ec01-5934-5bc8-919e-ca9c9e00f55c"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "c94594e0-fe33-5b23-ba81-355a6a597c00"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.7,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|为 feed 导出配置提供准确的设置项参考信息。|scrapy|feed_export|settings_reference|reference_lookup|scrapy feed 导出设置项参考"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "640f78bd-5c5c-5f29-87ca-72224b185e5f",
+    "name": "Feed 导出配置解析与回退映射",
+    "description": "解析单个 Scrapy feed 定义中的配置键，结合对应的全局设置回退值，确定该 feed 的完整导出配置（格式、编码、字段、缩进、批处理、过滤、覆盖、后处理等），并标明每个键的取值来源。在配置或校验 Scrapy feed 导出时使用。",
+    "skill_body": "给定一个 feed 定义（键值对）及可用的全局设置，逐键解析该 feed 的导出配置：\n1. 先处理必填键 `format`（无回退值，缺失即视为配置无效）。\n2. 对其余键按回退映射取值：`batch_item_count`→`FEED_EXPORT_BATCH_ITEM_COUNT`，`encoding`→`FEED_EXPORT_ENCODING`，`fields`→`FEED_EXPORT_FIELDS`，`indent`→`FEED_EXPORT_INDENT`，`store_empty`→`FEED_STORE_EMPTY`，`uri_params`→`FEED_URI_PARAMS`。\n3. 处理无全局回退但可选的键：`item_classes`（未定义或为空则导出全部 item）、`item_filter`（默认使用 `ItemFilter`）、`item_export_kwargs`（传给对应 item exporter 类的关键字参数字典）、`postprocessing`（按列表顺序应用插件）。\n4. 处理 `overwrite`：默认值依赖存储后端——本地文件系统为 `False`，FTP 为 `True`（部分 FTP 服务器可能不支持 APPE 追加），S3 为 `True`（不支持追加），GCS 为 `True`（不支持追加），标准输出为 `False`（不支持覆盖）。\n5. 输出每个键的最终取值及其来源（显式提供 / 回退设置 / 后端默认 / 内置默认）。\n\n## Objective\n\n为每个 feed 定义解析出完整且正确的导出配置，并明确哪些键必填、哪些回退到全局设置\n## Applicable Signals\n\n- feed 定义中缺少某键，需判断是否有全局回退\n- 导出格式、编码、字段、缩进或覆盖行为与预期不符\n- 需要确认 `format` 是否必填\n- 需要确认 `overwrite` 在不同存储后端下的默认行为\n\n## Contraindications\n\n- 需要实现自定义 exporter 或 storage 后端的具体代码\n- 与 feed 导出配置无关的爬虫抓取逻辑\n\n## Intervention Moves\n\n- 校验 `format` 是否显式提供（必填，无回退）\n- 按回退映射将可选键映射到对应全局设置\n- 对无回退的可选键应用内置默认（如 `item_filter` 默认 `ItemFilter`）\n- 按存储后端确定 `overwrite` 默认值\n- 标注每个键的取值来源\n\n## Workflow Steps\n\n- 读取 feed 定义中的键值对\n- 检查 `format` 是否存在，缺失则标记配置无效\n- 对 `batch_item_count`、`encoding`、`fields`、`indent`、`store_empty`、`uri_params` 应用对应全局设置回退\n- 对 `item_classes`、`item_filter`、`item_export_kwargs`、`postprocessing` 应用内置默认或保留显式值\n- 根据存储后端确定 `overwrite` 默认值\n- 汇总输出解析后的配置映射及每个键的取值来源\n\n## Constraints\n\n- `format` 为必填键，无回退值\n- `postprocessing` 插件按列表顺序应用\n- `item_classes` 未定义或为空时导出全部 item\n- `overwrite` 默认值依赖存储后端，不可统一假设\n\n## Cautions\n\n- 部分 FTP 服务器可能不支持 APPE 追加命令\n- S3、GCS 与标准输出不支持追加，标准输出也不支持覆盖\n\n## Output Contract\n\n- 一份按 feed 解析后的配置映射，标明每个键的取值来源（显式提供或回退设置）\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: feed 定义仅提供 `format: json`，未提供 `encoding`、`overwrite`，存储后端为本地文件系统\n- Therapist/Output: `format`=json（显式提供）；`encoding`=回退 `FEED_EXPORT_ENCODING`；`overwrite`=False（本地文件系统默认）；其余键按回退或内置默认解析\n- Notes: `format` 必填，其余键按回退映射处理",
+    "asset_type": "knowledge_reference",
+    "granularity": "session",
+    "asset_node_id": "knowledge_reference_node",
+    "asset_path": "family_root/knowledge_reference_node",
+    "asset_level": 1,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为每个 feed 定义解析出完整且正确的导出配置，并明确哪些键必填、哪些回退到全局设置",
+    "domain": "Scrapy 数据导出",
+    "task_family": "feed 配置解析",
+    "method_family": "配置键与设置回退映射",
+    "stage": "配置阶段",
+    "applicable_signals": [
+      "feed 定义中缺少某键，需判断是否有全局回退",
+      "导出格式、编码、字段、缩进或覆盖行为与预期不符",
+      "需要确认 `format` 是否必填",
+      "需要确认 `overwrite` 在不同存储后端下的默认行为"
+    ],
+    "contraindications": [
+      "需要实现自定义 exporter 或 storage 后端的具体代码",
+      "与 feed 导出配置无关的爬虫抓取逻辑"
+    ],
+    "intervention_moves": [
+      "校验 `format` 是否显式提供（必填，无回退）",
+      "按回退映射将可选键映射到对应全局设置",
+      "对无回退的可选键应用内置默认（如 `item_filter` 默认 `ItemFilter`）",
+      "按存储后端确定 `overwrite` 默认值",
+      "标注每个键的取值来源"
+    ],
+    "triggers": [
+      "需要确定某个 feed 定义中哪些键必填、哪些可回退到全局设置",
+      "排查 feed 导出格式、编码、字段或覆盖行为不符合预期",
+      "配置或校验 Scrapy feed 导出"
+    ],
+    "workflow_steps": [
+      "读取 feed 定义中的键值对",
+      "检查 `format` 是否存在，缺失则标记配置无效",
+      "对 `batch_item_count`、`encoding`、`fields`、`indent`、`store_empty`、`uri_params` 应用对应全局设置回退",
+      "对 `item_classes`、`item_filter`、`item_export_kwargs`、`postprocessing` 应用内置默认或保留显式值",
+      "根据存储后端确定 `overwrite` 默认值",
+      "汇总输出解析后的配置映射及每个键的取值来源"
+    ],
+    "constraints": [
+      "`format` 为必填键，无回退值",
+      "`postprocessing` 插件按列表顺序应用",
+      "`item_classes` 未定义或为空时导出全部 item",
+      "`overwrite` 默认值依赖存储后端，不可统一假设"
+    ],
+    "cautions": [
+      "部分 FTP 服务器可能不支持 APPE 追加命令",
+      "S3、GCS 与标准输出不支持追加，标准输出也不支持覆盖"
+    ],
+    "output_contract": [
+      "一份按 feed 解析后的配置映射，标明每个键的取值来源（显式提供或回退设置）"
+    ],
+    "examples": [
+      {
+        "input": "feed 定义仅提供 `format: json`，未提供 `encoding`、`overwrite`，存储后端为本地文件系统",
+        "output": "`format`=json（显式提供）；`encoding`=回退 `FEED_EXPORT_ENCODING`；`overwrite`=False（本地文件系统默认）；其余键按回退或内置默认解析",
+        "notes": "`format` 必填，其余键按回退映射处理"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed-exports",
+      "配置解析",
+      "设置回退",
+      "知识参考"
+    ],
+    "support_ids": [
+      "a03f438a-a8c8-5864-8c3c-868705cf72a2"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "c36ad7a1-fd7b-5d3b-aac2-b6f354e280a5"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|knowledge_reference|session|knowledge_reference_node|为每个 feed 定义解析出完整且正确的导出配置，并明确哪些键必填、哪些回退到全局设置|scrapy 数据导出|feed 配置解析|配置键与设置回退映射|配置阶段|feed 导出配置解析与回退映射"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "b40163f1-a4bf-540e-8717-d8ff1a88a428",
+    "name": "多文件 Feed 输出 URI 占位符配置",
+    "description": "在配置 Scrapy 多文件 Feed 导出时，使用 batch_time 或 batch_id 占位符生成不同输出文件名，并可用 printf 风格格式化控制编号位数。适用于一次抓取需要生成多个输出文件、或需要按批次区分输出文件名的场景。",
+    "skill_body": "当需要为多文件 Feed 导出配置输出 URI 时：1) 确认本次抓取会生成多个输出文件；2) 在 feed URI 中至少加入一个占位符：%(batch_time)s（创建 feed 时的时间戳）或 %(batch_id)d（从 1 开始的批次序号）；3) 如需固定编号位数，使用 printf 风格格式化，例如 %(batch_id)05d 将 3 变为 00003；4) 校验最终 URI 含合法占位符且能生成唯一、可预测的文件名。\n\n## Objective\n\n为多文件 Feed 导出生成唯一且可预测的输出文件名\n## Applicable Signals\n\n- 需要一次抓取生成多个输出文件\n- 需要按批次区分输出文件名\n\n## Contraindications\n\n- 仅输出单个文件且无需批次区分\n\n## Intervention Moves\n\n- 在 feed URI 中加入 %(batch_time)s 占位符以使用创建时间戳\n- 在 feed URI 中加入 %(batch_id)d 占位符以使用从 1 开始的批次序号\n- 使用 printf 风格格式化控制编号位数，如 %(batch_id)05d\n\n## Workflow Steps\n\n- 确认本次抓取会生成多个输出文件\n- 在 feed URI 中至少加入一个占位符：%(batch_time)s 或 %(batch_id)d\n- 如需固定编号位数，使用 printf 风格格式化（如 %(batch_id)05d）\n- 校验最终 URI 含合法占位符且能生成唯一、可预测的文件名\n\n## Constraints\n\n- 生成多个输出文件时，feed URI 必须至少包含一个占位符\n- 占位符仅限 %(batch_time)s 或 %(batch_id)d\n- 编号格式化须使用 printf 风格字符串格式化\n\n## Cautions\n\n- batch_id 为从 1 开始的序号，非从 0 开始\n- batch_time 为创建 feed 时的时间戳，格式含日期与时间\n\n## Output Contract\n\n- 包含 batch_time 或 batch_id 占位符的合法 Feed URI 配置\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要按批次生成多个输出文件，文件名需 5 位编号\n- Therapist/Output: feeds/items-%(batch_id)05d.json\n- Notes: 3 变为 00003，123 变为 00123\n\n### Example 2\n\n- Client/Input: 需要按创建时间区分输出文件\n- Therapist/Output: feeds/items-%(batch_time)s.json\n- Notes: batch_time 替换为创建 feed 时的时间戳",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "为多文件 Feed 导出生成唯一且可预测的输出文件名",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "uri_placeholder_config",
+    "stage": "configuration",
+    "applicable_signals": [
+      "需要一次抓取生成多个输出文件",
+      "需要按批次区分输出文件名"
+    ],
+    "contraindications": [
+      "仅输出单个文件且无需批次区分"
+    ],
+    "intervention_moves": [
+      "在 feed URI 中加入 %(batch_time)s 占位符以使用创建时间戳",
+      "在 feed URI 中加入 %(batch_id)d 占位符以使用从 1 开始的批次序号",
+      "使用 printf 风格格式化控制编号位数，如 %(batch_id)05d"
+    ],
+    "triggers": [
+      "需要一次抓取生成多个输出文件",
+      "需要按批次区分输出文件名",
+      "配置多文件 Feed 导出 URI"
+    ],
+    "workflow_steps": [
+      "确认本次抓取会生成多个输出文件",
+      "在 feed URI 中至少加入一个占位符：%(batch_time)s 或 %(batch_id)d",
+      "如需固定编号位数，使用 printf 风格格式化（如 %(batch_id)05d）",
+      "校验最终 URI 含合法占位符且能生成唯一、可预测的文件名"
+    ],
+    "constraints": [
+      "生成多个输出文件时，feed URI 必须至少包含一个占位符",
+      "占位符仅限 %(batch_time)s 或 %(batch_id)d",
+      "编号格式化须使用 printf 风格字符串格式化"
+    ],
+    "cautions": [
+      "batch_id 为从 1 开始的序号，非从 0 开始",
+      "batch_time 为创建 feed 时的时间戳，格式含日期与时间"
+    ],
+    "output_contract": [
+      "包含 batch_time 或 batch_id 占位符的合法 Feed URI 配置"
+    ],
+    "examples": [
+      {
+        "input": "需要按批次生成多个输出文件，文件名需 5 位编号",
+        "output": "feeds/items-%(batch_id)05d.json",
+        "notes": "3 变为 00003，123 变为 00123"
+      },
+      {
+        "input": "需要按创建时间区分输出文件",
+        "output": "feeds/items-%(batch_time)s.json",
+        "notes": "batch_time 替换为创建 feed 时的时间戳"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed-export",
+      "uri",
+      "batch",
+      "configuration"
+    ],
+    "support_ids": [
+      "9d1ba028-f817-5c65-85b3-c27031cefe4c"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "aad37c37-f5ae-5392-959a-f163f127930e"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|为多文件 feed 导出生成唯一且可预测的输出文件名|scrapy|feed_export|uri_placeholder_config|configuration|多文件 feed 输出 uri 占位符配置"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "5af017a2-e32a-5c72-927f-23bd74d3460c",
+    "name": "Feed URI 参数生成规则",
+    "description": "实现 FEED_URI_PARAMS 回调，基于 batch_id、batch_time、time 与 spider 生成用于 feed 存储 URI 的参数字典，适用于需要按批次或时间动态构造导出路径的场景。",
+    "skill_body": "当需要按批次或时间动态生成 feed 导出文件路径时，实现 FEED_URI_PARAMS 回调函数。函数接收 params 字典（含 batch_id、batch_time、time 等默认键值对）与 spider（feed 条目的来源 spider），返回一个新的参数字典用于构造存储 URI。不要就地修改传入的 params，该做法已废弃。若 FEED_EXPORT_BATCH_ITEM_COUNT 为 0，batch_id 恒为 1；batch_time 为 ISO 格式的 UTC 日期时间（冒号替换为 -）；time 为 batch_time 且微秒置 0。\n\n## Objective\n\n生成 feed 存储 URI 所需的参数字典\n## Applicable Signals\n\n- 需要按批次或时间动态生成导出文件路径\n- 配置 FEED_URI_PARAMS 回调\n\n## Contraindications\n\n- 无需动态路径参数时\n- 仅使用静态 FEED_URI 时\n\n## Intervention Moves\n\n- 接收 params 字典与 spider 参数\n- 基于 batch_id、batch_time、time 等键构造新参数字典\n- 返回新字典而非就地修改 params\n\n## Workflow Steps\n\n- 确认 FEED_URI_PARAMS 已配置为回调函数\n- 在回调中读取 params 中的 batch_id、batch_time、time 等键值\n- 结合 spider 信息构造新的参数字典\n- 返回新字典供 feed 存储 URI 使用\n\n## Constraints\n\n- 不得就地修改传入的 params，该做法已废弃\n- FEED_EXPORT_BATCH_ITEM_COUNT 为 0 时 batch_id 恒为 1\n- batch_time 为 ISO 格式 UTC 日期时间，冒号替换为 -\n- time 为 batch_time 且微秒置 0\n\n## Cautions\n\n- 返回新字典而非修改原字典，避免依赖废弃行为\n\n## Output Contract\n\n- 返回包含 batch_id、batch_time、time 等键的新参数字典",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "生成 feed 存储 URI 所需的参数字典",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "uri_param_generation",
+    "stage": "export_configuration",
+    "applicable_signals": [
+      "需要按批次或时间动态生成导出文件路径",
+      "配置 FEED_URI_PARAMS 回调"
+    ],
+    "contraindications": [
+      "无需动态路径参数时",
+      "仅使用静态 FEED_URI 时"
+    ],
+    "intervention_moves": [
+      "接收 params 字典与 spider 参数",
+      "基于 batch_id、batch_time、time 等键构造新参数字典",
+      "返回新字典而非就地修改 params"
+    ],
+    "triggers": [
+      "需要按批次或时间动态生成导出文件路径",
+      "配置 FEED_URI_PARAMS 回调"
+    ],
+    "workflow_steps": [
+      "确认 FEED_URI_PARAMS 已配置为回调函数",
+      "在回调中读取 params 中的 batch_id、batch_time、time 等键值",
+      "结合 spider 信息构造新的参数字典",
+      "返回新字典供 feed 存储 URI 使用"
+    ],
+    "constraints": [
+      "不得就地修改传入的 params，该做法已废弃",
+      "FEED_EXPORT_BATCH_ITEM_COUNT 为 0 时 batch_id 恒为 1",
+      "batch_time 为 ISO 格式 UTC 日期时间，冒号替换为 -",
+      "time 为 batch_time 且微秒置 0"
+    ],
+    "cautions": [
+      "返回新字典而非修改原字典，避免依赖废弃行为"
+    ],
+    "output_contract": [
+      "返回包含 batch_id、batch_time、time 等键的新参数字典"
+    ],
+    "examples": [],
+    "tags": [
+      "scrapy",
+      "feed_export",
+      "uri_param_generation",
+      "export_configuration"
+    ],
+    "support_ids": [
+      "c5a65268-c334-50b8-aac0-7320d098f4bc"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "d98ea82d-1bff-5d47-baa6-703f2e89f5f7"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.75,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|生成 feed 存储 uri 所需的参数字典|scrapy|feed_export|uri_param_generation|export_configuration|feed uri 参数生成规则"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  },
+  {
+    "skill_id": "61ebdf28-4799-5880-b611-e95fd0422753",
+    "name": "Feed URI 动态参数注入",
+    "description": "通过自定义 uri_params 函数向 feed URI 注入运行时变量（如 spider 名称），并在 settings 中配置 FEED_URI_PARAMS 后于 -o 输出路径使用占位符，从而让导出文件名按运行上下文区分。",
+    "skill_body": "当需要让 feed 导出路径携带运行时动态参数时，按以下步骤执行：\n1. 在项目中定义一个可导入的函数，签名为 uri_params(params, spider)，返回合并了额外键的字典，例如返回 {**params, \"spider_name\": spider.name}。\n2. 在 settings 中将 FEED_URI_PARAMS 指向该函数的导入路径字符串（如 \"myproject.utils.uri_params\"）。\n3. 在 -o 输出路径中使用对应占位符（如 \"%(spider_name)s.jsonl\"）。\n完成后确认占位符被替换为实际运行时值。\n\n## Objective\n\n让 feed 导出路径携带运行时动态参数\n## Applicable Signals\n\n- 导出路径需要随 spider 名称或其他运行时变量变化\n- 多个爬虫输出到同一目录存在文件名冲突风险\n\n## Contraindications\n\n- 导出路径无需动态变化\n- 无法在项目中定义可导入的 Python 函数\n\n## Intervention Moves\n\n- 定义 uri_params(params, spider) 函数并返回合并后的参数字典\n- 在 settings 中设置 FEED_URI_PARAMS 为函数导入路径\n- 在 -o 输出路径中使用 %(变量名)s 占位符\n\n## Workflow Steps\n\n- 在项目模块中定义 uri_params(params, spider) 函数，返回 {**params, \"spider_name\": spider.name} 形式的字典\n- 在 settings 中将 FEED_URI_PARAMS 指向该函数的导入路径字符串\n- 在 scrapy crawl 的 -o 参数中使用 %(spider_name)s 等占位符\n\n## Constraints\n\n- uri_params 函数必须可被导入，FEED_URI_PARAMS 使用导入路径字符串\n- 占位符名称必须与函数返回字典中的键一致\n\n## Cautions\n\n- 占位符与函数返回键不一致会导致替换失败或路径异常\n\n## Output Contract\n\n- settings 中 FEED_URI_PARAMS 指向有效函数，且 -o 路径中的占位符被正确替换为实际值\n\n## Example Therapist Responses\n\n### Example 1\n\n- Client/Input: 需要按 spider 名称区分导出文件\n- Therapist/Output: 定义 uri_params 返回 {**params, \"spider_name\": spider.name}，设置 FEED_URI_PARAMS = \"myproject.utils.uri_params\"，使用 -o \"%(spider_name)s.jsonl\"\n- Notes: 三步配置：函数、settings、占位符",
+    "asset_type": "micro_skill",
+    "granularity": "micro",
+    "asset_node_id": "micro_skill_node",
+    "asset_path": "family_root/macro_skill/workflow_skill/micro_skill_node",
+    "asset_level": 3,
+    "parent_skill_id": "",
+    "parent_candidate_ids": [],
+    "child_skill_ids": [],
+    "hierarchy_confidence": 0.0,
+    "hierarchy_status": "unresolved",
+    "visible_role": "leaf",
+    "objective": "让 feed 导出路径携带运行时动态参数",
+    "domain": "scrapy",
+    "task_family": "feed_export",
+    "method_family": "uri_param_injection",
+    "stage": "export_configuration",
+    "applicable_signals": [
+      "导出路径需要随 spider 名称或其他运行时变量变化",
+      "多个爬虫输出到同一目录存在文件名冲突风险"
+    ],
+    "contraindications": [
+      "导出路径无需动态变化",
+      "无法在项目中定义可导入的 Python 函数"
+    ],
+    "intervention_moves": [
+      "定义 uri_params(params, spider) 函数并返回合并后的参数字典",
+      "在 settings 中设置 FEED_URI_PARAMS 为函数导入路径",
+      "在 -o 输出路径中使用 %(变量名)s 占位符"
+    ],
+    "triggers": [
+      "需要按 spider 名称或其他运行时变量区分导出文件名",
+      "多个爬虫共用同一输出目录需避免文件覆盖"
+    ],
+    "workflow_steps": [
+      "在项目模块中定义 uri_params(params, spider) 函数，返回 {**params, \"spider_name\": spider.name} 形式的字典",
+      "在 settings 中将 FEED_URI_PARAMS 指向该函数的导入路径字符串",
+      "在 scrapy crawl 的 -o 参数中使用 %(spider_name)s 等占位符"
+    ],
+    "constraints": [
+      "uri_params 函数必须可被导入，FEED_URI_PARAMS 使用导入路径字符串",
+      "占位符名称必须与函数返回字典中的键一致"
+    ],
+    "cautions": [
+      "占位符与函数返回键不一致会导致替换失败或路径异常"
+    ],
+    "output_contract": [
+      "settings 中 FEED_URI_PARAMS 指向有效函数，且 -o 路径中的占位符被正确替换为实际值"
+    ],
+    "examples": [
+      {
+        "input": "需要按 spider 名称区分导出文件",
+        "output": "定义 uri_params 返回 {**params, \"spider_name\": spider.name}，设置 FEED_URI_PARAMS = \"myproject.utils.uri_params\"，使用 -o \"%(spider_name)s.jsonl\"",
+        "notes": "三步配置：函数、settings、占位符"
+      }
+    ],
+    "tags": [
+      "scrapy",
+      "feed_export",
+      "uri_param_injection",
+      "export_configuration"
+    ],
+    "support_ids": [
+      "924c3b43-083b-59d2-8d74-950dc3abf87c"
+    ],
+    "metadata": {
+      "risk_class": "low",
+      "source_draft_ids": [
+        "ec02f9a1-bd48-57ed-94f8-895a342126bf"
+      ],
+      "support_summary": {
+        "support": 1,
+        "constraint": 0,
+        "conflict": 0,
+        "case_variant": 0
+      },
+      "files": {},
+      "resources": {},
+      "confidence": 0.85,
+      "domain_type": "scrapy",
+      "taxonomy_id": "scrapy",
+      "family_name": "Scrapy 框架规则",
+      "family_id": "scrapy-framework",
+      "profile_id": "scrapy::scrapy_框架规则",
+      "domain_root_name": "",
+      "domain_root_id": "",
+      "taxonomy_axis": "",
+      "family_bucket_label": "",
+      "visible_levels": {},
+      "identity_key": "scrapy|scrapy::scrapy_框架规则|scrapy-framework|micro_skill|micro|micro_skill_node|让 feed 导出路径携带运行时动态参数|scrapy|feed_export|uri_param_injection|export_configuration|feed uri 动态参数注入"
+    },
+    "version": "0.1.0",
+    "status": "active"
+  }
+]
