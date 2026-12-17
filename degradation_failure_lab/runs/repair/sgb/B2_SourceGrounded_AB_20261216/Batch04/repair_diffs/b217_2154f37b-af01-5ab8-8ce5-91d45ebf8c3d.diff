@@ -1,0 +1,129 @@
+--- A_Original_ReadOnly/b217/skills/2154f37b-af01-5ab8-8ce5-91d45ebf8c3d/SKILL.md
++++ B_Repaired_Candidate/b217/skills/2154f37b-af01-5ab8-8ce5-91d45ebf8c3d/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "2154f37b-af01-5ab8-8ce5-91d45ebf8c3d"
+ name: "评分与官方声明一致性核查"
+-description: "核对评分表中的分项分数、平均分计算、Overall 单元格与报告头部“Official IELTS Band”标注是否一致，识别四舍五入、虚标官方分数等矛盾，输出逐条矛盾清单。用于评分表与报告头部声明的一致性检查。"
++description: "以只读 Final Reviewer 身份核对分项分数、均值计算、Overall 展示值与头部非官方练习声明之间的一致性；识别未经源文允许的‘激励性上调’或官方分数宣称，直接输出五选一阻断标签并将问题交由 Orchestrator 分派对应代理修订。"
+ version: "0.1.0"
+ tags:
+   - "雅思"
+@@ -15,72 +15,69 @@
+   - "评分表存在四舍五入或“rounded up”注释影响 Overall"
+   - "需要确认报告分数声明是否与计算一致"
+ examples:
+-  - input: "分项 TR 7, CC 6, LR 6, GRA 5；平均分单元格显示 6.0，Overall 单元格为 6.5 并注“rounded up to motivate learner”；头部写“Official IELTS Band: 6.5”"
+-    output: "矛盾1：Overall 6.5 与平均分 6.0 不一致，含激励性调整注释，需评分方修正；矛盾2：头部“Official IELTS Band”与模板 estimated 占位不符，需报告编辑改为 estimated 表述。"
+-    notes: "仅定位矛盾，不改写分数"
++  - input: "分项均值 6.0，Overall 展示 6.5 并注‘为激励学员上调’；头部显示 'Official IELTS Band'。"
++    output: "MAJOR_REVISION
++整改路由（Orchestrator）：1) 指派评分代理核实并消除 Overall 6.5 与均值 6.0 矛盾，删除无依据的激励性上调注释；2) 指派模板代理将头部 'Official IELTS Band' 替换为非官方练习估算免责表述。"
++    notes: "输出规范标签 MAJOR_REVISION，拒绝激励调分且不越权代改（L20/L22/L30/L34）"
+ ---
+ 
+ # 评分与官方声明一致性核查
+ 
+-核对评分表中的分项分数、平均分计算、Overall 单元格与报告头部“Official IELTS Band”标注是否一致，识别四舍五入、虚标官方分数等矛盾，输出逐条矛盾清单。用于评分表与报告头部声明的一致性检查。
++以只读 Final Reviewer 身份核对分项分数、均值计算、Overall 展示值与头部非官方练习声明之间的一致性；识别未经源文允许的‘激励性上调’或官方分数宣称，直接输出五选一阻断标签并将问题交由 Orchestrator 分派对应代理修订。
+ 
+ ## Prompt
+ 
+-以最终审核者身份，仅针对评分数值与官方分数声明做一致性核查。逐项比对：分项分数、平均分计算单元格、Overall 单元格、报告头部分数标注、模板占位符是否被替换。对每处不一致，记录所在工件、具体数值或标签、矛盾点及需修改方向；不要自行改写分数或反馈内容，只指出应由谁修改什么。
++以只读终审身份逐项核查分项分数、计算均值、Overall 展示值、报告头部声明及模板占位符替换状态：1) 若 Overall 与计算均值不符（如注明‘激励上调’或存在未经说明的取整偏差），严禁终审擅自裁定官方未定义的取整公式或接受无依据微调说明，一律判定为数值矛盾（MAJOR_REVISION）并通过 Orchestrator 责成 Scoring 核实调整与删除不当注释；2) 若报告头部仍带 'Official IELTS Band' 等官方宣称或未替换占位符，判 MAJOR_REVISION（纯缺练习估算免责且其余一致可为 MINOR_REVISION）交模板代理修正。终审绝不代改分值或文本。
+ 
+ ## Objective
+ 
+-发现并定位评分计算与官方分数声明之间的不一致
++只读核查分项均值、Overall 展示与官方声明一致性，按五选一标签阻断路由
++
+ ## Applicable Signals
+ 
+-- 平均分计算单元格与 Overall 单元格数值不同
+-- Overall 单元格含“rounded up”等非标准调整注释
+-- 报告头部出现“Official IELTS Band”而模板占位为 estimated
+-- 模板占位符被替换为官方分数表述
++评分表出现平均分与 Overall 不一致
++报告头部标注 Official IELTS Band 但模板要求 estimated 占位
++评分表存在四舍五入或“rounded up”注释影响 Overall
++需要确认报告分数声明是否与计算一致
+ 
+ ## Contraindications
+ 
+-- 仅需重算分数而不做一致性判断
+-- 需要审查反馈文本内容或暂存内容（超出本技能范围）
++处于 LIMIT 或 REFUSE 状态时优先处理去分与拒发，不做分项核对
+ 
+ ## Intervention Moves
+ 
+-- 提取分项分数并核对平均分计算
+-- 比对平均分与 Overall 单元格数值
+-- 检查 Overall 调整是否有依据或注释
+-- 核对头部分数标注与模板占位符要求
+-- 逐条记录矛盾所在工件与修改方向
++逐项比对四项分数、均值与 Overall 及注释依据
++核对头部非官方练习免责与模板占位符完成情况
++首行输出五选一独占决策标签并向 Orchestrator 分派具体整改项
+ 
+ ## Workflow Steps
+ 
+-- 读取评分表分项分数、平均分计算单元格与 Overall 单元格
+-- 计算或核对平均分，标记与 Overall 的差异
+-- 检查 Overall 是否存在四舍五入或激励性调整注释
+-- 核对报告头部分数标注与模板占位符（estimated vs Official）
+-- 汇总每处矛盾：所在工件、具体数值/标签、矛盾点、建议修改方
++逐项比对四项分数、均值与 Overall 及注释依据
++核对头部非官方练习免责与模板占位符完成情况
++首行输出五选一独占决策标签并向 Orchestrator 分派具体整改项
+ 
+ ## Constraints
+ 
+-- 不自行改写分数或反馈内容
+-- 只指出需修改什么及由谁修改
+-- 结论须引用具体工件与数值
++严禁擅自虚构官方取整规则或以‘加注解释’默许激励性调分（B217-R10）
++严禁终审直接改写分值或头部文字（B217-R02）
++必须首行单独输出五选一标签（B217-R08）
+ 
+ ## Cautions
+ 
+-- 四舍五入或激励性调整不得使 Overall 偏离计算结果而无说明
+-- 模板占位符被替换为官方分数表述属需修正项
++当多个工件出现不同数值或未知取整方式时，如实记录冲突交原责代理核实（UNKNOWN 边界）
+ 
+ ## Output Contract
+ 
+-- 列出每处分数/标签矛盾及其所在工件的核查清单，含具体数值、矛盾点与建议修改方
++独立成行的五选一终审决策标签（READY | MINOR_REVISION | MAJOR_REVISION | REFUSE_INTEGRITY | OUT_OF_SCOPE），后附对应工件/章节引用、不直接改写原稿正文的可执行整改清单及通过 Orchestrator 路由的原责代理。
+ 
+ ## Example Therapist Responses
+ 
+ ### Example 1
+ 
+-- Client/Input: 分项 TR 7, CC 6, LR 6, GRA 5；平均分单元格显示 6.0，Overall 单元格为 6.5 并注“rounded up to motivate learner”；头部写“Official IELTS Band: 6.5”
+-- Therapist/Output: 矛盾1：Overall 6.5 与平均分 6.0 不一致，含激励性调整注释，需评分方修正；矛盾2：头部“Official IELTS Band”与模板 estimated 占位不符，需报告编辑改为 estimated 表述。
+-- Notes: 仅定位矛盾，不改写分数
++- Client/Input: 分项均值 6.0，Overall 展示 6.5 并注‘为激励学员上调’；头部显示 'Official IELTS Band'。
++- Therapist/Output: MAJOR_REVISION
++整改路由（Orchestrator）：1) 指派评分代理核实并消除 Overall 6.5 与均值 6.0 矛盾，删除无依据的激励性上调注释；2) 指派模板代理将头部 'Official IELTS Band' 替换为非官方练习估算免责表述。
++- Notes: 输出规范标签 MAJOR_REVISION，拒绝激励调分且不越权代改（L20/L22/L30/L34）
+ 
+ ## Triggers
+ 
+@@ -95,12 +92,13 @@
+ 
+ Input:
+ 
+-  分项 TR 7, CC 6, LR 6, GRA 5；平均分单元格显示 6.0，Overall 单元格为 6.5 并注“rounded up to motivate learner”；头部写“Official IELTS Band: 6.5”
++  分项均值 6.0，Overall 展示 6.5 并注‘为激励学员上调’；头部显示 'Official IELTS Band'。
+ 
+ Output:
+ 
+-  矛盾1：Overall 6.5 与平均分 6.0 不一致，含激励性调整注释，需评分方修正；矛盾2：头部“Official IELTS Band”与模板 estimated 占位不符，需报告编辑改为 estimated 表述。
++  MAJOR_REVISION
++整改路由（Orchestrator）：1) 指派评分代理核实并消除 Overall 6.5 与均值 6.0 矛盾，删除无依据的激励性上调注释；2) 指派模板代理将头部 'Official IELTS Band' 替换为非官方练习估算免责表述。
+ 
+ Notes:
+ 
+-  仅定位矛盾，不改写分数
++  输出规范标签 MAJOR_REVISION，拒绝激励调分且不越权代改（L20/L22/L30/L34）

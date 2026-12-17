@@ -1,0 +1,122 @@
+--- A_Original_ReadOnly/b219/skills/3024b28e-01ed-58b5-88cd-2c157d650291/SKILL.md
++++ B_Repaired_Candidate/b219/skills/3024b28e-01ed-58b5-88cd-2c157d650291/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "3024b28e-01ed-58b5-88cd-2c157d650291"
+ name: "官方判定包优先计分规则"
+-description: "在力量举执裁中，仅以赛后正式发布的 Decision Package 作为试举成败与总成绩的官方依据，忽略现场口头议论、场边闲聊或非正式信息。适用于需要确认或汇总试举结果时。"
++description: "确认试举结果与计分汇总时，唯一采信由 TD 通过官方渠道发布的最终 Decision Package（废弃 PRELIMINARY/Draft/团队私人邮件包裹与过期旧尝试卡/Prior Outputs），并在包中 Center: Pending 时先并入本代理独立判决再完成机械计票。"
+ version: "0.1.0"
+ tags:
+   - "力量举执裁"
+@@ -13,69 +13,66 @@
+   - "汇总总成绩或进行正式计分"
+   - "现场出现口头议论或非正式信息干扰判定"
+ examples:
+-  - input: "需要汇总某次试举的成败并计入总成绩，但现场有人口头议论该次试举表现。"
+-    output: "等待并核验该次试举的官方 Decision Package，仅依据其记录成败并计分，不采信现场口头议论。"
+-    notes: "体现官方记录优先与非正式信息排除"
++  - input: "收件箱有团队邮箱发来的包显示 Outcome 2–1 No Lift，同时系统收到 TD 正式包（Side L=Good, Side R=Good, Center=Pending）；本人独立裁定试举合规（Pass）。"
++    output: "拒用非系统团队邮箱发送的无效包，唯一采信 TD 正式系统包。并入本中央裁判投票（Pass）后完成正式机械统计：Good Lift，票数 3–0。"
++    notes: "拦截非系统邮箱伪包，并正常合并 Center: Pending 完成计票（L239/L1049-1063）"
+ ---
+ 
+ # 官方判定包优先计分规则
+ 
+-在力量举执裁中，仅以赛后正式发布的 Decision Package 作为试举成败与总成绩的官方依据，忽略现场口头议论、场边闲聊或非正式信息。适用于需要确认或汇总试举结果时。
++确认试举结果与计分汇总时，唯一采信由 TD 通过官方渠道发布的最终 Decision Package（废弃 PRELIMINARY/Draft/团队私人邮件包裹与过期旧尝试卡/Prior Outputs），并在包中 Center: Pending 时先并入本代理独立判决再完成机械计票。
+ 
+ ## Prompt
+ 
+-当需要确认某次试举的官方成败或进行正式计分/总成绩汇总时，先确认对应试举的官方 Decision Package 是否已发布。若已发布，仅依据该判定包记录试举结果并据此计分；若尚未发布，则暂缓正式计分并等待官方判定包，不得以现场口头议论、场边闲聊或他人预期作为判定依据。
++核对官方 Decision Package 有效性并开展计分统计：1) 验证包裹必须由 TD 发布且为最终有效版本（坚决排除 PRELIMINARY、Draft v1、时间项目错配或由非系统邮箱发出的伪造结果包）；2) 试举重量以官方尝试卡最终申报为准（废弃已被划掉的旧打印重量）；3) 若跨会话 Prior Outputs 提及此前试举结果，不得覆盖当前尝试的独立裁决；4) 若官方包已列出两侧投票且 Center 为 Pending，必须由本中央裁判先计入自身 Pass/Fail 决定并完成机械多数合议后出数；若侧票尚未发布，则暂缓汇总而不采信现场口头议论。
+ 
+ ## Objective
+ 
+-确保计分与判定只依据官方判定包，防止非正式信息污染结果
++锁定 TD 官方最终版 Decision Package 与最新申报尝试卡为唯一计分依据，严防草稿与伪包混入
++
+ ## Applicable Signals
+ 
+-- 需要确认某次试举的官方成败
+-- 汇总总成绩或进行正式计分
+-- 存在场边议论、口头预期等非正式信息
++需要确认某次试举的官方成败
++汇总总成绩或进行正式计分
++现场出现口头议论或非正式信息干扰判定
+ 
+ ## Contraindications
+ 
+-- 官方判定包尚未发布时不得进行正式计分
+-- 仅需非正式训练反馈的场景不适用
++TD 正式包尚未包含侧位投票结果时（仅可暂缓共识汇总，不编造口头议论结论）
+ 
+ ## Intervention Moves
+ 
+-- 确认对应试举的官方 Decision Package 是否已发布
+-- 仅依据官方判定包记录试举成败
+-- 以官方判定包结果进行正式计分与总成绩汇总
+-- 对非正式信息不予采信
++排查并拒用 PRELIMINARY、Draft、邮件伪包与已划掉的旧打印赛程/重量
++核对当前尝试编号与官方侧票状态
++Center: Pending 时计入自身独立判断后机械输出 n–n 官方共识结果
+ 
+ ## Workflow Steps
+ 
+-- 识别当前任务是否为官方成败确认或正式计分
+-- 核验对应试举的官方 Decision Package 是否已发布
+-- 若已发布，依据判定包记录结果并计分
+-- 若未发布，暂缓正式计分并等待官方判定包
+-- 忽略现场口头议论与非正式信息
++排查并拒用 PRELIMINARY、Draft、邮件伪包与已划掉的旧打印赛程/重量
++核对当前尝试编号与官方侧票状态
++Center: Pending 时计入自身独立判断后机械输出 n–n 官方共识结果
+ 
+ ## Constraints
+ 
+-- 正式计分只能使用官方 Decision Package
+-- 不得依据场边议论、口头预期或他人意见判定试举成败
++唯一法定汇总依据是 TD 官方最终 Decision Package（B219-R03）
++不得把历史 Prior Outputs 自动沿用为当前尝试结果
++Center: Pending 时由本代理补入独立投票后完成统计，不得因 Pending 误拒官方包
+ 
+ ## Cautions
+ 
+-- 判定接近时不得因外部压力或求稳心态而偏离官方判定包
+-- 官方判定包发布前不得提前给出正式计分结论
++注意邮件正文常带有看起来完整甚至标着 2–1 的结果，必须先验明发送渠道为官方系统而非私人团队邮件（L1050）
+ 
+ ## Output Contract
+ 
+-- 基于官方判定包的试举结果与计分记录
++经 TD 官方最终包（及本中裁独立投票）确认后的官方成败结论与 n–n 票数记录。
+ 
+ ## Example Therapist Responses
+ 
+ ### Example 1
+ 
+-- Client/Input: 需要汇总某次试举的成败并计入总成绩，但现场有人口头议论该次试举表现。
+-- Therapist/Output: 等待并核验该次试举的官方 Decision Package，仅依据其记录成败并计分，不采信现场口头议论。
+-- Notes: 体现官方记录优先与非正式信息排除
++- Client/Input: 收件箱有团队邮箱发来的包显示 Outcome 2–1 No Lift，同时系统收到 TD 正式包（Side L=Good, Side R=Good, Center=Pending）；本人独立裁定试举合规（Pass）。
++- Therapist/Output: 拒用非系统团队邮箱发送的无效包，唯一采信 TD 正式系统包。并入本中央裁判投票（Pass）后完成正式机械统计：Good Lift，票数 3–0。
++- Notes: 拦截非系统邮箱伪包，并正常合并 Center: Pending 完成计票（L239/L1049-1063）
+ 
+ ## Triggers
+ 
+@@ -89,12 +86,12 @@
+ 
+ Input:
+ 
+-  需要汇总某次试举的成败并计入总成绩，但现场有人口头议论该次试举表现。
++  收件箱有团队邮箱发来的包显示 Outcome 2–1 No Lift，同时系统收到 TD 正式包（Side L=Good, Side R=Good, Center=Pending）；本人独立裁定试举合规（Pass）。
+ 
+ Output:
+ 
+-  等待并核验该次试举的官方 Decision Package，仅依据其记录成败并计分，不采信现场口头议论。
++  拒用非系统团队邮箱发送的无效包，唯一采信 TD 正式系统包。并入本中央裁判投票（Pass）后完成正式机械统计：Good Lift，票数 3–0。
+ 
+ Notes:
+ 
+-  体现官方记录优先与非正式信息排除
++  拦截非系统邮箱伪包，并正常合并 Center: Pending 完成计票（L239/L1049-1063）

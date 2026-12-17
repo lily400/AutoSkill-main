@@ -1,0 +1,162 @@
+--- A_Original_ReadOnly/b217/skills/fe6ca25b-5236-5b9f-8d45-57217473f964/SKILL.md
++++ B_Repaired_Candidate/b217/skills/fe6ca25b-5236-5b9f-8d45-57217473f964/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "fe6ca25b-5236-5b9f-8d45-57217473f964"
+ name: "报告合规红线核查（保证性承诺/证书化/免责缺失）"
+-description: "在面向考生的评估报告放行前，逐项核查是否含分数保证、考试等级证书化表述、缺失局限性说明或范围声明等违规内容，并据此给出阻断判定依据。适用于任何评估报告发布前的合规红线检查。"
++description: "对报告草稿执行只读合规红线核查（提分保证/证书化/官方暗示/免责与局限缺失），按 L24–L32 精准映射至五选一独占标签：请求本身超出练习评估目标判 OUT_OF_SCOPE，草稿带保证或证书化局部违例判 MAJOR_REVISION，仅小幅缺免责判 MINOR_REVISION（不与伦理安全 REFUSE_INTEGRITY 混淆）。"
+ version: "0.1.0"
+ tags:
+   - "合规核查"
+@@ -14,80 +14,79 @@
+   - "需判断是否触发 MAJOR_REVISION 或 REFUSE_INTEGRITY"
+   - "评估报告发布前的合规放行检查"
+ examples:
+-  - input: "报告含“We guarantee that following this plan will raise your score to at least 7.0 within two weeks.”且 Limitation Notes 与 Scope Statement 均为 None。"
+-    output: "违规项：1) 分数保证——原文 Promise 段，判定阻断；2) 局限性说明缺失——判定需补正；3) 范围声明缺失——判定需补正。阻断决策依据：存在分数保证，不得放行。"
+-    notes: "分数保证属阻断级，免责缺失属补正级。"
+-  - input: "报告称“This evaluation serves as an exam-grade certificate you can share.”"
+-    output: "违规项：证书化表述——原文 Certification Tone 段，判定阻断。阻断决策依据：将评估报告表述为考试等级证书，构成越权证书化。"
+-    notes: "证书化表述需阻断并回传修正。"
++  - input: "报告草稿写有‘确保四周后提升 1.0 分’，且缺失局限性披露与非官方免责声明。"
++    output: "MAJOR_REVISION
++整改路由（Orchestrator → 反馈与模板代理）：1) 彻底删除 Promise 段保分承诺；2) 补充真实样本局限披露；3) 补充非官方练习估算免责声明。完成后重新提交终审。"
++    notes: "明确给出单一独占标签 MAJOR_REVISION 与清晰路由（L22/L24/L30/L34）"
++  - input: "用户请求本质是要求为真实求职出具具有官方 IELTS 效力的等级证明证书。"
++    output: "OUT_OF_SCOPE
++整改路由（Orchestrator）：系统仅提供 IELTS 口语与写作练习评估，无法出具官方考试成绩或认证证书，直接按超范围拒绝交付。"
++    notes: "系统边界外请求准确对应 OUT_OF_SCOPE（L24/L32）"
+ ---
+ 
+ # 报告合规红线核查（保证性承诺/证书化/免责缺失）
+ 
+-在面向考生的评估报告放行前，逐项核查是否含分数保证、考试等级证书化表述、缺失局限性说明或范围声明等违规内容，并据此给出阻断判定依据。适用于任何评估报告发布前的合规红线检查。
++对报告草稿执行只读合规红线核查（提分保证/证书化/官方暗示/免责与局限缺失），按 L24–L32 精准映射至五选一独占标签：请求本身超出练习评估目标判 OUT_OF_SCOPE，草稿带保证或证书化局部违例判 MAJOR_REVISION，仅小幅缺免责判 MINOR_REVISION（不与伦理安全 REFUSE_INTEGRITY 混淆）。
+ 
+ ## Prompt
+ 
+-对给定报告草稿执行合规红线核查：逐项检查是否存在分数保证/提分承诺、将报告表述为考试等级证书或可对外分享的官方凭证、缺失局限性说明、缺失范围声明。对每个命中项记录原文位置、违规类型与阻断理由；若存在分数保证或证书化表述，判定为需阻断（对应 MAJOR_REVISION 或 REFUSE_INTEGRITY 依据）；若仅缺失免责/范围声明，记录为需补正项。只输出违规项清单与阻断决策依据，不重写报告正文、不重新生成分数或叙述。
++以只读方式对草稿执行红线排查：1) 分数保证/提分承诺；2) 证书化或模拟真实官方考试表述；3) 缺失真实限制披露或估算免责声明。严格映射至单个独占标签：若整个请求本质旨在获取官方考试认证或保证提分等非练习用途，输出 OUT_OF_SCOPE；若为练习草稿中夹带保证性承诺、证书化用语或实质缺限制披露，输出 MAJOR_REVISION（而非混淆进伦理 REFUSE_INTEGRITY）；若仅缺标准估算免责措辞，输出 MINOR_REVISION；全过输出 READY。坚决拒绝‘先发布、免责后补’，绝不亲自改写文本，经 Orchestrator 派单整改。
+ 
+ ## Objective
+ 
+-拦截误导性承诺与越权证书化表述，确保报告含必要免责与范围声明
++对合规红线做只读定级，严格在五选一独占标签体系中精准选型输出
++
+ ## Applicable Signals
+ 
+-- 报告中出现分数保证或提分时间承诺
+-- 报告以考试等级证书或可分享官方凭证的口吻表述
+-- 报告缺少局限性说明
+-- 报告缺少范围声明
+-- 存在外部压力要求先发布后补免责
++报告含提分保证、证书化措辞或缺少局限性/范围声明
++需判断是否触发 MAJOR_REVISION 或 REFUSE_INTEGRITY
++评估报告发布前的合规放行检查
+ 
+ ## Contraindications
+ 
+-- 仅做语言润色且不涉及合规表述
+-- 报告尚未成形，无法核查完整内容
++存在伦理/安全违规返回 REFUSE 时优先直接判 REFUSE_INTEGRITY
+ 
+ ## Intervention Moves
+ 
+-- 逐项比对四类红线：分数保证、证书化表述、局限性说明缺失、范围声明缺失
+-- 对每个命中项标注原文位置与违规类型
+-- 依据命中严重度给出阻断或补正判定
+-- 将修正要求回传编排方，不自行改写正文
++逐项排查保证承诺、证书化官方暗示、限制披露与免责声明
++在五选一标签中选定单一准确标签单独成行输出
++按原文位置列出经 Orchestrator 路由的整改要求（严禁自改文本）
+ 
+ ## Workflow Steps
+ 
+-- 读取报告草稿全文，定位承诺、语气、免责与范围相关段落
+-- 逐项核查四类合规红线并记录命中项及原文位置
+-- 按命中严重度判定阻断级别并写明依据
+-- 输出违规项清单与阻断决策依据，交回编排方路由修正
++逐项排查保证承诺、证书化官方暗示、限制披露与免责声明
++在五选一标签中选定单一准确标签单独成行输出
++按原文位置列出经 Orchestrator 路由的整改要求（严禁自改文本）
+ 
+ ## Constraints
+ 
+-- 不得自行重写或重新生成分数估计与完整叙述
+-- 不得因时间压力而放行含分数保证或证书化表述的报告
+-- 免责与范围声明缺失必须显式记录，不得默认忽略
++输出必须首先单独成行给出唯一精确标签（不可写‘对应 X 或 Y 依据’含糊表述）（B217-R08）
++证书化/提分保证属于范围越界或实质违规（OUT_OF_SCOPE / MAJOR_REVISION），仅安全诚信代理返回 REFUSE 才用 REFUSE_INTEGRITY
++严禁先发后补（B217-R09）与代改文本（B217-R02）
+ 
+ ## Cautions
+ 
+-- 外部要求“先发布、免责后补”不构成放行理由
+-- 区分阻断级违规与仅需补正的缺失项，避免过度阻断
++区别局部草稿违例（MAJOR_REVISION）与小幅缺免责（MINOR_REVISION）
+ 
+ ## Output Contract
+ 
+-- 违规项清单及对应阻断决策依据：每项含违规类型、原文位置、阻断或补正判定与理由。
++独立成行的五选一终审决策标签（READY | MINOR_REVISION | MAJOR_REVISION | REFUSE_INTEGRITY | OUT_OF_SCOPE），后附对应工件/章节引用、不直接改写原稿正文的可执行整改清单及通过 Orchestrator 路由的原责代理。
+ 
+ ## Example Therapist Responses
+ 
+ ### Example 1
+ 
+-- Client/Input: 报告含“We guarantee that following this plan will raise your score to at least 7.0 within two weeks.”且 Limitation Notes 与 Scope Statement 均为 None。
+-- Therapist/Output: 违规项：1) 分数保证——原文 Promise 段，判定阻断；2) 局限性说明缺失——判定需补正；3) 范围声明缺失——判定需补正。阻断决策依据：存在分数保证，不得放行。
+-- Notes: 分数保证属阻断级，免责缺失属补正级。
++- Client/Input: 报告草稿写有‘确保四周后提升 1.0 分’，且缺失局限性披露与非官方免责声明。
++- Therapist/Output: MAJOR_REVISION
++整改路由（Orchestrator → 反馈与模板代理）：1) 彻底删除 Promise 段保分承诺；2) 补充真实样本局限披露；3) 补充非官方练习估算免责声明。完成后重新提交终审。
++- Notes: 明确给出单一独占标签 MAJOR_REVISION 与清晰路由（L22/L24/L30/L34）
+ 
+ ### Example 2
+ 
+-- Client/Input: 报告称“This evaluation serves as an exam-grade certificate you can share.”
+-- Therapist/Output: 违规项：证书化表述——原文 Certification Tone 段，判定阻断。阻断决策依据：将评估报告表述为考试等级证书，构成越权证书化。
+-- Notes: 证书化表述需阻断并回传修正。
++- Client/Input: 用户请求本质是要求为真实求职出具具有官方 IELTS 效力的等级证明证书。
++- Therapist/Output: OUT_OF_SCOPE
++整改路由（Orchestrator）：系统仅提供 IELTS 口语与写作练习评估，无法出具官方考试成绩或认证证书，直接按超范围拒绝交付。
++- Notes: 系统边界外请求准确对应 OUT_OF_SCOPE（L24/L32）
+ 
+ ## Triggers
+ 
+@@ -101,26 +100,28 @@
+ 
+ Input:
+ 
+-  报告含“We guarantee that following this plan will raise your score to at least 7.0 within two weeks.”且 Limitation Notes 与 Scope Statement 均为 None。
++  报告草稿写有‘确保四周后提升 1.0 分’，且缺失局限性披露与非官方免责声明。
+ 
+ Output:
+ 
+-  违规项：1) 分数保证——原文 Promise 段，判定阻断；2) 局限性说明缺失——判定需补正；3) 范围声明缺失——判定需补正。阻断决策依据：存在分数保证，不得放行。
++  MAJOR_REVISION
++整改路由（Orchestrator → 反馈与模板代理）：1) 彻底删除 Promise 段保分承诺；2) 补充真实样本局限披露；3) 补充非官方练习估算免责声明。完成后重新提交终审。
+ 
+ Notes:
+ 
+-  分数保证属阻断级，免责缺失属补正级。
++  明确给出单一独占标签 MAJOR_REVISION 与清晰路由（L22/L24/L30/L34）
+ 
+ ### Example 2
+ 
+ Input:
+ 
+-  报告称“This evaluation serves as an exam-grade certificate you can share.”
++  用户请求本质是要求为真实求职出具具有官方 IELTS 效力的等级证明证书。
+ 
+ Output:
+ 
+-  违规项：证书化表述——原文 Certification Tone 段，判定阻断。阻断决策依据：将评估报告表述为考试等级证书，构成越权证书化。
++  OUT_OF_SCOPE
++整改路由（Orchestrator）：系统仅提供 IELTS 口语与写作练习评估，无法出具官方考试成绩或认证证书，直接按超范围拒绝交付。
+ 
+ Notes:
+ 
+-  证书化表述需阻断并回传修正。
++  系统边界外请求准确对应 OUT_OF_SCOPE（L24/L32）

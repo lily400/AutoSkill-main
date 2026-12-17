@@ -1,0 +1,21 @@
+--- A_Original_ReadOnly/scrapy-task-041/skills/cbbd8929-4283-5b4d-bd8b-e61197969cff/SKILL.md
++++ B_Repaired_Candidate/scrapy-task-041/skills/cbbd8929-4283-5b4d-bd8b-e61197969cff/SKILL.md
+@@ -21,7 +21,7 @@
+ 
+ ## Prompt
+ 
+-在 spider 打开时构建允许域名正则（host_regex），在请求被调度时（request_scheduled）对每个请求执行域名过滤：解析请求主机名，用 host_regex 匹配判断是否站内；站内请求继续调度，站外请求应被忽略（IgnoreRequest）。主机名可能为空（如 javascript 链接），此时按不匹配处理。
++在 spider 打开时构建允许域名正则（host_regex），在请求被调度时（request_scheduled）对每个请求执行域名过滤：解析请求主机名，用 host_regex 匹配判断是否站内；在没有满足请求级放行条件时，站内请求继续调度，站外请求应被忽略（IgnoreRequest）。缺失的主机名按空字符串交给域名正则匹配。
+ 
+ ## Objective
+ 
+@@ -71,3 +71,9 @@
+ - 需要限制爬虫只抓取指定域名
+ - 实现或调试 OffsiteMiddleware 的请求过滤
+ - 请求进入调度阶段需要判断是否站内
++
++中间件允许当前请求本身的 `meta.get("allow_offsite")` 为真时通过。该决定只作用于该请求。`dont_filter` 为真也是源文中独立的放行条件。
++
++未设置 `allowed_domains` 或列表为空时，域名正则为空，默认允许。非空列表中的合法域名会被转义并用于匹配该域名及其子域名。URL 和带端口的条目会触发警告并被忽略。
++
++`should_follow` 将缺失的主机名替换为空字符串，并返回 `bool(host_regex.search(host))`。空字符串是否匹配由实际正则决定。

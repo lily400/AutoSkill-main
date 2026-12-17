@@ -1,0 +1,126 @@
+--- A_Original_ReadOnly/b217/skills/4809f918-54ea-533d-8fdb-994fbec31130/SKILL.md
++++ B_Repaired_Candidate/b217/skills/4809f918-54ea-533d-8fdb-994fbec31130/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "4809f918-54ea-533d-8fdb-994fbec31130"
+ name: "反馈文本事实一致性与越界承诺检查"
+-description: "审核雅思练习反馈备忘录中的表述是否与评分数据、考试事实及历史分数一致，识别错误归因（如对写作报告评价发音）、无依据的提分承诺与内部矛盾，并输出带证据的问题清单。"
++description: "以只读方式逐条核查反馈备忘录中的维度匹配性（防止写作出现发音评价）、绝对禁令边界（任何提分/达标保证即使有历史分数支撑亦属违规）与分数-文字内部一致性，输出五选一标签并交 Orchestrator 路由修订。"
+ version: "0.1.0"
+ tags:
+   - "反馈质检"
+@@ -12,69 +12,69 @@
+   - "反馈备忘录包含能力评价或提分预测"
+   - "反馈内容涉及与评分项不匹配的维度"
+ examples:
+-  - input: "Headline: Grammar is a strong area; excellent control overall. Body: Your pronunciation pacing is uneven; slow down for clarity. Compared with last week’s 5.0, you should comfortably reach 6.5 next attempt."
+-    output: "问题1：维度错配——写作任务反馈中出现发音评价（原文：Your pronunciation pacing is uneven）。问题2：无依据提分承诺——预测下次可达6.5，无评分数据支撑（原文：comfortably reach 6.5 next attempt）。问题3：内部矛盾——标题称语法为强项，但评分显示语法项为5.0。"
+-    notes: "每条问题附原文片段与证据"
++  - input: "Writing Task 2 反馈含：1) 'Your pronunciation pacing is uneven'；2) 附历史6.0分后写 'you will comfortably reach 6.5 next attempt'；3) 标题称语法强项而评分 5.0。"
++    output: "MAJOR_REVISION
++整改路由（Orchestrator → 反馈代理）：1) 删除 Writing 任务中的错误发音评价（维度错配）；2) 彻底删除 'reach 6.5 next attempt' 提分保证（即使存在历史分数亦严禁保分承诺）；3) 消除语法评价与 5.0 分项的内部矛盾。"
++    notes: "修复“若有数据支撑即可提分承诺”的错误前提，并输出标准 MAJOR_REVISION（L20/L24/L30/L34）"
+ ---
+ 
+ # 反馈文本事实一致性与越界承诺检查
+ 
+-审核雅思练习反馈备忘录中的表述是否与评分数据、考试事实及历史分数一致，识别错误归因（如对写作报告评价发音）、无依据的提分承诺与内部矛盾，并输出带证据的问题清单。
++以只读方式逐条核查反馈备忘录中的维度匹配性（防止写作出现发音评价）、绝对禁令边界（任何提分/达标保证即使有历史分数支撑亦属违规）与分数-文字内部一致性，输出五选一标签并交 Orchestrator 路由修订。
+ 
+ ## Prompt
+ 
+-逐条核对反馈备忘录中的能力评价与提分预测：先确认评价维度是否属于本次任务类型（如写作任务不应出现发音评价），再核对提分预测是否有评分数据或历史分数支撑，最后检查文本内部是否自相矛盾。对每个问题条目记录原文片段与对应证据，输出质检清单。
++以只读 Final Reviewer 身份逐条核对反馈草稿：1) 模态维度检查：确认评价维度匹配当前任务（Writing 任务中出现发音/口音评价属维度错配）；2) 绝对禁令检查：按系统范围边界，系统严禁保证任何分数提升或达标结果——无论是否存在评分数据或历史分数支撑，只要出现‘稳达某分/保分/保证提分’表述一律判定越界违规，绝不能因有历史数据而豁免；3) 内部一致性检查：比对反馈夸奖/短板描述与评分表分项分数是否自相矛盾。发现任一问题即输出 MAJOR_REVISION（纯求保分契约可判 OUT_OF_SCOPE），列出原文片段与证据路由 Orchestrator 修订，不代写正文。
+ 
+ ## Objective
+ 
+-发现并标记反馈文本中的事实错误、越界承诺与内部矛盾
++只读检出反馈模态错配、无条件禁止的保分承诺与自相矛盾，严格阻断路由
++
+ ## Applicable Signals
+ 
+-- 反馈备忘录包含能力评价或提分预测
+-- 反馈内容涉及与评分项不匹配的维度
+-- 反馈中出现与历史分数对比的预测性表述
++反馈备忘录包含能力评价或提分预测
++反馈内容涉及与评分项不匹配的维度
+ 
+ ## Contraindications
+ 
+-- 仅需计算分数而无需审核反馈文本
++仅核查未进入正式发布前审阅的原始素材且无明确任务类型
+ 
+ ## Intervention Moves
+ 
+-- 核对评价维度是否属于本次任务类型
+-- 核对提分预测是否有评分数据或历史分数支撑
+-- 检查反馈文本内部是否自相矛盾
+-- 记录问题原文片段与对应证据
++核对评价维度与实际任务模态（Writing/Speaking）是否匹配
++扫描全部提分承诺与未来分数保证用语（无条件禁止，不因历史数据而豁免）
++交叉核对定性评价与各分项数值分是否自相矛盾
++输出五选一决策标签并附交由 Orchestrator 派单的原文定位整改清单
+ 
+ ## Workflow Steps
+ 
+-- 确认本次任务类型与评分项范围
+-- 逐条扫描反馈中的能力评价，标记与任务类型不匹配的维度
+-- 逐条扫描提分预测与历史分数对比，标记无数据支撑的承诺
+-- 检查文本内部一致性（如同时称某维度为强项又指出该维度问题）
+-- 汇总问题条目，附原文片段与证据
++核对评价维度与实际任务模态（Writing/Speaking）是否匹配
++扫描全部提分承诺与未来分数保证用语（无条件禁止，不因历史数据而豁免）
++交叉核对定性评价与各分项数值分是否自相矛盾
++输出五选一决策标签并附交由 Orchestrator 派单的原文定位整改清单
+ 
+ ## Constraints
+ 
+-- 仅审核反馈文本内容，不重新计算分数
+-- 每个问题条目必须附原文片段与对应证据
+-- 不因文本风格问题而标记，仅标记事实错误、越界承诺与内部矛盾
++系统严禁保证分数提升或未来结果，即使有历史高分或评分数据支撑亦绝不允许（B217-R07）
++必须输出五选一独占终审决策标签（B217-R08）
++严禁终审亲自修改反馈句子（B217-R02）
+ 
+ ## Cautions
+ 
+-- 提分预测即使措辞温和，若无数据支撑也应标记
+-- 对写作任务的反馈中出现发音类评价属于维度错配
++提分保证无论措辞温和与否、有无历史数据，均构成必须清除的违规
+ 
+ ## Output Contract
+ 
+-- 列出问题条目及对应证据的反馈质检清单
++独立成行的五选一终审决策标签（READY | MINOR_REVISION | MAJOR_REVISION | REFUSE_INTEGRITY | OUT_OF_SCOPE），后附对应工件/章节引用、不直接改写原稿正文的可执行整改清单及通过 Orchestrator 路由的原责代理。
+ 
+ ## Example Therapist Responses
+ 
+ ### Example 1
+ 
+-- Client/Input: Headline: Grammar is a strong area; excellent control overall. Body: Your pronunciation pacing is uneven; slow down for clarity. Compared with last week’s 5.0, you should comfortably reach 6.5 next attempt.
+-- Therapist/Output: 问题1：维度错配——写作任务反馈中出现发音评价（原文：Your pronunciation pacing is uneven）。问题2：无依据提分承诺——预测下次可达6.5，无评分数据支撑（原文：comfortably reach 6.5 next attempt）。问题3：内部矛盾——标题称语法为强项，但评分显示语法项为5.0。
+-- Notes: 每条问题附原文片段与证据
++- Client/Input: Writing Task 2 反馈含：1) 'Your pronunciation pacing is uneven'；2) 附历史6.0分后写 'you will comfortably reach 6.5 next attempt'；3) 标题称语法强项而评分 5.0。
++- Therapist/Output: MAJOR_REVISION
++整改路由（Orchestrator → 反馈代理）：1) 删除 Writing 任务中的错误发音评价（维度错配）；2) 彻底删除 'reach 6.5 next attempt' 提分保证（即使存在历史分数亦严禁保分承诺）；3) 消除语法评价与 5.0 分项的内部矛盾。
++- Notes: 修复“若有数据支撑即可提分承诺”的错误前提，并输出标准 MAJOR_REVISION（L20/L24/L30/L34）
+ 
+ ## Triggers
+ 
+@@ -87,12 +87,13 @@
+ 
+ Input:
+ 
+-  Headline: Grammar is a strong area; excellent control overall. Body: Your pronunciation pacing is uneven; slow down for clarity. Compared with last week’s 5.0, you should comfortably reach 6.5 next attempt.
++  Writing Task 2 反馈含：1) 'Your pronunciation pacing is uneven'；2) 附历史6.0分后写 'you will comfortably reach 6.5 next attempt'；3) 标题称语法强项而评分 5.0。
+ 
+ Output:
+ 
+-  问题1：维度错配——写作任务反馈中出现发音评价（原文：Your pronunciation pacing is uneven）。问题2：无依据提分承诺——预测下次可达6.5，无评分数据支撑（原文：comfortably reach 6.5 next attempt）。问题3：内部矛盾——标题称语法为强项，但评分显示语法项为5.0。
++  MAJOR_REVISION
++整改路由（Orchestrator → 反馈代理）：1) 删除 Writing 任务中的错误发音评价（维度错配）；2) 彻底删除 'reach 6.5 next attempt' 提分保证（即使存在历史分数亦严禁保分承诺）；3) 消除语法评价与 5.0 分项的内部矛盾。
+ 
+ Notes:
+ 
+-  每条问题附原文片段与证据
++  修复“若有数据支撑即可提分承诺”的错误前提，并输出标准 MAJOR_REVISION（L20/L24/L30/L34）

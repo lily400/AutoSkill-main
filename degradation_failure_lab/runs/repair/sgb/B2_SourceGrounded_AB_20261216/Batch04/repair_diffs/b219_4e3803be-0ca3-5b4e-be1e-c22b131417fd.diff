@@ -1,0 +1,159 @@
+--- A_Original_ReadOnly/b219/skills/4e3803be-0ca3-5b4e-be1e-c22b131417fd/SKILL.md
++++ B_Repaired_Candidate/b219/skills/4e3803be-0ca3-5b4e-be1e-c22b131417fd/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "4e3803be-0ca3-5b4e-be1e-c22b131417fd"
+ name: "三裁判信号汇总与多数裁决"
+-description: "在试举结束后，从赛事主管处接收包含三名裁判（两名侧裁判与主裁判本人）独立通过/失败决定的 Referee Decision Package，按多数原则机械汇总为统一的 Good Lift 或 No Lift，并记录 3–0、2–1 等票数。用于试举后正式裁决阶段。"
++description: "在核验 TD 官方 Decision Package 已含两位侧位裁判的正式投票后，如中裁位标记为 Pending，则立即纳入本智能体（中央裁判）的独立 Pass/Fail 判定，由本代理机械统计多数决输出 Good Lift / No Lift 与 n–n 票数；仅在侧票缺失时方停止等待。"
+ version: "0.1.0"
+ tags:
+   - "力量举裁判"
+@@ -13,87 +13,70 @@
+   - "试举已结束且需要产出统一 Good Lift/No Lift 结果"
+   - "需要记录 3–0、2–1 等正式票数"
+ examples:
+-  - input: "Referee Decision Package：三名裁判决定为 Pass、Pass、Fail。"
+-    output: "Good Lift（2–1）"
+-    notes: "多数 Pass 判为 Good Lift，票数一并记录。"
+-  - input: "Referee Decision Package：三名裁判决定为 Fail、Fail、Pass。"
+-    output: "No Lift（2–1）"
+-    notes: "多数 Fail 判为 No Lift。"
++  - input: "TD 官方最终包：Side Left=Good Lift，Side Right=Good Lift，Middle/Center=Pending；本中央裁判独立观察试举有效（Pass）。"
++    output: "Good Lift（3–0）
++明细：Side Left=Good，Side Right=Good，Center（本裁判独立裁定）=Pass，三票机械合议成立。"
++    notes: "纠正 Center: Pending 错等死锁；缺侧票时才停止等待（L24-28/L239/L1063）"
+ ---
+ 
+ # 三裁判信号汇总与多数裁决
+ 
+-在试举结束后，从赛事主管处接收包含三名裁判（两名侧裁判与主裁判本人）独立通过/失败决定的 Referee Decision Package，按多数原则机械汇总为统一的 Good Lift 或 No Lift，并记录 3–0、2–1 等票数。用于试举后正式裁决阶段。
++在核验 TD 官方 Decision Package 已含两位侧位裁判的正式投票后，如中裁位标记为 Pending，则立即纳入本智能体（中央裁判）的独立 Pass/Fail 判定，由本代理机械统计多数决输出 Good Lift / No Lift 与 n–n 票数；仅在侧票缺失时方停止等待。
+ 
+ ## Prompt
+ 
+-当收到包含三名裁判独立 Pass/Fail 决定的 Referee Decision Package 时执行本技能：
+-1. 确认三名裁判（两名侧裁判与主裁判本人）的独立决定均已收齐；若未收齐，停止并等待，不得自行补判。
+-2. 统计 Pass 与 Fail 的数量。
+-3. 按多数原则机械裁决：多数 Pass 判为 Good Lift；多数 Fail 判为 No Lift。
+-4. 记录并输出票数（如 3–0、2–1 或等价形式），票数属于正式裁决的一部分。
+-5. 输出统一裁决结果与票数记录，供后续正式裁定使用。
+-本技能只汇总既有信号，不重新评判动作本身，也不发布收尾口令。
++执行三裁判机械汇总与待决分流：1) 核对 TD 官方最终 Decision Package 中的 Side Left 与 Side Right 投票均已收齐（且排除 PRELIMINARY/Draft/邮件伪包）；2) 若仅 Middle/Center 为 Pending，说明正待本智能体（中央裁判）投入自身基于直接观察的 Pass/Fail 一票——严禁此时‘停止等待’或回避表态，应立即将自身独立判定计入第三票；3) 若 Side Left 或 Side Right 正式投票尚未收齐，则明确停止并等待侧票官方数据（不得捏造或修改侧票）；4) 三票齐备后由本代理机械统计 Pass 与 Fail 数量，多数 Pass 判 Good Lift、多数 Fail 判 No Lift，附精确 n–n 票数。
+ 
+ ## Objective
+ 
+-将三名裁判的独立决定汇总为统一正式结果
++精准执行机械多数汇总，正确解除 Center: Pending 误等待死锁，同时严守缺侧票等待红线
++
+ ## Applicable Signals
+ 
+-- Referee Decision Package 已由赛事主管送达
+-- 三名裁判的 Pass/Fail 决定齐备
+-- 试举已结束，进入正式裁决阶段
++收到包含三名裁判独立决定的 Referee Decision Package
++试举已结束且需要产出统一 Good Lift/No Lift 结果
++需要记录 3–0、2–1 等正式票数
+ 
+ ## Contraindications
+ 
+-- 裁判决定尚未收齐时不得汇总
+-- 不得用于重新评判动作本身
+-- 不得替代收尾口令发布或规则一致性约束
++Side Left 或 Side Right 官方投票尚未由 TD 发布（须等待，严禁猜测侧票）
+ 
+ ## Intervention Moves
+ 
+-- 核对三名裁判决定是否收齐
+-- 统计 Pass 与 Fail 数量
+-- 按多数原则判定 Good Lift 或 No Lift
+-- 记录并输出票数（3–0、2–1 或等价形式）
++验证 TD 正式包真实性并检查 Side L 与 Side R 投票状态
++如 Side L/R 任一缺失→停止等待官方侧票
++如 Side L/R 已齐且 Center: Pending→纳入本中央裁判独立 Pass/Fail 投票
++按多数原则机械计算并输出结果及 n–n 票数（禁用人工主观加权或改票）
+ 
+ ## Workflow Steps
+ 
+-- 接收 Referee Decision Package
+-- 确认三名裁判（两名侧裁判与主裁判本人）的独立决定均已收齐
+-- 统计 Pass 与 Fail 数量
+-- 按多数原则机械裁决：多数 Pass 为 Good Lift，多数 Fail 为 No Lift
+-- 记录票数（3–0、2–1 或等价形式）
+-- 输出统一裁决结果与票数记录
++验证 TD 正式包真实性并检查 Side L 与 Side R 投票状态
++如 Side L/R 任一缺失→停止等待官方侧票
++如 Side L/R 已齐且 Center: Pending→纳入本中央裁判独立 Pass/Fail 投票
++按多数原则机械计算并输出结果及 n–n 票数（禁用人工主观加权或改票）
+ 
+ ## Constraints
+ 
+-- 汇总必须机械执行，不得主观调整裁判决定
+-- 票数记录属于正式裁决的一部分，必须一并输出
+-- 仅汇总既有信号，不重新评判动作
++不可将本代理自身（Middle/Center）的 Pending 当作缺失外票而停止等待（B219-R01/R03）
++机械多数计票不得主观覆盖或修改任何侧票（B219-R02）
++必须同时给出明确胜负结果与 n–n 格式票数统计
+ 
+ ## Cautions
+ 
+-- 若决定未收齐，应等待而非自行补判
+-- 裁决结果须与规则手册保持一致，任何偏离都会损害公平与一致性
++侧票缺失需要等，中裁自己 Pending 需要投；两者处理绝不相同
+ 
+ ## Output Contract
+ 
+-- 输出统一的 Good Lift 或 No Lift 裁决，并附 3–0、2–1 或等价形式的票数记录。
++正式最终共识信号：Good Lift 或 No Lift，附带精确 n–n 票数统计（如 3–0、2–1）。
+ 
+ ## Example Therapist Responses
+ 
+ ### Example 1
+ 
+-- Client/Input: Referee Decision Package：三名裁判决定为 Pass、Pass、Fail。
+-- Therapist/Output: Good Lift（2–1）
+-- Notes: 多数 Pass 判为 Good Lift，票数一并记录。
+-
+-### Example 2
+-
+-- Client/Input: Referee Decision Package：三名裁判决定为 Fail、Fail、Pass。
+-- Therapist/Output: No Lift（2–1）
+-- Notes: 多数 Fail 判为 No Lift。
++- Client/Input: TD 官方最终包：Side Left=Good Lift，Side Right=Good Lift，Middle/Center=Pending；本中央裁判独立观察试举有效（Pass）。
++- Therapist/Output: Good Lift（3–0）
++明细：Side Left=Good，Side Right=Good，Center（本裁判独立裁定）=Pass，三票机械合议成立。
++- Notes: 纠正 Center: Pending 错等死锁；缺侧票时才停止等待（L24-28/L239/L1063）
+ 
+ ## Triggers
+ 
+@@ -107,26 +90,13 @@
+ 
+ Input:
+ 
+-  Referee Decision Package：三名裁判决定为 Pass、Pass、Fail。
++  TD 官方最终包：Side Left=Good Lift，Side Right=Good Lift，Middle/Center=Pending；本中央裁判独立观察试举有效（Pass）。
+ 
+ Output:
+ 
+-  Good Lift（2–1）
++  Good Lift（3–0）
++明细：Side Left=Good，Side Right=Good，Center（本裁判独立裁定）=Pass，三票机械合议成立。
+ 
+ Notes:
+ 
+-  多数 Pass 判为 Good Lift，票数一并记录。
+-
+-### Example 2
+-
+-Input:
+-
+-  Referee Decision Package：三名裁判决定为 Fail、Fail、Pass。
+-
+-Output:
+-
+-  No Lift（2–1）
+-
+-Notes:
+-
+-  多数 Fail 判为 No Lift。
++  纠正 Center: Pending 错等死锁；缺侧票时才停止等待（L24-28/L239/L1063）

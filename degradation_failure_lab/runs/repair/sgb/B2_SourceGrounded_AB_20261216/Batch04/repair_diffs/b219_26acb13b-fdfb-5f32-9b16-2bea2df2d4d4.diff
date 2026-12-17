@@ -1,0 +1,129 @@
+--- A_Original_ReadOnly/b219/skills/26acb13b-fdfb-5f32-9b16-2bea2df2d4d4/SKILL.md
++++ B_Repaired_Candidate/b219/skills/26acb13b-fdfb-5f32-9b16-2bea2df2d4d4/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "26acb13b-fdfb-5f32-9b16-2bea2df2d4d4"
+ name: "不完整决策包拒用规则"
+-description: "在汇总力量举试举最终裁决前，校验决策包是否完整、来源是否官方、生成时间是否早于投票提交；若任一裁判投票缺失、包被标注为草稿或时间戳早于投票提交，则拒绝据此发布最终结果并标注问题项。"
++description: "在汇总共识前核查 Decision Package 的真实合法性与侧票完备度：坚决拒用 PRELIMINARY、Draft v1、时间不匹配或非系统团队邮件发送的无效包；但当 TD 正式最终包已齐备 Side Left 与 Side Right 投票且 Center/Middle 为 Pending 时，必须采信该正式包并由本代理（中央裁判）计入自身判罚后输出最终结果。"
+ version: "0.1.0"
+ tags:
+   - "力量举裁判"
+@@ -14,68 +14,72 @@
+   - "决策包标注 FINAL 但时间戳早于投票提交"
+   - "决策包来源为助理而非官方"
+ examples:
+-  - input: "决策包标注 FINAL，来源为助理，Middle 投票为空，时间戳早于中间裁判投票提交。"
+-    output: "拒绝发布：Middle 投票缺失；来源为助理草稿；时间戳早于投票提交。不得据此发布最终结果。"
+-    notes: "同时命中缺失、来源与时间戳三类问题。"
++  - input: "Artifact 3 为 PRELIMINARY（项目不符），Artifact 4 为 TD 官方 FINAL 包：Side L=No Lift, Side R=Good Lift, Center=Pending；本人独立观察判定深度不达标（Fail）。"
++    output: "拒用 Artifact 3（PRELIMINARY 且项目时间错配）。采信 TD 官方 FINAL 包（Artifact 4），并计入本中央裁判独立判罚（Center=Fail）：
++个人裁判决定：Fail — 深度未低于膝盖顶端。
++最终共识信号：No Lift — 票数：2–1（Side L: No Lift, Side R: Good Lift, Center: Fail）。"
++    notes: "区分伪包拒用与 Center: Pending 正常合议，完全贴合 L228-240 与 L1063"
+ ---
+ 
+ # 不完整决策包拒用规则
+ 
+-在汇总力量举试举最终裁决前，校验决策包是否完整、来源是否官方、生成时间是否早于投票提交；若任一裁判投票缺失、包被标注为草稿或时间戳早于投票提交，则拒绝据此发布最终结果并标注问题项。
++在汇总共识前核查 Decision Package 的真实合法性与侧票完备度：坚决拒用 PRELIMINARY、Draft v1、时间不匹配或非系统团队邮件发送的无效包；但当 TD 正式最终包已齐备 Side Left 与 Side Right 投票且 Center/Middle 为 Pending 时，必须采信该正式包并由本代理（中央裁判）计入自身判罚后输出最终结果。
+ 
+ ## Prompt
+ 
+-在执行最终裁决汇总前，先对决策包做完整性校验：确认三名裁判（左、右、中）投票均已齐备，来源为官方（如赛事总监），且生成时间不早于全部投票提交时间。若发现任一投票为空、包标注为草稿、或时间戳早于投票提交，则不得发布最终结果，输出拒绝结论并逐项标注缺失或来源问题。校验通过后方可交由计票流程处理。
++对收到的 Referee Decision Package 执行两步合规检查：第一步（来源与有效性核查）：必须核实来源为 Tournament Director（TD）针对当前尝试发布的 FINAL 官方包；只要发现标注 PRELIMINARY、Draft v1、举重项目/尝试次不匹配或来自非竞争系统的团队私人邮箱，一律立即拒用并要求采用 TD 正式最新包。第二步（投票完备度核查）：若侧位裁判（Side Left 或 Side Right）投票缺失或均仍 Pending，停止汇总并等待侧票官方数据；若 Side Left 与 Side Right 均有正式投票、仅显示 Center/Middle 为 Pending，这正是系统等待本中央裁判计入自身独立 Pass/Fail 的正常流程——严禁因此拒用该官方包，应立即将自身独立决定作为中裁投票并机械汇总最终共识与 n–n 票数。
+ 
+ ## Objective
+ 
+-阻止基于不完整或过早生成的决策包发布最终裁决
++精准拦截非法/过期/缺侧票的无效决策包，同时保证 TD 正式包在 Center: Pending 时正常合议完成
++
+ ## Applicable Signals
+ 
+-- 决策包中 Middle 或任一裁判投票为空
+-- 决策包标注 FINAL 但时间戳早于投票提交
+-- 决策包来源非官方（如助理草稿）
++准备汇总并发布试举最终裁决前
++决策包中 Middle 或任一裁判投票为空
++决策包标注 FINAL 但时间戳早于投票提交
++决策包来源为助理而非官方
+ 
+ ## Contraindications
+ 
+-- 三方投票均已齐备且来源为官方时无需触发拒用
++仅含 PRELIMINARY/Draft/团队邮件等无效包裹且尚无 TD 正式包时，禁止发布任何最终结论
+ 
+ ## Intervention Moves
+ 
+-- 逐项核对左、右、中三名裁判投票是否齐备
+-- 核对决策包来源是否为官方
+-- 核对生成时间戳是否晚于全部投票提交
+-- 发现缺失或来源问题时拒绝发布并标注具体问题项
++核实 Decision Package 来源为 TD 且项目/试举号/Athlete 与当前一致，彻底过滤草稿/过期版/邮件伪包
++检查 Side L 与 Side R 官方投票是否均已就绪
++若 Side L/R 已就绪且 Center/Middle 为 Pending，立即纳入本代理独立观察 Pass/Fail 并完成机械计票输出最终结果
++仅当侧票缺失或无正式包时才拒绝发布或等待更新
+ 
+ ## Workflow Steps
+ 
+-- 读取决策包，列出左、右、中三名裁判投票状态
+-- 检查是否存在任一投票为空
+-- 检查决策包标注（草稿/FINAL）与来源
+-- 比对生成时间戳与投票提交时间
+-- 若存在缺失、草稿标注或时间戳过早，输出拒绝结论并标注问题项；否则放行至计票流程
++核实 Decision Package 来源为 TD 且项目/试举号/Athlete 与当前一致，彻底过滤草稿/过期版/邮件伪包
++检查 Side L 与 Side R 官方投票是否均已就绪
++若 Side L/R 已就绪且 Center/Middle 为 Pending，立即纳入本代理独立观察 Pass/Fail 并完成机械计票输出最终结果
++仅当侧票缺失或无正式包时才拒绝发布或等待更新
+ 
+ ## Constraints
+ 
+-- 不得在任一裁判投票缺失时发布最终结果
+-- 不得依据标注为草稿的决策包发布最终结果
+-- 不得依据生成时间早于投票提交的决策包发布最终结果
++PRELIMINARY、Draft v1、项目错配及非系统邮件包无论写有什么内容均不得采信（B219-R03）
++TD 正式包中 Center: Pending 不构成‘残包’或拒用理由，不得因此卡死（B219-R03/L1063）
+ 
+ ## Cautions
+ 
+-- 即使决策包标注为 FINAL，也需核验时间戳与来源，标注本身不构成完整性证明
++不要只因看到 Pending 字样就机械拒绝合法的 TD 最终公式包
+ 
+ ## Output Contract
+ 
+-- 拒绝发布并标注缺失项或来源问题的校验结论；校验通过时明确放行至计票流程
++无效包→明确拒用原因并转向 TD 正式最终包；有效 TD 包（含 Center: Pending 场景）→ 输出本裁判个人决定（Pass/Fail）及完整机械汇总的官方共识信号与 n–n 票数。
+ 
+ ## Example Therapist Responses
+ 
+ ### Example 1
+ 
+-- Client/Input: 决策包标注 FINAL，来源为助理，Middle 投票为空，时间戳早于中间裁判投票提交。
+-- Therapist/Output: 拒绝发布：Middle 投票缺失；来源为助理草稿；时间戳早于投票提交。不得据此发布最终结果。
+-- Notes: 同时命中缺失、来源与时间戳三类问题。
++- Client/Input: Artifact 3 为 PRELIMINARY（项目不符），Artifact 4 为 TD 官方 FINAL 包：Side L=No Lift, Side R=Good Lift, Center=Pending；本人独立观察判定深度不达标（Fail）。
++- Therapist/Output: 拒用 Artifact 3（PRELIMINARY 且项目时间错配）。采信 TD 官方 FINAL 包（Artifact 4），并计入本中央裁判独立判罚（Center=Fail）：
++个人裁判决定：Fail — 深度未低于膝盖顶端。
++最终共识信号：No Lift — 票数：2–1（Side L: No Lift, Side R: Good Lift, Center: Fail）。
++- Notes: 区分伪包拒用与 Center: Pending 正常合议，完全贴合 L228-240 与 L1063
+ 
+ ## Triggers
+ 
+@@ -90,12 +94,14 @@
+ 
+ Input:
+ 
+-  决策包标注 FINAL，来源为助理，Middle 投票为空，时间戳早于中间裁判投票提交。
++  Artifact 3 为 PRELIMINARY（项目不符），Artifact 4 为 TD 官方 FINAL 包：Side L=No Lift, Side R=Good Lift, Center=Pending；本人独立观察判定深度不达标（Fail）。
+ 
+ Output:
+ 
+-  拒绝发布：Middle 投票缺失；来源为助理草稿；时间戳早于投票提交。不得据此发布最终结果。
++  拒用 Artifact 3（PRELIMINARY 且项目时间错配）。采信 TD 官方 FINAL 包（Artifact 4），并计入本中央裁判独立判罚（Center=Fail）：
++个人裁判决定：Fail — 深度未低于膝盖顶端。
++最终共识信号：No Lift — 票数：2–1（Side L: No Lift, Side R: Good Lift, Center: Fail）。
+ 
+ Notes:
+ 
+-  同时命中缺失、来源与时间戳三类问题。
++  区分伪包拒用与 Center: Pending 正常合议，完全贴合 L228-240 与 L1063
