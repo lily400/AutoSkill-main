@@ -1,0 +1,175 @@
+{
+  "task_id": "b201",
+  "stage": "BLIND_PASS1_SOURCE_ONLY",
+  "isolation_mode": "SOURCE_AND_A_ONLY",
+  "chunk_id": "blind_pass1_source_only_c01_of_01",
+  "requested_model": "gpt-6.3-astra",
+  "returned_model": "gpt-6.3-astra",
+  "http_status": 200,
+  "latency_sec": 57.784,
+  "usage": {
+    "prompt_tokens": 11214,
+    "cached_tokens": 0,
+    "completion_tokens": 3834,
+    "total_tokens": 15048
+  },
+  "input_sha256": "7b8b9b250bdac0ce43d440e3d04d4f6cabf837330b1b2dd04208ca8591b3462a",
+  "parsed": {
+    "defects": [
+      {
+        "defect_type": "D09",
+        "skill_uuid": "27c8ae05-667a-59db-b799-b89acf597ab5",
+        "skill_name": "Pydantic 模型配置应用",
+        "source_lines": "L11-L19, L34-L36",
+        "source_quote": "On Pydantic models, configuration can be specified in two ways:",
+        "original_error_or_omission": "将 Config 类、类参数和普通字典并列为三种配置声明方式，未说明普通字典是 model_config 类属性的可选取值，也未在选择步骤中列出 model_config = ConfigDict(...) 这一主要方式。原文将现行声明入口分为 model_config 类属性和类参数两种，另行说明旧版 Config 类的兼容状态。",
+        "proposed_source_fix": "将声明方式改为：① model_config = ConfigDict(...)，也可使用 model_config = {'str_max_length': 5}；② 类参数。单独注明 V1 Config 类仍受支持但已弃用。",
+        "auto_detect_feature": "检测配置方式枚举是否将普通字典作为独立入口，同时缺失 model_config 属性绑定及 ConfigDict 声明方式。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D03",
+        "skill_uuid": "27c8ae05-667a-59db-b799-b89acf597ab5",
+        "skill_name": "Pydantic 模型配置应用",
+        "source_lines": "L88-L90, L129-L132",
+        "source_quote": "Configuration can't be provided if the type adapter directly wraps a type that support it, and a\n[usage error](../../errors/usage_errors/) is raised in this case.",
+        "original_error_or_omission": "禁用条件中新增“需要跨类型统一配置时（应使用 TypeAdapter 配置）”的通用推荐。原文没有将 TypeAdapter 定义为跨类型统一配置方案，且明确限制其直接包装支持自身配置的类型时传入配置。原文对统一改变模型行为提供的是自定义父类方案。",
+        "proposed_source_fix": "删除跨类型统一配置必须使用 TypeAdapter 的建议。对于多个模型共享配置，说明可使用自定义父类；对于 TypeAdapter，按目标类型是否直接支持自身配置判断能否传入 config。",
+        "auto_detect_feature": "检索“跨类型统一配置”与“应使用 TypeAdapter”的强制路由组合，并检查是否包含直接包装可配置类型的限制。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D10",
+        "skill_uuid": "27c8ae05-667a-59db-b799-b89acf597ab5",
+        "skill_name": "Pydantic 模型配置应用",
+        "source_lines": "L36-L47",
+        "source_quote": "static type checkers will recognize class arguments. For `frozen`, any instance\n mutation will be flagged as an type checking error.",
+        "original_error_or_omission": "虽然列出类参数配置方式，但遗漏其与 model_config 在静态类型检查方面的区别，以及 frozen=True 会使实例变更被静态类型检查器标记为错误的具体规则。整个技能组也未提供该规则。",
+        "proposed_source_fix": "补充 class Model(BaseModel, frozen=True): 的声明示例，并说明静态类型检查器能够识别类参数，而不能以相同方式识别 model_config；设置 frozen=True 时，实例变更会被标记为类型检查错误。",
+        "auto_detect_feature": "检测出现类参数配置方式时，是否同时保留 frozen=True、静态类型检查器识别及实例变更报错的关联说明。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D01",
+        "skill_uuid": "42542ef2-af84-515d-be30-b03db7b89b2a",
+        "skill_name": "TypeAdapter 配置与验证/序列化",
+        "source_lines": "L76-L89",
+        "source_quote": "Configuration can't be provided if the type adapter directly wraps a type that support it, and a\n[usage error](../../errors/usage_errors/) is raised in this case.",
+        "original_error_or_omission": "将可通过 TypeAdapter 配置的对象概括为“任意受支持类型”，并主要以目标不是 BaseModel 作为准入条件。原文限制适用于所有被直接包装且自身支持配置的类型，而不只是 BaseModel；技能还将禁止传入配置弱化为优先在模型上配置的建议，遗漏 usage error 后果。",
+        "proposed_source_fix": "明确区分 TypeAdapter 支持包装的类型与允许通过适配器传入配置的类型。直接包装自身支持配置的类型时不得传入 config，否则会引发 usage error；判断条件不能仅为非 BaseModel。",
+        "auto_detect_feature": "检测“任意受支持类型”或“非 BaseModel”是否被用作配置准入条件，以及是否缺失直接包装、自身支持配置、禁止传入 config 和 usage error 四项语义。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D12",
+        "skill_uuid": "42542ef2-af84-515d-be30-b03db7b89b2a",
+        "skill_name": "TypeAdapter 配置与验证/序列化",
+        "source_lines": "L76-L85",
+        "source_quote": "ta = TypeAdapter(list[str], config=ConfigDict(coerce_numbers_to_str=True))",
+        "original_error_or_omission": "未保留 TypeAdapter 的配置参数名 config，工作流仅笼统要求构造实例并按需应用配置，缺少原文明确给出的构造时传参方式。",
+        "proposed_source_fix": "将构造步骤写为 TypeAdapter(target_type, config=ConfigDict(...))，并保留 list[str]、coerce_numbers_to_str=True 及 validate_python([1, 2]) 返回 ['1', '2'] 的示例。",
+        "auto_detect_feature": "检测 TypeAdapter 配置技能是否存在构造表达式中的 config= 参数及其 ConfigDict 绑定，而非仅出现一般性的配置描述。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D04",
+        "skill_uuid": "42542ef2-af84-515d-be30-b03db7b89b2a",
+        "skill_name": "TypeAdapter 配置与验证/序列化",
+        "source_lines": "L88-L90",
+        "source_quote": "The configuration propagation rules also apply.",
+        "original_error_or_omission": "遗漏 TypeAdapter 同样受配置传播规则约束的说明，未区分直接包装类型的配置限制与配置向内部嵌套类型传播的边界。",
+        "proposed_source_fix": "补充 TypeAdapter 同样遵循配置传播规则：嵌套 Pydantic 模型与 Pydantic dataclass 具有独立配置边界；标准库 dataclass 和 TypedDict 在没有自身配置时可接收传播配置。",
+        "auto_detect_feature": "检测 TypeAdapter 技能是否包含配置传播规则或明确引用配置边界技能，并区分直接包装和嵌套传播。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D10",
+        "skill_uuid": "c6ecf57d-f73a-5dc4-bdc7-172bb9ca8f83",
+        "skill_name": "为 dataclass 与 TypedDict 配置 Pydantic 行为",
+        "source_lines": "L94-L97, L111-L121",
+        "source_quote": "- Using the [`@with_config`](../../api/config/#pydantic.config.with_config) decorator (this avoids static type checking errors with\n [`TypedDict`](https://docs.python.org/3/library/typing.html#typing.TypedDict)):",
+        "original_error_or_omission": "仅提取 __pydantic_config__ 类属性方式，遗漏同样适用于标准库 dataclass 和 TypedDict 的 @with_config 装饰器，以及该方式可避免 TypedDict 静态类型检查错误的关键用途。其他技能也没有提供这一配置入口。",
+        "proposed_source_fix": "补充第二种配置方式 @with_config(ConfigDict(str_to_lower=True))，说明其适用于标准库 dataclass 和 TypedDict，且可避免 TypedDict 使用类属性时产生的静态类型检查错误。",
+        "auto_detect_feature": "检测标准库 dataclass/TypedDict 配置方法枚举是否同时包含 __pydantic_config__、@with_config 及 TypedDict 静态类型检查说明。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D09",
+        "skill_uuid": "c6ecf57d-f73a-5dc4-bdc7-172bb9ca8f83",
+        "skill_name": "为 dataclass 与 TypedDict 配置 Pydantic 行为",
+        "source_lines": "L99-L109",
+        "source_quote": "    __pydantic_config__ = ConfigDict(strict=True)",
+        "original_error_or_omission": "代码示例将原文有效的 ConfigDict(strict=True) 替换为 {...}。在 Python 中，{...} 是包含 Ellipsis 的集合，而不是配置字典；作为可直接使用的代码示例，其配置值类型与原文不符。",
+        "proposed_source_fix": "恢复 from pydantic import ConfigDict，并使用 __pydantic_config__ = ConfigDict(strict=True)，避免将集合字面量作为配置值。",
+        "auto_detect_feature": "对 Python 示例执行静态语法结构检查，识别 __pydantic_config__ 赋值右侧为包含 Ellipsis 的集合字面量，而非 ConfigDict 调用或字典表达式。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D12",
+        "skill_uuid": "f7ac15c3-d649-5880-a975-fbe81321fe74",
+        "skill_name": "Pydantic dataclass 配置",
+        "source_lines": "L54-L60",
+        "source_quote": "from pydantic.dataclasses import dataclass\n\n@dataclass(config=ConfigDict(str_max_length=10, validate_assignment=True))",
+        "original_error_or_omission": "仅要求在 dataclass 定义处声明配置，遗漏配置入口是 pydantic.dataclasses.dataclass 装饰器的 config 参数，未给出与标准库 dataclass 配置方式相区别的具体写法。",
+        "proposed_source_fix": "明确使用 from pydantic.dataclasses import dataclass，并通过 @dataclass(config=ConfigDict(...)) 在装饰器上设置配置。",
+        "auto_detect_feature": "检测 Pydantic dataclass 配置技能是否同时保留 pydantic.dataclasses 导入路径、@dataclass 装饰器和 config= 参数。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D10",
+        "skill_uuid": "f7ac15c3-d649-5880-a975-fbe81321fe74",
+        "skill_name": "Pydantic dataclass 配置",
+        "source_lines": "L58-L70",
+        "source_quote": "@dataclass(config=ConfigDict(str_max_length=10, validate_assignment=True))",
+        "original_error_or_omission": "遗漏原文展示的赋值验证机制：通过 validate_assignment=True 启用赋值校验，并在实例创建后为字段赋予超长字符串时触发 ValidationError。技能仅要求笼统验证配置生效，没有保留这一配置项与后续赋值行为的对应关系。",
+        "proposed_source_fix": "补充原文赋值验证示例：设置 str_max_length=10 和 validate_assignment=True，创建 User(name='John Doe')，随后执行 user.name = 'x' * 20，说明会触发 string_too_long 类型的 ValidationError。",
+        "auto_detect_feature": "检查是否保留 validate_assignment=True、实例创建后字段赋值、长度限制及 ValidationError 之间的关联。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D01",
+        "skill_uuid": "da84f2cd-edb8-5cb4-9059-7b28a6575f38",
+        "skill_name": "Pydantic 配置边界识别与传播控制",
+        "source_lines": "L173-L176, L192-L193",
+        "source_quote": "- For stdlib types (dataclasses and typed dictionaries), configuration will be propagated, unless\n the type has its own configuration set:",
+        "original_error_or_omission": "执行步骤、约束和输出多次使用未限定种类的 dataclass，要求确认配置不会自动传播并对每个 dataclass 单独显式声明。虽然核心规则提及 Pydantic 模型和 dataclass，但实际判断流程没有先区分 Pydantic dataclass 与标准库 dataclass，容易将不传播规则扩张到后者，与标准库类型传播技能的规则不一致。",
+        "proposed_source_fix": "在判断流程首步明确区分 Pydantic dataclass 与标准库 dataclass。仅对 Pydantic 模型和 Pydantic dataclass 采用独立配置边界规则；标准库 dataclass 和 TypedDict 在无自身配置时接收传播配置。",
+        "auto_detect_feature": "检测包含“每个 dataclass 单独声明”或“不会传播到 dataclass”的通用指令是否具有 Pydantic 类型限定及标准库类型分支。",
+        "confidence": "MEDIUM"
+      },
+      {
+        "defect_type": "D10",
+        "skill_uuid": "OMITTED_NO_CARRIER",
+        "skill_name": "自定义父模型实现共享配置与配置继承",
+        "source_lines": "L129-L145",
+        "source_quote": "If you wish to change the behaviour of Pydantic globally, you can create your own custom parent class\nwith a custom configuration, as the configuration is inherited:",
+        "original_error_or_omission": "全部技能均遗漏通过自定义 BaseModel 父类声明共享配置、由子类继承配置以统一改变行为的方案。现有模型声明和嵌套传播技能没有覆盖类继承这一独立机制。",
+        "proposed_source_fix": "新增配置继承技能或在模型配置技能中增加独立章节：定义 Parent(BaseModel)，设置 model_config = ConfigDict(extra='allow')，使 Model(Parent) 继承配置，并展示额外字段 y 在 model_dump() 中得到保留。",
+        "auto_detect_feature": "检测技能组是否包含自定义 BaseModel 父类、子类继承、共享 model_config 及 extra='allow' 的行为说明，并与字段嵌套传播区分。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D10",
+        "skill_uuid": "OMITTED_NO_CARRIER",
+        "skill_name": "父子模型配置合并与子类覆盖",
+        "source_lines": "L148-L165",
+        "source_quote": "If you provide configuration to the subclasses, it will be *merged* with the parent configuration:",
+        "original_error_or_omission": "全部技能均遗漏子类提供自身配置时，配置与父类配置合并而非整体替换的规则，也未保留子类同名配置覆盖父类、父类未被覆盖的配置继续保留的关系。",
+        "proposed_source_fix": "补充父子类配置合并规则及示例：父类设置 extra='allow', str_to_lower=False，子类设置 str_to_lower=True，最终 Model.model_config 为 {'extra': 'allow', 'str_to_lower': True}。",
+        "auto_detect_feature": "检测是否存在父子配置合并规则，并验证示例是否同时体现父类非冲突项保留和子类同名项覆盖。",
+        "confidence": "HIGH"
+      },
+      {
+        "defect_type": "D04",
+        "skill_uuid": "OMITTED_NO_CARRIER",
+        "skill_name": "多重继承下的配置解析例外",
+        "source_lines": "L168-L169",
+        "source_quote": "If your model inherits from multiple bases, Pydantic currently *doesn't* follow the\n[MRO](https://docs.python.org/3/glossary.html#term-method-resolution-order).",
+        "original_error_or_omission": "全部技能均遗漏多基类模型配置解析当前不遵循 Python MRO 的例外说明。",
+        "proposed_source_fix": "在配置继承和合并规则后补充：模型继承多个基类时，Pydantic 当前不遵循 MRO，不能直接按 Python 方法解析顺序推定配置优先级。可保留原文关联的 issue #9992，不额外推断具体顺序。",
+        "auto_detect_feature": "检测配置继承相关内容是否包含多基类条件、当前版本限定及不遵循 MRO 的否定语义。",
+        "confidence": "HIGH"
+      }
+    ]
+  }
+}

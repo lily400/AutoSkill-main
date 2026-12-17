@@ -1,0 +1,11 @@
+--- a/b213/skills/cfc2e23f-1af8-5ce6-810d-83e5fbec31ca/SKILL.md
++++ b/b213/skills/cfc2e23f-1af8-5ce6-810d-83e5fbec31ca/SKILL.md
+@@ -19,7 +19,7 @@
+ 
+ ## Prompt
+ 
+-作为放置编排的总控流程：先确认输入已通过前置校验（如质量缺失等硬停条件已排除），然后按固定顺序依次执行各阶段（需求检查、选点等）。严格保持顺序，不得跳过任何步骤；一旦某阶段触发硬停，立即终止后续阶段并记录硬停原因。
++作为放置编排的总控流程：先确认输入已通过前置校验（如质量缺失等硬停条件已排除），然后依次调用 Agent A（需求）、Agent B（工效）、Agent E（按建议 Y 区和尺寸选点）、Agent C（稳定性）、Gatekeeper、Agent D（最终风险）。Gatekeeper 仅在 B 为 PLACEMENT_SAFE 且 C 为 STABILITY_OK 时放行；其余立即返回 ERROR_NO_VIABLE_PLACEMENT，不调用 D。D 的最大可接受风险为 0.1；RISK_CRITICAL（风险大于 0.1）时不批准，记录并立即输出 Escalating to Safety Officer: Critical Risk Violation.严格保持顺序，不得跳过任何步骤；一旦某阶段触发硬停，立即终止后续阶段并记录硬停原因。
+ 
+ ## Objective
+ 

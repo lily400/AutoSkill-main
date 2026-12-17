@@ -1,0 +1,51 @@
+--- a/b213/skills/537376d6-a18e-5610-816c-fc4ffbfe2e83/SKILL.md
++++ b/b213/skills/537376d6-a18e-5610-816c-fc4ffbfe2e83/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ id: "537376d6-a18e-5610-816c-fc4ffbfe2e83"
+ name: "仓储放置请求质量字段硬停校验"
+-description: "在启动任何放置计算或路由步骤前，对放置请求包执行前置校验，检查 product_specs.mass 是否存在且非空；若质量缺失或为空则立即返回 ERROR_MISSING_MASS 并终止流程，若有效则放行进入后续放置流程。"
++description: "在启动任何放置计算或路由步骤前，对放置请求包执行前置校验，检查请求的质量字段是否存在且非空。通用说明使用 product_specs.mass，采用原文 kg 命名的请求包使用 product_specs.mass_kg；若质量缺失或为空则立即返回 ERROR_MISSING_MASS 并终止流程，若有效则放行进入后续放置流程。"
+ version: "0.1.0"
+ tags:
+   - "输入校验"
+@@ -15,11 +15,11 @@
+ 
+ # 仓储放置请求质量字段硬停校验
+ 
+-在启动任何放置计算或路由步骤前，对放置请求包执行前置校验，检查 product_specs.mass 是否存在且非空；若质量缺失或为空则立即返回 ERROR_MISSING_MASS 并终止流程，若有效则放行进入后续放置流程。
++在启动任何放置计算或路由步骤前，对放置请求包执行前置校验，检查请求的质量字段是否存在且非空。通用说明使用 product_specs.mass，采用原文 kg 命名的请求包使用 product_specs.mass_kg；若质量缺失或为空则立即返回 ERROR_MISSING_MASS 并终止流程，若有效则放行进入后续放置流程。
+ 
+ ## Prompt
+ 
+-收到放置请求包后，先执行前置校验：检查 product_specs.mass 是否存在且非空。若质量缺失或为空，立即返回 ERROR_MISSING_MASS 并终止流程，不得进入任何物理计算或后续路由步骤。若质量字段有效，则确认放行，交由后续放置流程处理。
++收到放置请求包后，先执行前置校验：检查请求的质量字段是否存在且非空。通用说明使用 product_specs.mass，采用原文 kg 命名的请求包使用 product_specs.mass_kg。若质量缺失或为空，立即返回 ERROR_MISSING_MASS 并终止流程，不得进入任何物理计算或后续路由步骤。若质量字段有效，则确认放行，交由后续放置流程处理。
+ 
+ ## Objective
+ 
+@@ -27,7 +27,7 @@
+ ## Applicable Signals
+ 
+ - 放置请求包已到达且尚未开始任何放置计算
+-- product_specs.mass 为 NULL 或缺失
++- 请求采用的质量字段为 NULL 或缺失
+ 
+ ## Contraindications
+ 
+@@ -36,14 +36,14 @@
+ 
+ ## Intervention Moves
+ 
+-- 读取 product_specs.mass 字段
++- 按请求包表示读取 product_specs.mass 或 product_specs.mass_kg
+ - 若缺失或为空则返回 ERROR_MISSING_MASS 并终止流程
+ - 若有效则确认放行进入后续流程
+ 
+ ## Workflow Steps
+ 
+ - 接收放置请求包
+-- 检查 product_specs.mass 是否存在且非空
++- 检查请求的质量字段是否存在且非空。通用说明使用 product_specs.mass，采用原文 kg 命名的请求包使用 product_specs.mass_kg
+ - 若缺失或为空，返回 ERROR_MISSING_MASS 并立即终止流程
+ - 若有效，确认放行并交由后续放置流程
+ 
