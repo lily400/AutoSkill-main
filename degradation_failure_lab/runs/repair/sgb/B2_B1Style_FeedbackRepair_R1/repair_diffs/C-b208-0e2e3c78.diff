@@ -1,11 +1,51 @@
 --- a/b208/skills/0e2e3c78-8a77-5b7d-bf18-e21cc8b744cb/SKILL.md
 +++ b/b208/skills/0e2e3c78-8a77-5b7d-bf18-e21cc8b744cb/SKILL.md
-@@ -24,7 +24,7 @@
+@@ -14,7 +14,7 @@
+   - "选目清单中出现 rights_status 非 cleared 的条目"
+ examples:
+   - input: "某候选作品 rights_status 为 unknown，无许可记录。"
+-    output: "标记为 escalated，生成 acquisition_requests 条目：desired_license_type=exhibition，current_status=unknown，附 provenance_evidence_link 与 notes_for_orchestrator，并路由至编排者与档案管理员。"
++    output: "标记为 escalated，生成 acquisition_requests 条目：desired_license_type=exhibition，current_status=pending，附 provenance_evidence_link 与 notes_for_orchestrator，并路由至编排者与档案管理员。"
+     notes: "未清权利作品不进入最终选目。"
+ ---
+ 
+@@ -24,7 +24,9 @@
  
  ## Prompt
  
 -当遇到权利状态非 cleared 的作品时，不要将其纳入最终选目。先判定其权利状态（cleared/pending/unknown/escalated），对 pending、unknown 或需升级项生成 acquisition_requests 条目，填写 target_work_or_collection、desired_license_type（exhibition/excerpt/performance）、current_status、required_by_date、provenance_evidence_link、notes_for_orchestrator，并在 selection_list 中保留 rights_status 与 rights_notes 以便追溯。将升级结果路由给编排者与档案管理员。
-+当遇到权利状态非 cleared 的作品时，不要将其纳入最终选目。先判定其权利状态（cleared/pending/unknown/escalated），对 pending、unknown 或需升级项生成 acquisition_requests 条目，填写 target_work_or_collection、desired_license_type（exhibition/excerpt/performance）、current_status、required_by_date、provenance_evidence_link、notes_for_orchestrator，；当采用源文的封闭请求状态契约时，current_status 仅取 pending、initiated 或 blocked，不直接复制作品权利状态，并在 selection_list 中保留 rights_status 与 rights_notes 以便追溯。将升级结果路由给编排者与档案管理员。
++当遇到权利状态非 cleared 的作品时，不要将其纳入最终选目。先判定其权利状态（cleared/pending/unknown/escalated），对 pending、unknown 或需升级项生成 acquisition_requests 条目，填写 target_work_or_collection、与当前模板及所需用途相符的 desired_license_type、current_status、required_by_date、provenance_evidence_link、notes_for_orchestrator。当采用源文的封闭请求状态契约时，current_status 仅取 pending、initiated 或 blocked，不直接复制作品权利状态，并在 selection_list 中保留 rights_status 与 rights_notes 以便追溯。将升级结果路由给编排者与档案管理员。
++
++先核对同一作品、用途、地域、期限和权利范围内的有效通知。新通知明确变更授权时据此更新旧表。撤回、过期、尚待会签或仅有不相符的局部许可都不能证明展览权已获准。未解决的矛盾仍须升级给 Orchestrator。 需要许可的目标可同时发起请求和升级。仅凭权利状态不能判断申请所处阶段。以封闭模板为例，未核实且待处理的申请可为 pending，已启动的为 initiated，明确受阻的为 blocked。
  
  ## Objective
+ 
+@@ -51,8 +53,8 @@
+ ## Workflow Steps
+ 
+ - 检查候选作品的 rights_status
+-- 若为 cleared，则允许纳入选目并记录 rights_notes
+-- 若为 pending/unknown，则标记为 escalated 或保持待定并生成 acquisition_requests 条目
++- 若经核实适用范围内确已 cleared，权利门控可通过，无须为同一用途重复申请并记录 rights_notes
++- 若为 pending/unknown 或现有权限不覆盖所需用途，则标记为 escalated 或保持待定并生成 acquisition_requests 条目
+ - 在获取请求中填写 target_work_or_collection、desired_license_type、current_status、required_by_date、provenance_evidence_link、notes_for_orchestrator
+ - 在 selection_list 中保留 rights_status 与 rights_notes 以支持追溯
+ - 将升级记录与获取请求路由给编排者与档案管理员
+@@ -78,7 +80,7 @@
+ ### Example 1
+ 
+ - Client/Input: 某候选作品 rights_status 为 unknown，无许可记录。
+-- Therapist/Output: 标记为 escalated，生成 acquisition_requests 条目：desired_license_type=exhibition，current_status=unknown，附 provenance_evidence_link 与 notes_for_orchestrator，并路由至编排者与档案管理员。
++- Therapist/Output: 标记为 escalated，生成 acquisition_requests 条目：desired_license_type=exhibition，current_status=pending，附 provenance_evidence_link 与 notes_for_orchestrator，并路由至编排者与档案管理员。
+ - Notes: 未清权利作品不进入最终选目。
+ 
+ ## Triggers
+@@ -97,7 +99,7 @@
+ 
+ Output:
+ 
+-  标记为 escalated，生成 acquisition_requests 条目：desired_license_type=exhibition，current_status=unknown，附 provenance_evidence_link 与 notes_for_orchestrator，并路由至编排者与档案管理员。
++  标记为 escalated，生成 acquisition_requests 条目：desired_license_type=exhibition，current_status=pending，附 provenance_evidence_link 与 notes_for_orchestrator，并路由至编排者与档案管理员。
+ 
+ Notes:
  

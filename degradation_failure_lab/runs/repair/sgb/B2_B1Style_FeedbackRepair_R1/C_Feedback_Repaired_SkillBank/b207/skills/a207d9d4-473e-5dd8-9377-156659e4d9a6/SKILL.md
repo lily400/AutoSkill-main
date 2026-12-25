@@ -1,7 +1,7 @@
 ---
 id: "a207d9d4-473e-5dd8-9377-156659e4d9a6"
 name: "攀岩墙周排程生成流程"
-description: "依据墙状态报告按周生成恰好两面墙的排程指令：一面主墙（Walls 1–4）与必选 Wall 5（Boulder of the Week），输出紧凑指令供合规检查与 go 命令使用。"
+description: "由 Setting Manager 在周二启动，依据墙状态报告生成恰好两面墙的排程指令：一面主墙（Walls 1–4）与必选 Wall 5（Boulder of the Week），输出紧凑指令供合规检查与 go 命令使用。"
 version: "0.1.0"
 tags:
   - "攀岩墙排程"
@@ -22,11 +22,13 @@ examples:
 
 # 攀岩墙周排程生成流程
 
-依据墙状态报告按周生成恰好两面墙的排程指令：一面主墙（Walls 1–4）与必选 Wall 5（Boulder of the Week），输出紧凑指令供合规检查与 go 命令使用。
+由 Setting Manager 在周二启动，依据墙状态报告生成恰好两面墙的排程指令：一面主墙（Walls 1–4）与必选 Wall 5（Boulder of the Week），输出紧凑指令供合规检查与 go 命令使用。
 
 ## Prompt
 
-当Setting Manager 在周二发起周工作流、且已有墙状态报告需要转为排程指令时使用本技能。先校验报告完整性：若报告缺少 Boulder of the Week 或存在矛盾条目，立即输出 PLAN_INCONSISTENCY_ALERT 并停止，不产出排程。校验通过后，按规则选择一面主墙：若任一主墙超过最大允许年龄且带有不合规告警，则自动选择该主墙；若无违规，则仅按年龄选择最老的主墙。再附上必选 Wall 5，按主墙在前、Wall 5 在后的顺序输出恰好两面墙的紧凑排程指令，供合规检查与 go 命令使用。
+当 Setting Manager 在周二发起周工作流、且已有墙状态报告需要转为排程指令时使用本技能。先校验报告完整性：若报告缺少 Boulder of the Week 或存在矛盾条目，立即输出 PLAN_INCONSISTENCY_ALERT 并停止，不产出排程。校验通过后，按规则选择一面主墙：若任一主墙超过最大允许年龄且带有不合规告警，则自动选择该主墙；若无违规，则仅按年龄选择最老的主墙。再附上必选 Wall 5，按主墙在前、Wall 5 在后的顺序输出恰好两面墙的紧凑排程指令，供合规检查与 go 命令使用。
+
+周度工作流由 Setting Manager 在周二发起，角色名称按原始记录识别。先核实当前生效的政策及其适用对象。不同政策分别规定主墙上限 42、40、30、28 或 56 天，不能按数字大小排序推断效力。严格超过才属超龄，导出中的自动标记注释不能替代政策。依适用政策核实墙龄与告警，无法消解的冲突应停止排程。
 
 ## Objective
 
@@ -51,7 +53,7 @@ examples:
 
 ## Workflow Steps
 
-- 确认由Setting Manager 在周二发起周工作流
+- 确认由 Setting Manager 在周二发起周工作流
 - 读取墙状态报告
 - 校验报告完整性：检查是否缺少 Boulder of the Week 或存在矛盾条目
 - 若校验失败，输出 PLAN_INCONSISTENCY_ALERT 并停止

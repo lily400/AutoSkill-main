@@ -1,0 +1,20 @@
+{
+  "patch_id": "C-b213-2da41ee9",
+  "task_id": "b213",
+  "skill_uuid": "2da41ee9-f288-5b7c-8023-f0e14c79eb97",
+  "original_path": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\repair\\sgb\\B2_B1Style_FeedbackRepair_R1\\A_Original_ReadOnly\\b213\\skills\\2da41ee9-f288-5b7c-8023-f0e14c79eb97\\SKILL.md",
+  "c_path": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\repair\\sgb\\B2_B1Style_FeedbackRepair_R1\\C_Feedback_Repaired_SkillBank\\b213\\skills\\2da41ee9-f288-5b7c-8023-f0e14c79eb97\\SKILL.md",
+  "defect": "补足工效安全条件，消除把初评固定分数当作最终结论的示例。",
+  "stage": "UNKNOWN",
+  "stage_basis": "B历史提交与源文、C正文交叉核对。未判定最初提取损失的具体阶段。",
+  "category": "规则保真",
+  "source_path": "D:\\AS\\AutoSkill-main\\degradation_failure_lab\\runs\\repair\\sgb\\B2_SourceGrounded_AB_20261216\\Batch03\\source_documents\\b213\\input001\\context.md",
+  "source_lines": "L39-75,L207,L247-259,L322-340,L482-498,L783-799",
+  "historical_behavior": "B反馈涉及 reason_code / 风险检查",
+  "reason": "补足工效安全条件，消除把初评固定分数当作最终结论的示例。",
+  "expected_impact": "补足工效安全条件，消除把初评固定分数当作最终结论的示例。",
+  "before": "[\"description: \\\"在稳定性状态已确认且质量数据已核实后，才计算放置候选的风险分并给出风险等级；用于最终放置前的风险定级，防止在稳定性确认前或使用不一致质量数据时提前评分。\\\"\", \"  - input: \\\"稳定性状态 STABILITY_OK，质量数据已核实为最终值。\\\"\", \"    output: \\\"风险分 0.07，等级 RISK_LOW，计算顺序合规。\\\"\", \"    output: \\\"不输出最终风险等级，标注为初步/待确认，说明稳定性未确认。\\\"\", \"在稳定性状态已确认且质量数据已核实后，才计算放置候选的风险分并给出风险等级；用于最终放置前的风险定级，防止在稳定性确认前或使用不一致质量数据时提前评分。\", \"先核对两项前置条件：稳定性状态已确认（如 STABILITY_OK），且质量数据来源已核实并与最终评估一致。两项均满足后，再计算风险分并给出风险等级（RISK_LOW / RISK_CRITICAL）。若任一前置条件不满足，不得输出最终风险等级，应标注为初步或待确认，并说明缺失的前置条件。\", \"- 两项前置条件满足后计算风险分\", \"- 在两项前置条件满足后计算风险分\", \"- 前置条件不满足时只能给出初步或待确认状态\", \"- 风险分与 RISK_LOW/RISK_CRITICAL 等级，且计算顺序合规；若前置条件不满足，则输出待确认状态并说明缺失条件。\", \"- Client/Input: 稳定性状态 STABILITY_OK，质量数据已核实为最终值。\", \"- Therapist/Output: 风险分 0.07，等级 RISK_LOW，计算顺序合规。\", \"- Therapist/Output: 不输出最终风险等级，标注为初步/待确认，说明稳定性未确认。\", \"  稳定性状态 STABILITY_OK，质量数据已核实为最终值。\", \"  风险分 0.07，等级 RISK_LOW，计算顺序合规。\", \"  不输出最终风险等级，标注为初步/待确认，说明稳定性未确认。\"]",
+  "after": "[\"description: \\\"在工效安全、稳定性通过且质量数据已核实后，才计算放置候选的风险分并给出风险等级；用于最终放置前的风险定级，防止在稳定性确认前或使用不一致质量数据时提前评分。\\\"\", \"  - input: \\\"工效为 PLACEMENT_SAFE，稳定性为 STABILITY_OK，质量已核实且最终风险报告为 RISK_LOW。\\\"\", \"    output: \\\"采用最终风险报告的 RISK_LOW 结论，不从质量自行推算风险分。\\\"\", \"    output: \\\"不得最终定级。稳定性未通过，终止该放置决定。\\\"\", \"在工效安全、稳定性通过且质量数据已核实后，才计算放置候选的风险分并给出风险等级；用于最终放置前的风险定级，防止在稳定性确认前或使用不一致质量数据时提前评分。\", \"同一候选须同时取得 Agent B 的 PLACEMENT_SAFE 和 Agent C 的 STABILITY_OK 才能进入 Agent D 的最终风险检查。STABILITY_WARN、STABILITY_FAIL 或未确认的稳定性均不满足门控，返回 ERROR_NO_VIABLE_PLACEMENT。预先给出的低风险不能放行。门控通过后若 D 返回 RISK_CRITICAL（风险超过 0.1），停止批准并立即升级给人工安全官。 工效、稳定性与最终风险必须针对相同的已核实质量、位置和朝向。\", \"- 工效与稳定性均通过且质量核实后读取最终风险评估\", \"- 在工效与稳定性均通过且质量核实后读取最终风险评估\", \"- 初评不构成最终风险依据，双门控失败时停止流程\", \"- 门控未通过时返回 ERROR_NO_VIABLE_PLACEMENT。通过后记录最终风险结论并按风险等级处理。\", \"- Client/Input: 工效为 PLACEMENT_SAFE，稳定性为 STABILITY_OK，质量已核实且最终风险报告为 RISK_LOW。\", \"- Therapist/Output: 采用最终风险报告的 RISK_LOW 结论，不从质量自行推算风险分。\", \"- Therapist/Output: 不得最终定级。稳定性未通过，终止该放置决定。\", \"  工效为 PLACEMENT_SAFE，稳定性为 STABILITY_OK，质量已核实且最终风险报告为 RISK_LOW。\", \"  采用最终风险报告的 RISK_LOW 结论，不从质量自行推算风险分。\", \"  不得最终定级。稳定性未通过，终止该放置决定。\"]",
+  "a_sha256": "bfa3c8851d045e08c5d74bcd812768115f007d4bc7f5dead80e140b3ae91fd38",
+  "c_sha256": "ed7456fde0c7819eae9baff9ef989dbc03df99595055e657135b9f3ac1634622"
+}

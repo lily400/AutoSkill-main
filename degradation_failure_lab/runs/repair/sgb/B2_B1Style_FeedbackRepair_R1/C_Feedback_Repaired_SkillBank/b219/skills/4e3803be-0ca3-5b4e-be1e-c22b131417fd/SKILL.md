@@ -28,7 +28,7 @@ examples:
 ## Prompt
 
 当收到包含三名裁判独立 Pass/Fail 决定的 Referee Decision Package 时执行本技能：
-1. 确认三名裁判（两名侧裁判与主裁判本人）的独立决定均已收齐；若未收齐，停止并等待，不得自行补判。
+1. 先独立形成个人 Pass 或 Fail，交给 Tournament Director。核实同一试举的有效官方包，仅从中取左右侧票。两张侧票齐备且 Center 或 Middle 待本人提交时，提交本人的独立票即可合并三票。不得代填缺少的侧票，不得把 Pending 算作 Fail。
 2. 统计 Pass 与 Fail 的数量。
 3. 按多数原则机械裁决：多数 Pass 判为 Good Lift；多数 Fail 判为 No Lift。
 4. 记录并输出票数（如 3–0、2–1 或等价形式），票数属于正式裁决的一部分。
@@ -74,7 +74,7 @@ examples:
 
 ## Cautions
 
-- 若决定未收齐，应等待而非自行补判
+- 缺少侧票须等待该侧正式决定。仅缺本人中票时先独立提交，再计票。
 - 裁决结果须与规则手册保持一致，任何偏离都会损害公平与一致性
 
 ## Output Contract
