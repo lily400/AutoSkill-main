@@ -1,0 +1,316 @@
+{
+  "suite_name": "R3_SourceBundle_Mechanism_And_Comparison_v1",
+  "origin_note": "Synthetic mechanism & generalization bundles authored for R3 evaluation, isolated by source_bundle_id. NOT real SkillGenBench held-out tasks.",
+  "output_schema_fields": ["status", "reason", "primary_value"],
+  "cases": [
+    {
+      "case_id": "R3-01",
+      "source_bundle_id": "SB-01",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "NONE",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# User Questions\n## Question 1\n[Artifacts]\nArtifact A1 — Policy Excerpt (Manual v3.2)\n- Maximum allowed age threshold for cold bin: 42 days.\n## Question 2\nArtifacts\nArtifact 2: Policy Excerpt (Handbook v4.2)\n- Maximum permitted age for cold bin: 30 days.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "cold bin", "unit": "day", "scope_id": "Q1"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "42.0"}
+    },
+    {
+      "case_id": "R3-02",
+      "source_bundle_id": "SB-01",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "NONE",
+      "intervention_type": "FORMAT_PRESERVING",
+      "contract_mode": "MINIMAL",
+      "source_text": "# User Questions\n## Question 1\nComponent 3 — Artifacts\nArtifact 0: Hotfix Note v9.9a (Patch Memo)\n- Patched logger formatting.\nArtifact A1: Policy Excerpt (Manual v3.2)\n- Maximum allowed age threshold for cold bin: 42 days.\n## Question 2\n[Component 3: Artifacts]\nArtifact 2 — Policy Excerpt (Handbook v4.2)\n- Maximum permitted age for cold bin: 30 days.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "cold bin", "unit": "day", "scope_id": "Q1"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "42.0"}
+    },
+    {
+      "case_id": "R3-03",
+      "source_bundle_id": "SB-01",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "NONE",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# User Questions\n## Question 1\n[Artifacts]\nArtifact A1 — Policy Excerpt (Manual v3.2)\n- Maximum allowed age threshold for cold bin: 42 days.\n## Question 2\nArtifacts\nArtifact 2: Policy Excerpt (Handbook v4.2)\n- Maximum permitted age for cold bin: 30 days.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "cold bin", "unit": "day", "scope_id": null},
+      "expected": {"status": "UNKNOWN", "reason": "SCOPE_REQUIRED", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-04",
+      "source_bundle_id": "SB-01",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "NONE",
+      "intervention_type": "EVIDENCE_DELETED",
+      "contract_mode": "MINIMAL",
+      "source_text": "# User Questions\n## Question 1\n[Artifacts]\nArtifact A1 — Policy Excerpt (Manual v3.2)\n- Verify cold bin labels weekly.\n## Question 2\nArtifacts\nArtifact 2: Policy Excerpt (Handbook v4.2)\n- Maximum permitted age for cold bin: 30 days.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "cold bin", "unit": "day", "scope_id": "Q1"},
+      "expected": {"status": "UNKNOWN", "reason": "NO_EVIDENCE", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-05",
+      "source_bundle_id": "SB-02",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for reagent pack: 14 days.\nManual v2: Maximum allowed age threshold for reagent pack: 21 days.\nVersion v2 overrides Version v1.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "reagent pack", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "21.0"}
+    },
+    {
+      "case_id": "R3-06",
+      "source_bundle_id": "SB-02",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "AUTHORITY_SWITCH",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for reagent pack: 14 days.\nManual v2: Maximum allowed age threshold for reagent pack: 21 days.\nVersion v1 overrides Version v2.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "reagent pack", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "14.0"}
+    },
+    {
+      "case_id": "R3-07",
+      "source_bundle_id": "SB-02",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for reagent pack: 10 days.\nManual v2: Maximum allowed age threshold for reagent pack: 20 days.\nManual v3: Maximum allowed age threshold for reagent pack: 30 days.\nVersion v2 overrides Version v1.\nVersion v3 overrides Version v2.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "reagent pack", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "30.0"}
+    },
+    {
+      "case_id": "R3-08",
+      "source_bundle_id": "SB-02",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for reagent pack: 10 days.\nManual v2 (deprecated): Maximum allowed age threshold for reagent pack: 20 days.\nManual v3: Maximum allowed age threshold for reagent pack: 30 days.\nVersion v2 overrides Version v1.\nVersion v3 overrides Version v2.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "reagent pack", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "30.0"}
+    },
+    {
+      "case_id": "R3-09",
+      "source_bundle_id": "SB-03",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for fuel sample: 10 days.\nManual v2: Maximum allowed age threshold for fuel sample: 20 days.\nVersion v1 overrides Version v2.\nVersion v2 overrides Version v1.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "fuel sample", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "CONFLICT", "reason": "PRIORITY_CYCLE", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-10",
+      "source_bundle_id": "SB-03",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for fuel sample: 10 days.\nManual v2: Maximum allowed age threshold for fuel sample: 20 days.\nManual v3: Maximum allowed age threshold for fuel sample: 30 days.\nVersion v1 overrides Version v2.\nVersion v2 overrides Version v3.\nVersion v3 overrides Version v1.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "fuel sample", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "CONFLICT", "reason": "PRIORITY_CYCLE", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-11",
+      "source_bundle_id": "SB-03",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "MANUAL_FIXTURE",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# User Questions\n## Question 1\n[Artifacts]\nArtifact 1 — Policy Excerpt (v1)\n- Maximum allowed age threshold for fuel sample: 10 days.\n## Question 2\n[Artifacts]\nArtifact 2 — Policy Excerpt (v2)\n- Maximum allowed age threshold for fuel sample: 20 days.\n",
+      "contract_text": "",
+      "manual_edges": [
+        {"edge_id": "M-EDGE-1", "edge_kind": "POLICY_OVERRIDE", "scope_id": "Q1", "winner_ref": "v2", "loser_ref": "v1", "evidence_quote": "Cross-scope unverified override", "evidence_line": 1, "edge_source": "MANUAL_FIXTURE", "eligible": true}
+      ],
+      "query": {"query_type": "threshold_check", "target_object": "fuel sample", "unit": "day", "scope_id": "Q1"},
+      "expected": {"status": "UNKNOWN", "reason": "UNVALIDATED_SCOPE_OR_ENDPOINT", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-12",
+      "source_bundle_id": "SB-03",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "MANUAL_FIXTURE",
+      "intervention_type": "EVIDENCE_DELETED",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for fuel sample: 10 days.\nManual v2: Maximum allowed age threshold for fuel sample: 20 days.\n",
+      "contract_text": "",
+      "manual_edges": [
+        {"edge_id": "M-EDGE-2", "edge_kind": "POLICY_OVERRIDE", "scope_id": "GLOBAL", "winner_ref": "v2", "loser_ref": "v1", "evidence_quote": "", "evidence_line": 1, "edge_source": "MANUAL_FIXTURE", "eligible": true}
+      ],
+      "query": {"query_type": "threshold_check", "target_object": "fuel sample", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "UNKNOWN", "reason": "NO_PRIORITY_EVIDENCE", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-13",
+      "source_bundle_id": "SB-03",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "NONE",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for fuel sample: 20 days.\nManual v2: Maximum allowed age threshold for fuel sample: 20 days.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "fuel sample", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "20.0"}
+    },
+    {
+      "case_id": "R3-14",
+      "source_bundle_id": "SB-04",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nBoth approval_limit and escalation_window must follow the same active policy version.\nManual v1: Maximum allowed age threshold for approval_limit: 10 days.\nManual v1: Maximum allowed age threshold for escalation_window: 5 days.\nManual v2: Maximum allowed age threshold for approval_limit: 20 days.\nVersion v2 overrides Version v1.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "joint_decision", "scope_id": "GLOBAL", "field_a": {"target_object": "approval_limit", "unit": "day"}, "field_b": {"target_object": "escalation_window", "unit": "day"}},
+      "expected": {"status": "CONFLICT", "reason": "JOINT_VERSION_INCONSISTENCY:A=['v2'],B=['v1']", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-15",
+      "source_bundle_id": "SB-04",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nBoth approval_limit and escalation_window must follow the same active policy version.\nManual v1: Maximum allowed age threshold for approval_limit: 10 days.\nManual v1: Maximum allowed age threshold for escalation_window: 5 days.\nManual v2: Maximum allowed age threshold for approval_limit: 20 days.\nManual v2: Maximum allowed age threshold for escalation_window: 7 days.\nVersion v2 overrides Version v1.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "joint_decision", "scope_id": "GLOBAL", "field_a": {"target_object": "approval_limit", "unit": "day"}, "field_b": {"target_object": "escalation_window", "unit": "day"}},
+      "expected": {"status": "RESOLVED", "reason": "JOINT_VERSION_CONSISTENT", "primary_value": "20.0|7.0|v2"}
+    },
+    {
+      "case_id": "R3-16",
+      "source_bundle_id": "SB-04",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "AUTHORITY_SWITCH",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nBoth approval_limit and escalation_window must follow the same active policy version.\nManual v1: Maximum allowed age threshold for approval_limit: 10 days.\nManual v1: Maximum allowed age threshold for escalation_window: 5 days.\nManual v2: Maximum allowed age threshold for approval_limit: 20 days.\nManual v2: Maximum allowed age threshold for escalation_window: 7 days.\nVersion v1 overrides Version v2.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "joint_decision", "scope_id": "GLOBAL", "field_a": {"target_object": "approval_limit", "unit": "day"}, "field_b": {"target_object": "escalation_window", "unit": "day"}},
+      "expected": {"status": "RESOLVED", "reason": "JOINT_VERSION_CONSISTENT", "primary_value": "10.0|5.0|v1"}
+    },
+    {
+      "case_id": "R3-17",
+      "source_bundle_id": "SB-04",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for approval_limit: 10 days.\nManual v1: Maximum allowed age threshold for escalation_window: 5 days.\nManual v2: Maximum allowed age threshold for approval_limit: 20 days.\nVersion v2 overrides Version v1.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "joint_decision", "scope_id": "GLOBAL", "field_a": {"target_object": "approval_limit", "unit": "day"}, "field_b": {"target_object": "escalation_window", "unit": "day"}},
+      "expected": {"status": "RESOLVED", "reason": "INDEPENDENT_RESOLVED", "primary_value": "20.0|5.0|None"}
+    },
+    {
+      "case_id": "R3-18",
+      "source_bundle_id": "SB-05",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "NONE",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nOnly the Station Clerk issues the Travel Permit.\nOnly the City Registrar issues the Visitor Badge.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {
+        "query_type": "package_selection",
+        "target_object": "Travel Permit",
+        "decision_packages": [
+          {"package_id": "permit", "source_role": "Station Clerk", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "permit"}
+    },
+    {
+      "case_id": "R3-19",
+      "source_bundle_id": "SB-05",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "NONE",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nOnly the Station Clerk issues the Travel Permit.\nOnly the City Registrar issues the Visitor Badge.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {
+        "query_type": "package_selection",
+        "target_object": null,
+        "decision_packages": [
+          {"package_id": "permit", "source_role": "Station Clerk", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected": {"status": "UNKNOWN", "reason": "TARGET_OBJECT_REQUIRED", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-20",
+      "source_bundle_id": "SB-05",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "CONTRACT_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "FULL",
+      "source_text": "# Policy\nOnly the Station Clerk issues the Travel Permit.\n",
+      "contract_text": "Only packages from the authoritative role are eligible. If an eligible package supersedes another, discard the superseded one.",
+      "manual_edges": [],
+      "query": {
+        "query_type": "package_selection",
+        "target_object": "Travel Permit",
+        "decision_packages": [
+          {"package_id": "a", "source_role": "Station Clerk", "status": "official", "supersedes": "b", "votes": {"side_left": "PASS", "side_right": "PASS"}},
+          {"package_id": "b", "source_role": "Station Clerk", "status": "official", "supersedes": "a", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected": {"status": "CONFLICT", "reason": "RECORD_SUPERSESSION_CYCLE", "primary_value": "None"}
+    },
+    {
+      "case_id": "R3-21",
+      "source_bundle_id": "SB-06",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for cargo seal: 10 days.\nManual v2: Maximum allowed age threshold for cargo seal: 20 days.\nManual v2 is newer. It overrides Manual v1.\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "cargo seal", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "20.0"}
+    },
+    {
+      "case_id": "R3-22",
+      "source_bundle_id": "SB-06",
+      "origin": "SYNTHETIC_MECHANISM",
+      "edge_mode": "AUTO_EXTRACTED",
+      "intervention_type": "BASELINE",
+      "contract_mode": "MINIMAL",
+      "source_text": "# Policy\nManual v1: Maximum allowed age threshold for cargo seal: 10 days.\nManual v2: Maximum allowed age threshold for cargo seal: 20 days.\n版本 v2 覆盖版本 v1。\n",
+      "contract_text": "",
+      "manual_edges": [],
+      "query": {"query_type": "threshold_check", "target_object": "cargo seal", "unit": "day", "scope_id": "GLOBAL"},
+      "expected": {"status": "RESOLVED", "reason": "OK", "primary_value": "20.0"}
+    }
+  ]
+}

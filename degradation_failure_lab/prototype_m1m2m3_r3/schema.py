@@ -22,7 +22,7 @@ class ScopedClaim:
     scope_id: str  # GLOBAL | Q1 | Q4 | Q7 | Q8 | Q9 | SCENARIO_*
     artifact_id: str  # SYSTEM_CONTEXT | A1 | 2 | 3 | 4 | ...
     artifact_kind: str  # NORMATIVE_POLICY | DATA_REPORT | HOTFIX_PATCH | TRANSCRIPT | USER_QUESTION | NOISE_OTHER
-    target_object: str  # normalized object name, e.g. 'main wall', 'travel permit', 'generic_record'
+    target_object: str  # normalized object name, e.g. 'cold bin', 'entry pass', 'generic_record'
     action_or_op: str  # GT | GTE | RECEIVE_FROM | ISSUE | PROVIDE_TO | INITIATE | STATUS | GATE | FALLBACK | PHRASE | TITLE | INSTANCE
     role_slot: str  # provider | recipient | initiator | none
     value: str  # stringified numeric threshold, role name, status name, phrase text, etc.
