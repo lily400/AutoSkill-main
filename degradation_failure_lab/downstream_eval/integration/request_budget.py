@@ -175,6 +175,11 @@ class Ledger:
                        (usage.prompt_tokens if usage else None, usage.cache_tokens if usage else None,
                         usage.completion_tokens if usage else None, number))
 
+    def record_disconnect(self, number, error_type):
+        with self.transaction() as db:
+            if number is not None:
+                db.execute("UPDATE attempts SET state='DISCONNECTED_RETRY',error_type=? WHERE n=?", (error_type, number))
+
     def fail(self, number, error_type):
         with self.transaction() as db:
             if number is not None:
@@ -236,6 +241,10 @@ class MeteredTransport(httpx.AsyncBaseTransport):
                 self.endpoint = configured
         self.inner = inner if inner is not None else httpx.AsyncHTTPTransport(
             retries=0, trust_env=False, http2=False, limits=httpx.Limits(max_connections=1, max_keepalive_connections=0))
+        self.max_disconnect_retries = (
+            max(0, min(3, int(os.environ.get('P1_TRANSPORT_DISCONNECT_RETRIES', '0') or '0')))
+            if self.offline is None else 0
+        )
         self.input_estimate = 0
         self.start_request(None)
 
@@ -297,18 +306,31 @@ class MeteredTransport(httpx.AsyncBaseTransport):
         request.extensions['trace'] = trace
         try:
             max_presend_retries = 3 if self.offline is None else 0
-            attempt_idx = 0
+            presend_idx = 0
+            disconnect_idx = 0
             while True:
                 try:
                     response = await self.inner.handle_async_request(request)
                     break
                 except (httpx.ConnectError, httpx.ConnectTimeout) as error:
                     # Only retry if TCP/TLS handshake failed BEFORE any HTTP request header/body byte was sent.
-                    if attempt_idx < max_presend_retries and self.last_successful_io_stage in (None, 'connect_tcp'):
-                        attempt_idx += 1
+                    if presend_idx < max_presend_retries and self.last_successful_io_stage in (None, 'connect_tcp'):
+                        presend_idx += 1
                         self.last_successful_io_stage = None
                         import asyncio
-                        await asyncio.sleep(1.5 * attempt_idx)
+                        await asyncio.sleep(1.5 * presend_idx)
+                        continue
+                    raise
+                except (httpx.RemoteProtocolError, httpx.ReadError) as error:
+                    # Explicitly metered retry on zero-header server disconnect: failed attempt remains permanently
+                    # recorded and counted in budget.sqlite3, and retry reserves a new attempt under the same hard cap.
+                    if self.observed_http_status is None and disconnect_idx < self.max_disconnect_retries:
+                        disconnect_idx += 1
+                        self.ledger.record_disconnect(self.last_number, type(error).__name__)
+                        self.last_successful_io_stage = None
+                        import asyncio
+                        await asyncio.sleep(2.0 * disconnect_idx)
+                        self.last_number = self.ledger.reserve(self.arm, self.trial, self.lease, self.input_estimate)
                         continue
                     raise
         except BaseException as error:
