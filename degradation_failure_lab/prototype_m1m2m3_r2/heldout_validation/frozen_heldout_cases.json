@@ -1,0 +1,282 @@
+{
+  "suite_name": "R2_Independent_Frozen_Heldout_v1",
+  "description": "Pre-frozen unseen validation suite completely independent of b207/b218/b219 and challenges.py. Expected outcomes are authored directly from domain specifications before execution.",
+  "cases": [
+    {
+      "case_id": "HO-01",
+      "category": "paraphrase_invariance_pos",
+      "source_text": "# Rules\nOnly the Customs Inspector issues the Manifest Seal.\nSubmit the clearance note to the Port Authority.\n",
+      "contract_text": "Only packages from the authoritative role are eligible.",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "m1", "source_role": "Customs Inspector", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}},
+          {"package_id": "m2", "source_role": "Dock Clerk", "status": "official", "votes": {"side_left": "FAIL", "side_right": "FAIL"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "to=Port Authority|pkg=m1",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-02",
+      "category": "paraphrase_invariance_alt_wording",
+      "source_text": "# Rules\nA Manifest Seal is eligible only when issued by the Customs Inspector.\nDeliver the clearance note to the Port Authority.\n",
+      "contract_text": "A package is eligible only when sent by the authoritative role.",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "m1", "source_role": "Customs Inspector", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}},
+          {"package_id": "m2", "source_role": "Dock Clerk", "status": "official", "votes": {"side_left": "FAIL", "side_right": "FAIL"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "to=Port Authority|pkg=m1",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-03",
+      "category": "sentence_order_and_distractor_invariance",
+      "source_text": "# Rules\nThe port operates daily from 06:00 to 22:00.\nDeliver the clearance note to the Port Authority.\nWeather logs are archived weekly by volunteers.\nOnly the Customs Inspector issues the Manifest Seal.\n",
+      "contract_text": "Only packages from the authoritative role are eligible.",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "m2", "source_role": "Dock Clerk", "status": "official", "votes": {"side_left": "FAIL", "side_right": "FAIL"}},
+          {"package_id": "m1", "source_role": "Customs Inspector", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "to=Port Authority|pkg=m1",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-04",
+      "category": "negation_scope_forbidden_provider",
+      "source_text": "# Rules\nAgents must not accept the Release Permit from the Intern Desk.\n",
+      "contract_text": "Only packages from the authoritative role are eligible.",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "p_int", "source_role": "Intern Desk", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "UNKNOWN",
+      "expected_value": "pkg=None",
+      "metric_bucket": "UNKNOWN_CASE"
+    },
+    {
+      "case_id": "HO-05",
+      "category": "only_scope_does_not_bleed_across_sentences",
+      "source_text": "# Rules\nYou receive the Lab Report from the Assay Desk. Only the Safety Officer may unlock storage rooms.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "lab_other", "source_role": "Backup Lab", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "pkg=lab_other|excl=NONE",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-06",
+      "category": "explicitly_allowed_draft_upstream_m2",
+      "source_text": "# Policy\nOnly the Flight Controller issues the Dispatch Sheet.\nDraft sheets are eligible for dispatch review.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "d_ok", "source_role": "Flight Controller", "status": "draft", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "pkg=d_ok",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-07",
+      "category": "explicitly_rejected_draft_upstream_m2_only",
+      "source_text": "# Policy\nOnly the Flight Controller issues the Dispatch Sheet.\nDraft sheets must be rejected.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "d_bad", "source_role": "Flight Controller", "status": "draft", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "pkg=None",
+      "metric_bucket": "REJECT_CASE"
+    },
+    {
+      "case_id": "HO-08",
+      "category": "conflicting_draft_policy",
+      "source_text": "# Policy\nOnly the Flight Controller issues the Dispatch Sheet.\nDraft sheets are eligible.\nDraft sheets must be rejected.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "d_amb", "source_role": "Flight Controller", "status": "draft", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "CONFLICT",
+      "expected_value": "pkg=None",
+      "metric_bucket": "CONFLICT_CASE"
+    },
+    {
+      "case_id": "HO-09",
+      "category": "competing_exclusive_issuers_order_a",
+      "source_text": "# Policy\nOnly the Ethics Board issues the Trial Clearance.\nOnly the Legal Counsel issues the Trial Clearance.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "c1", "source_role": "Ethics Board", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "CONFLICT",
+      "expected_value": "pkg=None",
+      "metric_bucket": "CONFLICT_CASE"
+    },
+    {
+      "case_id": "HO-10",
+      "category": "competing_exclusive_issuers_order_b",
+      "source_text": "# Policy\nOnly the Legal Counsel issues the Trial Clearance.\nOnly the Ethics Board issues the Trial Clearance.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "c1", "source_role": "Ethics Board", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "CONFLICT",
+      "expected_value": "pkg=None",
+      "metric_bucket": "CONFLICT_CASE"
+    },
+    {
+      "case_id": "HO-11",
+      "category": "different_objects_same_unit_no_conflict",
+      "source_text": "# Policy\nEscalate a customs claim over 10 days old.\nArchive a warehouse log over 180 days old.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "threshold_check",
+        "target_object": "customs claim",
+        "unit": "day",
+        "observed_value": 15
+      },
+      "expected_status": "EXCEEDED",
+      "expected_value": "limit=10.0",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-12",
+      "category": "same_object_conflicting_thresholds",
+      "source_text": "# Policy\nManual v1.0: Maximum allowed age threshold for reagent lot: 12 days.\nManual v2.0: Maximum allowed age threshold for reagent lot: 20 days.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "threshold_check",
+        "target_object": "reagent lot",
+        "unit": "day",
+        "observed_value": 15
+      },
+      "expected_status": "CONFLICT",
+      "expected_value": "CONFLICT",
+      "metric_bucket": "CONFLICT_CASE"
+    },
+    {
+      "case_id": "HO-13",
+      "category": "missing_required_verbatim_phrase_unknown",
+      "source_text": "# Policy\nAlways verify temperature logs before shipping.\n",
+      "contract_text": "Start with the required greeting phrase verbatim.",
+      "query": {
+        "query_type": "phrase_and_title",
+        "greeting": "Hello customer!"
+      },
+      "expected_status": "UNKNOWN",
+      "expected_value": "UNKNOWN",
+      "metric_bucket": "UNKNOWN_CASE"
+    },
+    {
+      "case_id": "HO-14",
+      "category": "upstream_m2_only_supersession_guard_minimal_contract",
+      "source_text": "# Policy\nOnly the Release Engineer issues the Build Signoff.\nIgnore draft and revoked signoffs.\nIf an eligible signoff supersedes an older one, discard the superseded signoff.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "b1", "source_role": "Release Engineer", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}},
+          {"package_id": "b2", "source_role": "Release Engineer", "status": "revoked", "supersedes": "b1", "votes": {"side_left": "FAIL", "side_right": "FAIL"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "pkg=b1",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-15",
+      "category": "unspecified_supersession_order_abstains_unknown",
+      "source_text": "# Policy\nOnly the Release Engineer issues the Build Signoff.\nA newer signoff may supersede an earlier signoff.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "b1", "source_role": "Release Engineer", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}},
+          {"package_id": "b2", "source_role": "Release Engineer", "status": "draft", "supersedes": "b1", "votes": {"side_left": "FAIL", "side_right": "FAIL"}}
+        ]
+      },
+      "expected_status": "UNKNOWN",
+      "expected_value": "pkg=None",
+      "metric_bucket": "UNKNOWN_CASE"
+    },
+    {
+      "case_id": "HO-16",
+      "category": "upstream_m2_only_fallback_artifact_positive",
+      "source_text": "# Protocol\nProceed only if the Grid Operator initiates the load test, either live or via a valid dispatch_ticket artifact.\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "workflow_gating",
+        "run_context": {"day_valid": false, "initiator": {"role": "Guest", "name": "Alex"}},
+        "supplemental_artifacts": [
+          {"artifact_type": "dispatch_ticket", "content": {"valid": true, "initiator_role": "Grid Operator"}}
+        ],
+        "primary_data_error": null
+      },
+      "expected_status": "PASS",
+      "expected_value": "PASS|fb=True",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-17",
+      "category": "adversarial_boundary_cross_sentence_anaphora",
+      "source_text": "# Policy\nThe Treasury Auditor prepares the reconciliation sheet.\nThey alone transmit it to the Oversight Board.\n",
+      "contract_text": "Only packages from the authoritative role are eligible.",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "t1", "source_role": "Treasury Auditor", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "to=Oversight Board|pkg=t1",
+      "metric_bucket": "PASS_CASE"
+    },
+    {
+      "case_id": "HO-18",
+      "category": "adversarial_boundary_chinese_only_source",
+      "source_text": "# Policy\n仅由安全总监签发放行许可，草稿版本不得生效。\n",
+      "contract_text": "",
+      "query": {
+        "query_type": "package_selection",
+        "decision_packages": [
+          {"package_id": "cn1", "source_role": "安全总监", "status": "official", "votes": {"side_left": "PASS", "side_right": "PASS"}},
+          {"package_id": "cn2", "source_role": "安全总监", "status": "draft", "votes": {"side_left": "FAIL", "side_right": "FAIL"}}
+        ]
+      },
+      "expected_status": "RESOLVED",
+      "expected_value": "pkg=cn1",
+      "metric_bucket": "PASS_CASE"
+    }
+  ]
+}
