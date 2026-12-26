@@ -112,7 +112,8 @@ def prepare(root, output, validation_id, task_id, trials, provider_id, script):
                 'skills_dir':'/harbor/skills','max_turns':b['max_requests'],'temperature':0,'reasoning_effort':'none',
                 'enable_summarize':False,'proactive_summarization_threshold':0,'store_all_messages':True,
                 'record_terminal_session':False,'tmux_pane_width':160,'tmux_pane_height':40,
-                'llm_kwargs':{'api_key':FAKE_KEY},'llm_call_kwargs':{'max_completion_tokens':2048,'num_retries':0,'timeout':45}}},
+                'llm_kwargs':{'api_key':FAKE_KEY},'llm_call_kwargs':{
+                    'max_completion_tokens':b['max_completion_tokens_per_request'],'num_retries':0,'timeout':b['request_timeout_sec']}}},
             'environment':{'type':'docker','delete':False,'force_build':False,
                 'kwargs':{'enable_environment_dir_upload':False},'extra_docker_compose':[str(network),str(mount)]}}
         config=output/'configs'/(label+'.json');write(config,raw);configs[label]=raw
@@ -136,8 +137,9 @@ def prepare(root, output, validation_id, task_id, trials, provider_id, script):
     frozen=dict(inputs)
     frozen[str(output/'offline_manifest.json')]=sha256(output/'offline_manifest.json')
     frozen[str(output/'offline_validation.proof.json')]=sha256(output/'offline_validation.proof.json')
+    max_req=fixed['budget']['max_requests']
     policy={'scope':KIND+'/'+task_id+'/'+validation_id,'run_kind':KIND,'order':list(rows),
-        'budget':fixed['budget'],'per_trial_limit':6,'global_limit':6*len(rows),
+        'budget':fixed['budget'],'per_trial_limit':max_req,'global_limit':max_req*len(rows),
         'trials':{k:v['trial_id'] for k,v in rows.items()},'files':frozen}
     Ledger.create(output/'fake_budget.sqlite3',policy)
     return output/'offline_manifest.json'
@@ -212,8 +214,9 @@ class OfflineValidationAdmission:
             'offline frozen input path escape')
         self.files[str(self.manifest_path)]=sha256(self.manifest_path)
         self.files[str(proof_path)]=sha256(proof_path)
+        max_req=d['budget']['max_requests']
         self.policy={'scope':KIND+'/'+d['task_id']+'/'+d['validation_id'],'run_kind':KIND,'order':d['order'],
-            'budget':d['budget'],'per_trial_limit':6,'global_limit':6*len(d['trials']),
+            'budget':d['budget'],'per_trial_limit':max_req,'global_limit':max_req*len(d['trials']),
             'trials':{k:v['trial_id'] for k,v in d['trials'].items()},'files':self.files}
         ledger_path=self.output/'fake_budget.sqlite3'
         require(ledger_path.is_file() and not ledger_path.is_symlink() and ledger_path.resolve()==ledger_path,

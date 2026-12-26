@@ -2,7 +2,10 @@
 import importlib.util
 import json
 from pathlib import Path
-import resource
+try:
+    import resource
+except ImportError:
+    resource = None
 import subprocess
 import tempfile
 from xml.etree import ElementTree
@@ -56,11 +59,14 @@ def docker_executor(output, image):
         def bounded_exec(self, cid, args, *, payload=None, timeout=10):
             command = ['docker','exec', *(['-i'] if payload is not None else []), cid, *args]
             def limit_files():
-                resource.setrlimit(resource.RLIMIT_FSIZE, (LIMIT, LIMIT))
+                if resource is not None:
+                    resource.setrlimit(resource.RLIMIT_FSIZE, (LIMIT, LIMIT))
             with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
                 try:
-                    process = subprocess.run(command, input=payload, stdout=out, stderr=err,
-                                             text=True, timeout=timeout, preexec_fn=limit_files)
+                    run_kwargs = dict(input=payload, stdout=out, stderr=err, text=True, timeout=timeout)
+                    if resource is not None:
+                        run_kwargs['preexec_fn'] = limit_files
+                    process = subprocess.run(command, **run_kwargs)
                     timed_out = False
                     code = process.returncode
                 except subprocess.TimeoutExpired:

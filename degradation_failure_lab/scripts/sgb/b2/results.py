@@ -11,6 +11,14 @@ from common import (BATCH, CHECKPOINT, MANIFEST, STRATA, csv_file, digest, froze
 from asset_paths import generation_for_reporting
 from upstream import CONTRACT, OBSERVED_TOKENS, REQUESTS, no_generated_skills, run_dir
 from downstream import BATCH_SCOPE, SCOPE
+from downstream_eval.scoring.cohort_stats import (
+    TrialIdentity,
+    TrialOutcome,
+    classify_trial_status,
+    extract_pair_id,
+    pair_arms,
+    summarize_by_arm,
+)
 
 def upstream_results(work, batch):
     rows = []
@@ -153,10 +161,15 @@ def downstream_results(work, batch):
                                     "status": "ORIGINAL_ONLY_FAILURE", "A": "FAIL", "oracle_a": str(xml),
                                     "cause": "UNKNOWN", "evidence": row["evidence"]}
                                    for test, status in cases.items() if status == "FAIL")
-        if plan["kind"] == "ab":
-            for pair in ("P01", "P02", "P03"):
-                a, ca, ra = scored.get(pair+"A", (None, {}, {}))
-                b, cb, rb = scored.get(pair+"B", (None, {}, {}))
+        if plan["kind"] in ("ab", "cd"):
+            pair_ids = sorted({
+                extract_pair_id(lbl, plan["conditions"], plan["kind"])
+                for lbl in plan["conditions"]
+            })
+            suffixes = ("A", "B") if plan["kind"] == "ab" else ("C", "D")
+            for pair in pair_ids:
+                a, ca, ra = scored.get(pair + suffixes[0], (None, {}, {}))
+                b, cb, rb = scored.get(pair + suffixes[1], (None, {}, {}))
                 for case in sorted(set(ca) | set(cb)):
                     which = classify_pair(ca.get(case), cb.get(case))
                     point = {"task_id": plan["task_id"], "pair": pair, "testcase": case, "A": ca.get(case), "B": cb.get(case),
@@ -215,11 +228,13 @@ def budget(work, upstream, batch):
         totals = {key: sum(r[key] for r in runs) for key in
                   ("reserved", "requests", "unknown_requests", "input_tokens", "cached_tokens", "output_tokens")}
         downstream = stage.endswith("DOWNSTREAM")
+        prereg_budget = read(work / SCOPE)["budget"] if (work / SCOPE).is_file() else {}
+        trial_token_cap = prereg_budget.get("max_input_tokens_total", 196608)
         accounting.append({"stage": stage, "hard_request_limit": limit, "transport_reservations": totals["reserved"],
                            "actual_requests": totals["requests"], "requests_without_response": totals["unknown_requests"],
                            "input_tokens_known": totals["input_tokens"], "cached_input_tokens_known": totals["cached_tokens"],
                            "output_tokens_known": totals["output_tokens"], "transport_retries": 0,
-                           "token_limit_per_run": 196608 if downstream else OBSERVED_TOKENS,
+                           "token_limit_per_run": trial_token_cap if downstream else OBSERVED_TOKENS,
                            "token_limit_kind": "trial_input" if downstream else "observed_total_before_next_request",
                            "actual_billed_usd": "UNKNOWN" if "UNKNOWN" in fees else (sum(fees) if fees else "")})
     put(work / "evidence/b2_budget_ledger.json", {
@@ -231,28 +246,61 @@ def budget(work, upstream, batch):
     return accounting
 
 
-def averages(rows, batch):
-    grouped = defaultdict(dict)
-    for r in rows:
-        if r["kind"] == "ab" and r["status"] == "SCORED":
-            grouped[r["task_id"]][r["label"]] = r
-    source = {r["task_id"]: r["source_bundle_id"] for r in batch["tasks"]}
-    per = {}
-    for tid, outcomes in grouped.items():
-        diffs = []
-        for pair in ("P01", "P02", "P03"):
-            a, b = outcomes.get(pair+"A"), outcomes.get(pair+"B")
-            if a and b:
-                diffs.append(b["passed"]/b["cases"] - a["passed"]/a["cases"])
-        if diffs:
-            per[tid] = fmean(diffs)
-    by_source = defaultdict(list)
-    for tid, delta in per.items():
-        by_source[source[tid]].append(delta)
-    return {"matched_task_count": len(per), "matched_source_bundles": len(by_source),
-            "task_macro_case_delta": fmean(per.values()) if per else None,
-            "source_macro_case_delta": fmean(fmean(v) for v in by_source.values()) if by_source else None,
-            "per_task": per}
+def averages(rows, batch, *, baseline_arm="OriginalSkill", treatment_arm="ImprovedSkill"):
+    """Dynamic PP + conservative ITT + source-clustered aggregation over arbitrary arms & pairs."""
+    source = {r["task_id"]: r.get("source_bundle_id", "") for r in batch["tasks"]}
+    outcomes = []
+    for idx, r in enumerate(rows):
+        if not r.get("label") or not r.get("treatment"):
+            continue
+        started = r.get("status") != "NOT_RUN"
+        scored = r.get("status") == "SCORED"
+        status = classify_trial_status(
+            started=started,
+            scored=scored,
+            task_success=r.get("task_success"),
+            infra_ok=r.get("infra_ok"),
+            failure_kind=r.get("failure_kind"),
+        )
+        cases_dict = {}
+        if scored and isinstance(r.get("cases"), int) and r["cases"] > 0 and isinstance(r.get("passed"), int):
+            for c_idx in range(r["cases"]):
+                cases_dict[f"case_{c_idx}"] = c_idx < r["passed"]
+        pair_id = extract_pair_id(r["label"], {r["label"]: r["treatment"]}, r.get("kind", ""))
+        ident = TrialIdentity(
+            experiment_id=str(r.get("experiment_id") or ""),
+            task_id=str(r["task_id"]),
+            protocol_id=str(r.get("protocol_id") or r.get("kind") or ""),
+            skillbank_hash=str(r.get("skillbank_hash") or ""),
+            trial_id=f"{r.get('experiment_id') or idx}:{r['label']}",
+            pair_id=pair_id,
+            arm=str(r["treatment"]),
+            model=str(r.get("model") or ""),
+            oracle_version=str(r.get("oracle_version") or r.get("version") or ""),
+        )
+        outcomes.append(TrialOutcome(
+            identity=ident,
+            status=status,
+            cases=cases_dict,
+            requests=int(r.get("requests") or 0),
+            input_tokens=int(r.get("input_tokens") or 0),
+            cached_tokens=int(r.get("cached_tokens") or 0),
+            output_tokens=int(r.get("output_tokens") or 0),
+            source_bundle_id=source.get(r["task_id"], ""),
+            evidence_path=str(r.get("evidence") or ""),
+        ))
+
+    by_arm = summarize_by_arm(outcomes)
+    paired = pair_arms(outcomes, baseline_arm=baseline_arm, treatment_arm=treatment_arm)
+    return {
+        "matched_task_count": paired["matched_task_count"],
+        "matched_source_bundles": paired["matched_source_bundle_count"],
+        "task_macro_case_delta": paired["task_macro_case_delta"],
+        "source_macro_case_delta": paired["source_macro_case_delta"],
+        "per_task": paired["per_task_case_delta"],
+        "by_arm": by_arm,
+        "paired_summary": paired,
+    }
 
 
 def pilot_deltas(rows):

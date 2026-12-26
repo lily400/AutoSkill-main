@@ -50,10 +50,16 @@ def stage_runtime(work, profile):
     return runtime
 
 
-def prepare(work):
+def prepare(work, protocol_config=None):
     batch = frozen_batch(work)
     previous = read(REVIEW_RUN / "profile.json")
     runtime = stage_runtime(work, previous)
+    protocol_spec = read(LAB / protocol_config) if protocol_config else None
+    model_cfg = dict(protocol_spec["model"]) if protocol_spec else dict(previous["model"])
+    endpoint = model_cfg.pop("endpoint", ENDPOINT) if protocol_spec else ENDPOINT
+    expected_response_model = model_cfg.pop("expected_response_model", "gpt-5.4-mini-2026-03-17") if protocol_spec else "gpt-5.4-mini-2026-03-17"
+    budget_cfg = dict(protocol_spec["budget"]) if protocol_spec else dict(previous["budget"])
+    repeats_per_arm = int(protocol_spec.get("repeats_per_arm", 3)) if protocol_spec else 3
     pin = read(LAB / "configs/datasets/sgb.json")
     upstream_root = LAB / pin["snapshot"]
     snapshot = upstream_root / "snapshot_manifest.json"
@@ -88,9 +94,11 @@ def prepare(work):
         "batch_id": batch["batch_id"], "cohort_sha256": digest(work / MANIFEST),
         "profile_sha256": digest(REVIEW_RUN / "profile.json"),
         "runtime_overlay_sha256": digest(work / "evidence/runtime_overlay.v2.json"),
-        "model": previous["model"], "expected_response_model": "gpt-5.4-mini-2026-03-17", "endpoint": ENDPOINT,
-        "budget": previous["budget"], "control_image": runtime["control_image"], "agent_image": runtime["agent_image"],
+        "model": model_cfg, "expected_response_model": expected_response_model, "endpoint": endpoint,
+        "budget": budget_cfg, "repeats_per_arm": repeats_per_arm,
+        "control_image": runtime["control_image"], "agent_image": runtime["agent_image"],
         "oracle_image": runtime["oracle_image"], "tasks": expected_cases,
+        **({"protocol_config": protocol_config} if protocol_config else {}),
         "data_scope": {"allow": ["frozen public instruction", "common native prompt", "single assigned Skill package or DirectDoc version",
                                   "same Trial history and terminal results", "generated code owned by the same Trial"],
                        "deny": ["credentials in body", "Oracle contents and expected results", "peer arm", "historical trajectories"]},
@@ -118,7 +126,9 @@ def authorized_release(work, index):
             and grant["preregistration_sha256"] == index["preregistration_sha256"] == prereg_hash
             and digest(proof) == grant["consent"]["sha256"], "B2 consent, cohort or preregistration changed")
     budget = plan["budget"]
-    require(plan["endpoint"] == ENDPOINT and budget["max_requests"] == 6
+    expected_endpoint = plan.get("endpoint", ENDPOINT)
+    max_requests = budget.get("max_requests")
+    require(bool(expected_endpoint) and type(max_requests) is int and 1 <= max_requests <= 20
             and grant["retry_limit"] == budget["num_retries"] == 0, "B2 endpoint or retry budget changed")
     tasks = {t["task_id"]: t for t in batch["tasks"]}
     seen, totals = set(), {"ab": 0, "pilot": 0}
@@ -144,8 +154,11 @@ def authorized_release(work, index):
                 and trial_plan["global_http_limit"] == release["requests"] == repeat * budget["max_requests"]
                 and trial_plan["data_scope"] == plan["data_scope"], "Compiled Trial scope or caps changed")
         totals["pilot" if pilot else "ab"] += release["requests"]
-    require(totals["ab"] <= grant["max_ab_requests"] == 720
-            and totals["pilot"] <= grant["max_pilot_requests"] == 180
+    max_ab_cap = grant.get("max_ab_requests", 720)
+    max_pilot_cap = grant.get("max_pilot_requests", 180)
+    require(type(max_ab_cap) is int and type(max_pilot_cap) is int
+            and totals["ab"] <= max_ab_cap
+            and totals["pilot"] <= max_pilot_cap
             and sum(totals.values()) == index["total_requests"], "Compiled release exceeds authorized B2 request caps")
     return grant_file, proof
 

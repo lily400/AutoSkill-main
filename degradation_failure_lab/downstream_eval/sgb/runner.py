@@ -213,7 +213,7 @@ def execute_batch(root, output, config, *, run_trial, grade, exposure, task_succ
             kind = failure_kind(dict(score, task_success=task_success(score)), native.get('exception_info'), attempts=attempts,
                                 native_result=native, max_turns=profile['budget']['max_requests'])
             infra = kind != 'infrastructure_failure'
-            success = bool(task_success(score)) if infra and kind != 'budget_exhausted' else False
+            success = bool(task_success(score)) if infra and kind not in ('budget_exhausted', 'budget_truncated') else False
             tools = trial.paths.trial_dir / 'p1-observer/p1-tool-actions.jsonl'
             tool_calls = sum(json.loads(line).get('stage') == 'submitted' for line in tools.read_text().splitlines()) if tools.exists() else 0
             record = {'label':label, 'condition':config.conditions[label],
@@ -227,6 +227,45 @@ def execute_batch(root, output, config, *, run_trial, grade, exposure, task_succ
                       'http_attempts':len(attempts),
                       'token_usage':{k:sum(a.get(k) or 0 for a in attempts) for k in ['input_tokens','cached_tokens','output_tokens']},
                       'unknown_usage_attempts':sum(a['input_tokens'] is None for a in attempts)}
+            try:
+                from downstream_eval.integration.provision_evidence import build_provision_evidence
+                manifest_data = read(output / 'manifests' / (label + '.json'))
+                staged_root = Path(manifest_data['staged_root'])
+                exposed_ids = list(observed.get('model_body_exposed_ids') or [])
+                sent_bodies = [
+                    (sid, (staged_root / sid / 'SKILL.md').read_bytes())
+                    for sid in exposed_ids
+                    if (staged_root / sid / 'SKILL.md').is_file()
+                ]
+                installed_hashes = {
+                    p.split('/')[0]: h for p, h in manifest_data.get('files', {}).items()
+                    if p.endswith('/SKILL.md')
+                }
+                prov = build_provision_evidence(
+                    experiment_id=config.experiment_id,
+                    task_id=config.task_id,
+                    trial_id=native_config.trial_name,
+                    arm=label,
+                    supply_mode=profile.get('supply_mode') or profile.get('protocol_id') or 'unknown',
+                    protocol_id=profile.get('protocol_id') or 'unknown',
+                    protocol_config=profile.get('protocol_config'),
+                    model_name=profile['model']['name'],
+                    expected_response_model=profile['model'].get('expected_response_model') or profile['model']['name'].split('/', 1)[-1],
+                    skillbank_total_count=len(manifest_data.get('metadata') or {}),
+                    allowed_skill_ids=sorted(manifest_data.get('metadata') or {}),
+                    installed_skill_hashes=installed_hashes,
+                    selected_skill_ids=exposed_ids,
+                    sent_skill_bodies=sent_bodies,
+                    expected_skill_hashes=installed_hashes,
+                    per_request_wire_messages=[
+                        {'request_number': i + 1, 'input_tokens': a.get('input_tokens') or a.get('input_estimate') or 0}
+                        for i, a in enumerate(attempts)
+                    ],
+                )
+                write(output / 'outcomes' / label / 'provision_evidence.json', prov)
+                record['provision_evidence'] = str(output / 'outcomes' / label / 'provision_evidence.json')
+            except Exception:
+                pass
             if fixture:
                 if ledger.snapshot()['attempts']:
                     raise RuntimeError('Offline fixture recorded an HTTP attempt')
@@ -247,6 +286,14 @@ def execute_batch(root, output, config, *, run_trial, grade, exposure, task_succ
             attempts = [a for a in ledger.snapshot()['attempts'] if a['arm'] == label]
             kind = failure_kind({}, error=error, stage=stage, attempts=attempts)
             infra = kind != 'infrastructure_failure'
+            # Preserve independent Oracle score evidence if a prior turn already produced a valid
+            # submission before a length-truncation or budget stop, without forging completion.
+            partial_trial = getattr(error, 'partial_trial', None)
+            if kind in ('budget_truncated', 'budget_exhausted') and partial_trial is not None and not score:
+                try:
+                    score = grade(partial_trial, output / 'outcomes' / label / 'oracle')
+                except BaseException:
+                    score = {}
             record = {'label':label, 'condition':config.conditions[label], 'outcome_schema':2,
                       'task_success':False if infra else None, 'infra_ok':infra, 'failure_kind':kind,
                       'failure_category':kind, 'failed_stage':stage, 'error_type':type(error).__name__,

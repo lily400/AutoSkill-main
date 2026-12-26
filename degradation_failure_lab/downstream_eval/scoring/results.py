@@ -8,6 +8,7 @@ INFRA_FAILURES = {'environment_error', 'scorer_timeout', 'candidate_protocol_err
                   'submission_origin_unknown'}
 BUDGET_MESSAGES = ('HTTP limit ', 'Persistent input Token budget reached',
                    'P1 request/input token budget exhausted')
+TRUNCATION_MESSAGES = ('RESPONSE_LENGTH_TRUNCATED',)
 
 
 def completion_state(native, max_turns):
@@ -39,6 +40,8 @@ def failure_kind(score, native_exception=None, *, error=None, stage=None, attemp
     info = native_exception or {}
     name = type(error).__name__ if error is not None else info.get('exception_type', info.get('type', ''))
     message = str(error) if error is not None else str(info.get('exception_message', info.get('message', '')))
+    if any(part in message for part in TRUNCATION_MESSAGES):
+        return 'budget_truncated'
     if name == 'AgentTimeoutError' or any(part in message for part in BUDGET_MESSAGES):
         return 'budget_exhausted'
     if native_exception or error is not None:

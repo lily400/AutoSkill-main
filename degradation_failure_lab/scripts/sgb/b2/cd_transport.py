@@ -5,9 +5,10 @@ from downstream_eval.integration.skill_use import SkillUseGuard, digest, normali
 from structured_selection import SELECTION_MODE, native_selection, selection_format
 
 
-def guard_for_cd(seed, budget, task_path, work, *, selection_mode=None):
+def guard_for_cd(seed, budget, task_path, work, *, selection_mode=None, expected_model=None):
     if selection_mode not in (None, SELECTION_MODE):
         raise ValueError("Unknown C/D selection mode")
+    target_model = expected_model or "gpt-5.4-mini-2026-03-17"
     public = normalize((work / task_path / "instruction.md").read_text(encoding="utf-8")).strip()
 
     class CDGuard(SkillUseGuard):
@@ -46,7 +47,7 @@ def guard_for_cd(seed, budget, task_path, work, *, selection_mode=None):
                     self.stop("CD_STRUCTURED_FORMAT_CHANGED")
                 fields.add("response_format")
             if (not set(payload) <= fields
-                    or payload.get("model") != "gpt-5.4-mini-2026-03-17"
+                    or payload.get("model") != target_model
                     or payload.get("max_completion_tokens") != budget["max_completion_tokens_per_request"]
                     or payload.get("temperature") != 0 or payload.get("reasoning_effort") != "none"
                     or type(payload.get("seed")) is not int or payload["seed"] != seed):
@@ -74,7 +75,7 @@ def guard_for_cd(seed, budget, task_path, work, *, selection_mode=None):
         def after_wire(self, status, raw):
             if 200 <= status < 300:
                 response = strict_json(raw)
-                if response.get("model") != "gpt-5.4-mini-2026-03-17":
+                if response.get("model") != target_model:
                     self.stop("CD_INCORRECT_MODEL_RESPONSE")
                 self.emit("cd_response_model", model=response["model"],
                           system_fingerprint=response.get("system_fingerprint"))

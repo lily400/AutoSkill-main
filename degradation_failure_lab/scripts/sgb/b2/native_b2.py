@@ -260,6 +260,7 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
     if scope == "cd":
         require(set(pair_seeds or {}) == set(condition) and set(treatments) == {"OriginalSkill", "ImprovedSkill"},
                 "C/D full-bank seeds or treatment set")
+    max_requests = budget["max_requests"]
     profile = {
         "experiment_id": output.name, "task_id": tid, "generator_run_id": run.name, "conditions": condition,
         "arms": sorted(set(condition.values())), "trial_order": order, "model": plan["model"], "budget": budget,
@@ -267,8 +268,9 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
         "frozen_agent_image_id": plan["agent_image"], "approval_environment_variable": "B2_ALLOW_PAID",
         "protocol_id": skill_use.PROTOCOL,
         "supply_mode": skill_use.PROTOCOL if scope == "cd" else controlled_provision.MODE,
-        "hard_http_budget": {"database": str(output / "budget.sqlite3"), "order": order, "per_arm_limit": 6,
-                             "global_limit": 6*len(order)},
+        "hard_http_budget": {"database": str(output / "budget.sqlite3"), "order": order, "per_arm_limit": max_requests,
+                             "global_limit": max_requests * len(order)},
+        **({"protocol_config": plan["protocol_config"]} if plan.get("protocol_config") else {}),
     }
     instruction = (path / "instruction.md").read_text(encoding="utf-8")
     if scope == "cd":
@@ -355,6 +357,9 @@ def project(work, output, task, condition, scope, plan, oracle, treatments, gene
         "directdoc": docs, "oracle_path": oracle[0].relative_to(work).as_posix(), "expected_cases": oracle[1],
         "code_sha256": digest(Path(__file__)), "inputs": frozen, "data_scope": plan["data_scope"],
         "skill_context": skill_context,
+        **({"protocol_config": plan["protocol_config"]} if plan.get("protocol_config") else {}),
+        **({"expected_response_model": plan["expected_response_model"]} if plan.get("expected_response_model") else {}),
+        **({"endpoint": plan["endpoint"]} if plan.get("endpoint") else {}),
     }
     if selection_mode is not None:
         from structured_selection import SELECTION_MODE
@@ -428,7 +433,7 @@ def compile_batch(work, task_id=None):
                     else:
                         path = project(work, output, task, schedule, scope, plan, oracle, supply, origin)
                     releases.append({"task_id": tid, "kind": scope, "path": path.relative_to(work).as_posix(),
-                                     "sha256": digest(path), "requests": 6 * len(schedule)})
+                                     "sha256": digest(path), "requests": plan["budget"]["max_requests"] * len(schedule)})
                 except (FileNotFoundError, ValueError, BudgetStop) as exc:
                     pending[f"{tid}/{scope}"] = str(exc)
         except (FileNotFoundError, ValueError, BudgetStop) as exc:
@@ -440,10 +445,11 @@ def compile_batch(work, task_id=None):
 
 
 def scope_guard(plan, output, label, work):
+    expected_model = plan.get("expected_response_model") or "gpt-5.4-mini-2026-03-17"
     if plan["kind"] == "cd":
         from cd_transport import guard_for_cd
         return guard_for_cd(plan["trials"][label]["pair_seed"], plan["budget"], plan["task_path"], work,
-                            selection_mode=plan.get("selection_mode"))
+                            selection_mode=plan.get("selection_mode"), expected_model=expected_model)
     public = normalize((within(work, plan["task_path"]) / "instruction.md").read_text(encoding="utf-8")).strip()
     note = PUBLIC_NOTE
     direct = label == "DirectDoc"
@@ -466,7 +472,7 @@ def scope_guard(plan, output, label, work):
 
         def before_wire(self, payload, raw):
             allowed = {"model", "temperature", "reasoning_effort", "max_completion_tokens", "stream", "messages"}
-            if (not set(payload) <= allowed or payload.get("model") != "gpt-5.4-mini-2026-03-17"
+            if (not set(payload) <= allowed or payload.get("model") != expected_model
                     or payload.get("max_completion_tokens") != plan["budget"]["max_completion_tokens_per_request"]
                     or payload.get("temperature") != 0 or payload.get("reasoning_effort") != "none"):
                 self.stop("B2_MODEL_OR_REQUEST_SHAPE")
@@ -499,7 +505,7 @@ def scope_guard(plan, output, label, work):
             self.emit("b2_approved_scope", trial_kind=plan["kind"], document_count=len(sources), frames=len(approved))
 
         def after_wire(self, status, raw):
-            if 200 <= status < 300 and strict_json(raw).get("model") != "gpt-5.4-mini-2026-03-17":
+            if 200 <= status < 300 and strict_json(raw).get("model") != expected_model:
                 self.stop("B2_INCORRECT_MODEL_RESPONSE")
             super().after_wire(status, raw)
             self._b2_history = getattr(self, "_b2_history", []) + [self.wire_content]
@@ -567,11 +573,17 @@ def launch_batch(work, index_file=None, *, task_id=None):
         inputs = dict(plan["inputs"], **controller_sources)
         inputs.update({p.relative_to(work).as_posix(): digest(p) for p in (contract, native_proof, grant_file, index_file, grant, proof)})
         ordered(out / "execution_manifest.json", inputs)
-        ledger = Ledger.create(out / "budget.sqlite3", {
-            "scope": cfg.budget_scope, "order": plan["order"], "budget": plan["budget"], "per_trial_limit": 6,
+        ledger_policy = {
+            "scope": cfg.budget_scope, "order": plan["order"], "budget": plan["budget"],
+            "per_trial_limit": plan["budget"]["max_requests"],
             "global_limit": plan["global_http_limit"], "trials": {k: r["trial_id"] for k, r in plan["trials"].items()},
             "files": {str(within(work, p)): h for p, h in inputs.items()},
-        })
+        }
+        if plan.get("endpoint"):
+            ledger_policy["endpoint"] = plan["endpoint"]
+        if plan.get("expected_response_model"):
+            ledger_policy["expected_response_model"] = plan["expected_response_model"]
+        ledger = Ledger.create(out / "budget.sqlite3", ledger_policy)
         labels = {r["trial_id"]: key for key, r in plan["trials"].items()}
 
         def origin(root, value, tid, public_path):

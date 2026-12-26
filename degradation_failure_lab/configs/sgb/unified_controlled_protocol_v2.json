@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "protocol_id": "unified-controlled-v2",
+  "description": "Empirically calibrated unified controlled evaluation protocol across all comparison arms (OriginalSkill, ImprovedSkill, AutomatedRepair, DirectDoc). Calibrated from 145 historical SQLite ledgers (328 executed trials): max single-request estimate 95,989 tokens, max 6-turn cumulative estimate 533,851 tokens, max single-request output 4,058 tokens.",
+  "repeats_per_arm": 3,
+  "model": {
+    "name": "openai/gpt-5.4-mini-2026-03-17",
+    "base_url": "https://api.zhizengzeng.com/v1",
+    "endpoint": "https://api.zhizengzeng.com/v1/chat/completions",
+    "expected_response_model": "gpt-5.4-mini-2026-03-17",
+    "context_window_tokens": 400000,
+    "api_format": "openai_chat_completions",
+    "api_key_environment_variable": "ZHIZENGZENG_API_KEY",
+    "reasoning_effort": "none",
+    "temperature": 0
+  },
+  "budget": {
+    "max_requests": 12,
+    "max_input_tokens_per_request": 128000,
+    "max_input_tokens_total": 1500000,
+    "max_completion_tokens_per_request": 8192,
+    "request_timeout_sec": 90,
+    "agent_timeout_sec": 600,
+    "setup_timeout_sec": 90,
+    "verifier_timeout_sec": 60,
+    "num_retries": 0
+  },
+  "budget_scope_semantics": {
+    "max_requests": "per_trial_hard_cap",
+    "max_input_tokens_per_request": "per_request_pre_send_estimate_cap",
+    "max_input_tokens_total": "per_trial_cumulative_pre_send_estimate_cap",
+    "max_completion_tokens_per_request": "per_request_output_token_cap",
+    "global_limit": "per_batch_total_request_cap (max_requests * len(order))"
+  },
+  "length_truncation_policy": "record_budget_truncated_score_existing_submission_continue_batch",
+  "infrastructure_failure_policy": "stop_preserve_ledger_no_automatic_retry",
+  "task_failure_policy": "record_failure_continue_if_ledger_allows"
+}

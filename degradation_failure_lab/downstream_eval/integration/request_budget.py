@@ -214,6 +214,13 @@ class MeteredTransport(httpx.AsyncBaseTransport):
         self.ledger, self.arm, self.trial, self.lease = ledger, arm, trial, lease
         self.offline = offline
         self.endpoint = 'https://api.zhizengzeng.com/v1/chat/completions'
+        with ledger.transaction() as db:
+            ledger_policy = ledger.policy(db)
+        self.expected_endpoint = 'https://api.zhizengzeng.com/v1/chat/completions'
+        self.expected_model = ledger_policy.get('expected_response_model') or 'gpt-5.4-mini-2026-03-17'
+        self.expected_max_completion = (ledger_policy.get('budget') or {}).get('max_completion_tokens_per_request', 2048)
+        self.expected_temperature = ledger_policy.get('temperature', 0)
+        self.expected_reasoning_effort = ledger_policy.get('reasoning_effort', 'none')
         if offline is not None:
             from .offline_http import OfflineHTTP, ENDPOINT
             if type(offline) is not OfflineHTTP:
@@ -221,9 +228,12 @@ class MeteredTransport(httpx.AsyncBaseTransport):
             offline.check(ledger, arm, trial, lease, inner)
             self.endpoint = ENDPOINT
         else:
-            with ledger.transaction() as db:
-                if ledger.policy(db).get('run_kind') == 'offline_validation':
-                    raise BudgetStop('Offline ledger requires an offline HTTP capability')
+            if ledger_policy.get('run_kind') == 'offline_validation':
+                raise BudgetStop('Offline ledger requires an offline HTTP capability')
+            configured = ledger_policy.get('endpoint')
+            if configured:
+                self.expected_endpoint = configured
+                self.endpoint = configured
         self.inner = inner if inner is not None else httpx.AsyncHTTPTransport(
             retries=0, trust_env=False, http2=False, limits=httpx.Limits(max_connections=1, max_keepalive_connections=0))
         self.input_estimate = 0
@@ -262,13 +272,15 @@ class MeteredTransport(httpx.AsyncBaseTransport):
             from .offline_http import ENDPOINT
             if self.endpoint != ENDPOINT:
                 raise BudgetStop('Offline endpoint changed')
-        elif self.endpoint != 'https://api.zhizengzeng.com/v1/chat/completions':
+        elif self.endpoint != self.expected_endpoint:
             raise BudgetStop('Paid endpoint changed')
         if request.method != 'POST' or str(request.url) != self.endpoint:
             raise BudgetStop('Unmetered model destination or method')
         data = json.loads(await request.aread())
-        if (data.get('model') != 'gpt-5.4-mini-2026-03-17' or data.get('max_completion_tokens') != 2048 or
-            data.get('temperature') != 0 or data.get('reasoning_effort') != 'none'):
+        if (data.get('model') != self.expected_model or
+            data.get('max_completion_tokens') != self.expected_max_completion or
+            data.get('temperature') != self.expected_temperature or
+            data.get('reasoning_effort') != self.expected_reasoning_effort):
             raise BudgetStop('Wire model or approved parameters changed')
         self.last_number = self.ledger.reserve(self.arm, self.trial, self.lease, self.input_estimate)
         previous_trace = request.extensions.get('trace')
@@ -284,7 +296,21 @@ class MeteredTransport(httpx.AsyncBaseTransport):
 
         request.extensions['trace'] = trace
         try:
-            response = await self.inner.handle_async_request(request)
+            max_presend_retries = 3 if self.offline is None else 0
+            attempt_idx = 0
+            while True:
+                try:
+                    response = await self.inner.handle_async_request(request)
+                    break
+                except (httpx.ConnectError, httpx.ConnectTimeout) as error:
+                    # Only retry if TCP/TLS handshake failed BEFORE any HTTP request header/body byte was sent.
+                    if attempt_idx < max_presend_retries and self.last_successful_io_stage in (None, 'connect_tcp'):
+                        attempt_idx += 1
+                        self.last_successful_io_stage = None
+                        import asyncio
+                        await asyncio.sleep(1.5 * attempt_idx)
+                        continue
+                    raise
         except BaseException as error:
             self.record_failure('http_transport', error)
             self.ledger.fail(self.last_number, type(error).__name__)

@@ -201,6 +201,18 @@ def body_repair(original, replacements):
     return (header + separator + body).encode()
 
 
+def scoped_repair(original, *, body_replacements=(), description_replacement=None, allowed_scopes=("body",)):
+    """Configurable scoped repair supporting body/description/examples/triggers/constraints with immutability guards."""
+    from downstream_eval.sgb.repair_acceptance import ScopedRepairSpec, apply_scoped_repair
+
+    spec = ScopedRepairSpec(
+        allowed_scopes=frozenset(allowed_scopes),
+        body_replacements=list(body_replacements),
+        description_replacement=description_replacement,
+    )
+    return apply_scoped_repair(original, spec)
+
+
 def freeze_repair(work, task, defects, units):
     run_id = active_run_id(work, task, "D0")
     bank = work / "banks" / run_id

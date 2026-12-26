@@ -70,6 +70,29 @@ def verify_origin(root, origin, task_id, task_path):
     return {str(p):sha256(p) for p in (gate_path,source_path)}
 
 
+DEFAULT_PROTOCOL_CONFIG = 'configs/sgb/clean_pair_protocol.json'
+ALLOWED_PROTOCOL_CONFIGS = frozenset((
+    'configs/sgb/clean_pair_protocol.json',
+    'configs/sgb/unified_controlled_protocol_v2.json',
+))
+
+
+def resolve_protocol_config(root, profile, plan=None):
+    rel = (plan or {}).get('protocol_config') or profile.get('protocol_config') or DEFAULT_PROTOCOL_CONFIG
+    require(rel in ALLOWED_PROTOCOL_CONFIGS, 'unsupported protocol config: ' + str(rel))
+    if plan is not None and profile.get('protocol_config') != plan.get('protocol_config'):
+        require(False, 'profile and plan protocol_config differ')
+    path = inside(root, rel)
+    return rel, path, read(path)
+
+
+def expected_model_from_protocol(fixed):
+    model = dict(fixed['model'])
+    model.pop('endpoint', None)
+    model.pop('expected_response_model', None)
+    return model
+
+
 class SkillUseAdmission:
     def __init__(self, root, profile_path, manifest_path, trial):
         from .runner import verify_frozen
@@ -94,15 +117,16 @@ class SkillUseAdmission:
                 'Trial manifest/snapshot identity')
         require(self.profile['budget']==plan['budget'] and list(plan['trials'])==plan['order'] and
                 len({r['trial_id'] for r in plan['trials'].values()})==len(plan['trials']), 'budget/Trial order')
-        limits={'max_requests':6,'max_input_tokens_per_request':20000,'max_input_tokens_total':100000,
-            'max_completion_tokens_per_request':2048,'request_timeout_sec':45,'agent_timeout_sec':300,
-            'setup_timeout_sec':90,'verifier_timeout_sec':60,'num_retries':0}
+        proto_rel, proto_path, fixed_protocol = resolve_protocol_config(self.root, self.profile, plan)
+        limits = fixed_protocol['budget']
         require(plan['budget']==limits,'existing hard limits must remain unchanged')
+        max_requests = plan['budget']['max_requests']
+        require(type(max_requests) is int and max_requests > 0, 'positive max_requests required')
         require(plan['conditions']==self.profile['conditions'] and set(plan['conditions'])==set(plan['trials']) and
                 set(plan['conditions'].values())<= {'NoSkill','OriginalSkill','ImprovedSkill'},'explicit conditions')
         hard=self.profile['hard_http_budget']
-        require(type(plan['global_http_limit']) is int and 0<plan['global_http_limit']<=6*len(plan['order']) and
-                hard['global_limit']==plan['global_http_limit'] and hard['per_arm_limit']==6 and hard['order']==plan['order'] and
+        require(type(plan['global_http_limit']) is int and 0<plan['global_http_limit']<=max_requests*len(plan['order']) and
+                hard['global_limit']==plan['global_http_limit'] and hard['per_arm_limit']==max_requests and hard['order']==plan['order'] and
                 Path(hard['database']).resolve()==self.output/'budget.sqlite3','budget ledger identity/limits')
         self.stage=Path(self.manifest['staged_root']).resolve()
         require(self.stage.is_relative_to(self.output/'staged') and self.stage.is_dir() and
@@ -135,7 +159,7 @@ class SkillUseAdmission:
         configs={k:read(inside(self.root,v['config_path'])) for k,v in plan['trials'].items()}
         validate_configs(self.root,self.profile,configs,plan)
         needed=[Path(profile_path).resolve(),manifest_path,contract_path,grant_path,proof_path,
-            inside(self.root,self.row['config_path']),overlay_path,network,self.root/'configs/sgb/clean_pair_protocol.json']
+            inside(self.root,self.row['config_path']),overlay_path,network,proto_path]
         task_path=Path(config['task']['path']).resolve()
         require(task_path.is_relative_to(self.root) and task_path.name==plan['task_id'],'task path identity')
         needed += [task_path/p for p in inventory(task_path)]
@@ -164,8 +188,17 @@ class SkillUseAdmission:
         with self.ledger.transaction() as db:
             policy=self.ledger.policy(db)
         expected_policy={'scope':PROTOCOL+'/'+plan['task_id']+'/'+plan['experiment_id'],
-            'order':plan['order'],'budget':plan['budget'],'per_trial_limit':6,'global_limit':plan['global_http_limit'],
+            'order':plan['order'],'budget':plan['budget'],'per_trial_limit':max_requests,'global_limit':plan['global_http_limit'],
             'trials':{k:v['trial_id'] for k,v in plan['trials'].items()},'files':self.files}
+        if 'endpoint' in policy:
+            expected_endpoint = fixed_protocol['model'].get('endpoint')
+            require(expected_endpoint and policy['endpoint'] == expected_endpoint, 'persistent ledger endpoint differs')
+            expected_policy['endpoint'] = expected_endpoint
+        if 'expected_response_model' in policy:
+            expected_resp_model = fixed_protocol['model'].get('expected_response_model')
+            require(expected_resp_model and policy['expected_response_model'] == expected_resp_model,
+                    'persistent ledger expected_response_model differs')
+            expected_policy['expected_response_model'] = expected_resp_model
         require(policy==expected_policy,'persistent ledger contract differs')
         self.expected_policy=expected_policy
 
@@ -184,8 +217,8 @@ def validate_configs(root, profile, configs, plan, *, offline_validation=False):
     """Compare every frozen condition, normalizing only explicit treatment paths."""
     root=Path(root)
     require(profile['protocol_id']==PROTOCOL and set(configs)==set(plan['trials']),'generic protocol/config set')
-    fixed=read(root/'configs/sgb/clean_pair_protocol.json')
-    expected_model=fixed['model'];mode='paid'
+    _, _, fixed = resolve_protocol_config(root, profile, plan)
+    expected_model=expected_model_from_protocol(fixed);mode='paid'
     if offline_validation:
         from downstream_eval.integration.offline_http import BASE_URL
         require(profile.get('run_kind')=='offline_validation','offline config identity')

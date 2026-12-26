@@ -38,9 +38,11 @@ def settings(profile):
 
 
 class OneRequest:
-    def __init__(self, sender, max_completion_tokens=16, http_client=None, *, offline=None):
+    def __init__(self, sender, max_completion_tokens=16, http_client=None, *, offline=None,
+                 base_url=None, expected_model=None):
         self.offline = offline
-        self.base_url = 'https://api.zhizengzeng.com/v1'
+        self.base_url = (base_url or 'https://api.zhizengzeng.com/v1').rstrip('/')
+        self.expected_model = expected_model or 'gpt-5.4-mini-2026-03-17'
         if offline is not None:
             from .offline_http import OfflineHTTP
             if type(offline) is not OfflineHTTP:
@@ -73,7 +75,7 @@ class OneRequest:
         client, data = kwargs['openai_aclient'], kwargs['data']
         if (client.max_retries != 0 or
             str(client.base_url).rstrip('/') != self.base_url or
-            data.get('model') != 'gpt-5.4-mini-2026-03-17' or
+            data.get('model') != self.expected_model or
             data.get('max_completion_tokens') != self.max_completion_tokens or
             data.get('temperature') != 0 or data.get('reasoning_effort') != 'none'):
             raise ValueError('Wire parameters differ from the approved request')

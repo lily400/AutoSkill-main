@@ -265,15 +265,17 @@ this trial. An empty SkillBank permits normal NoSkill solving immediately.
         try:
             payload = strict_json(raw)
             choices = payload['choices']
+            if len(choices) == 1 and choices[0].get('finish_reason') == 'length':
+                self.stop('RESPONSE_LENGTH_TRUNCATED')
             if len(choices) != 1 or choices[0]['finish_reason'] != 'stop':
                 raise ValueError('Incomplete response')
             message = choices[0]['message']
             if message.get('role') != 'assistant' or message.get('tool_calls'):
                 raise ValueError('Unexpected response type')
             content = message['content']; parsed = strict_json(content)
-            if (set(parsed) != {'analysis','plan','commands','task_complete'} or
+            if (not ({'analysis','plan','commands'} <= set(parsed) <= {'analysis','plan','commands','task_complete'}) or
                     any(not isinstance(parsed[k], str) for k in ('analysis','plan')) or
-                    type(parsed['task_complete']) is not bool or not isinstance(parsed['commands'],list)):
+                    type(parsed.get('task_complete', False)) is not bool or not isinstance(parsed['commands'],list)):
                 raise ValueError('Response schema')
             commands = parsed['commands']
             for cmd in commands:
@@ -288,7 +290,7 @@ this trial. An empty SkillBank permits normal NoSkill solving immediately.
             for row in self.records.values():row['discovery_status'] = 'INDEX_EXPOSED'
             self.emit('index_exposed', http_status=status)
         if self.pending_phase == 'INITIAL' and self.metadata:
-            self._selection(commands, parsed['task_complete'])
+            self._selection(commands, parsed.get('task_complete', False))
             self.state = 'READ_READY' if self.selected else 'SKIP_READY'
         else:
             if any(cmd['keystrokes'].startswith(SELECT) for cmd in commands):
@@ -429,6 +431,28 @@ class SkillUseTransport(MeteredTransport):
                                   request=request,extensions=response.extensions)
         except BaseException as error:
             self.record_failure(stage, error)
+            # An HTTP 200 response that hit max_completion_tokens (finish_reason == 'length')
+            # has a known wire outcome: record its real token usage and terminate only the
+            # current Trial without halting the batch ledger for subsequent arms.
+            if (stage == 'response_guard' and isinstance(error, BudgetStop) and
+                    'RESPONSE_LENGTH_TRUNCATED' in str(error) and
+                    self.observed_http_status is not None and 200 <= self.observed_http_status < 300):
+                usage = None
+                try:
+                    raw_usage = strict_json(response_bytes).get('usage')
+                    if isinstance(raw_usage, dict):
+                        from types import SimpleNamespace
+                        details = raw_usage.get('prompt_tokens_details') or {}
+                        usage = SimpleNamespace(
+                            prompt_tokens=raw_usage.get('prompt_tokens'),
+                            cache_tokens=details.get('cached_tokens', 0) if isinstance(details, dict) else 0,
+                            completion_tokens=raw_usage.get('completion_tokens'),
+                        )
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    usage = None
+                if self.last_number is not None:
+                    self.ledger.response(self.last_number, usage)
+                raise
             self.ledger.fail(self.last_number,type(error).__name__)
             if self.guard.state != 'HALTED':self.guard.stop('TRANSPORT_OR_BUDGET_REJECTED')
             raise

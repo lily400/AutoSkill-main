@@ -124,9 +124,13 @@ class P1ObservationMixin:
             self._p1_transport.input_estimate = estimated
             self._p1_transport.start_request(self._p1_transport.trial+'/request/'+str(self._p1_calls))
             adapter = importlib.import_module('litellm.main').openai_chat_completions
+            expected_model = (self._p1.get('expected_response_model') or
+                              self._p1['model'].get('expected_response_model') or
+                              self._p1['model']['name'].split('/', 1)[-1])
             request = OneRequest(adapter.make_openai_chat_completion_request,
                                  max_completion_tokens=budget['max_completion_tokens_per_request'], http_client=self._p1_http_client,
-                                 offline=self._offline_http if self.options.p1_mode == 'offline_validation' else None)
+                                 offline=self._offline_http if self.options.p1_mode == 'offline_validation' else None,
+                                 base_url=self._p1['model']['base_url'], expected_model=expected_model)
             stage = 'sdk_request'
             try:
                 import httpx
@@ -144,10 +148,19 @@ class P1ObservationMixin:
                 self._p1_budget.response(self._p1_transport.last_number, response.usage)
             except BaseException as error:
                 self._p1_transport.record_failure(stage, error)
+                is_length_truncation = (
+                    isinstance(error, BudgetStop)
+                    and 'RESPONSE_LENGTH_TRUNCATED' in str(error)
+                    and self._p1_transport.observed_http_status is not None
+                    and 200 <= self._p1_transport.observed_http_status < 300
+                )
                 try:
-                    self._p1_budget.fail(self._p1_transport.last_number, type(error).__name__)
+                    if not is_length_truncation:
+                        self._p1_budget.fail(self._p1_transport.last_number, type(error).__name__)
                 finally:
-                    self._event('model-errors', error_type=type(error).__name__, usage='unreported; not zero cost',
+                    self._event('model-errors', error_type=type(error).__name__,
+                                usage='recorded_before_truncation' if is_length_truncation else 'unreported; not zero cost',
+                                length_truncated=is_length_truncation,
                                 first_failure=self._p1_transport.first_failure)
                 if isinstance(error, Exception):
                     raise RuntimeError('P1 model request failed: ' + type(error).__name__) from None
