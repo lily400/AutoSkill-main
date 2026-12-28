@@ -125,6 +125,120 @@ def review_attribution(work, tid, pair, testcase, a_source, b_source):
     return entry["category"], str(data)
 
 
+def _resolve_trial_provenance(result: dict, output: Path, label: str, plan: dict) -> dict:
+    """Resolve per-Trial provenance strictly from the Trial's own record/manifest/files.
+
+    NEVER fills both arms from a shared task_map default so drift/missing provenance cannot be masked.
+    """
+    trial_plan = (plan.get("trials") or {}).get(label) if isinstance(plan.get("trials"), dict) else {}
+    if not isinstance(trial_plan, dict):
+        trial_plan = {}
+    prov_file = output / "outcomes" / label / "provision_evidence.json"
+    prov_doc = read(prov_file) if prov_file.is_file() else {}
+
+    def _pick(key: str) -> str:
+        if key in result and result[key] is not None:
+            return str(result[key])
+        if key in trial_plan and trial_plan[key] is not None:
+            return str(trial_plan[key])
+        if key in prov_doc and prov_doc[key] is not None:
+            return str(prov_doc[key])
+        return ""
+
+    sb_id = _pick("source_bundle_id")
+    src_sha = _pick("source_sha256")
+    int_id = _pick("intervention_id")
+    parent_src = _pick("parent_source_id")
+    variant_id = _pick("variant_id")
+    explicit_status = _pick("source_provenance_status")
+
+    # Optional verified external frozen manifest for portable archive verification
+    frozen_files_map: dict[str, str] = {}
+    fm_path_raw = plan.get("frozen_manifest_path") or result.get("frozen_manifest_path")
+    fm_sha_exp = str(plan.get("frozen_manifest_sha256") or result.get("frozen_manifest_sha256") or "")
+    if fm_path_raw and fm_sha_exp:
+        fm_path = Path(str(fm_path_raw))
+        if fm_path.is_file() and digest(fm_path) == fm_sha_exp:
+            fm_doc = read(fm_path)
+            if isinstance(fm_doc.get("files"), dict):
+                frozen_files_map = {str(k): str(v) for k, v in fm_doc["files"].items()}
+
+    # Verify against actual source files (or verified frozen manifest!) — NEVER blindly trust self-reported hash of a missing file!
+    input_files = result.get("input_files") or trial_plan.get("input_files") or []
+    status = explicit_status
+    if isinstance(input_files, list) and input_files:
+        computed = []
+        for entry in input_files:
+            if not isinstance(entry, dict):
+                continue
+            epath = Path(entry["path"]) if entry.get("path") else None
+            exp_sha = str(entry.get("sha256") or "")
+            if epath and epath.is_file():
+                act_sha = digest(epath)
+                if exp_sha and act_sha != exp_sha:
+                    status = "CONFLICT"
+                computed.append((epath.name, act_sha))
+            elif epath and frozen_files_map:
+                # Portable archive verification via independently digest-verified frozen manifest
+                fm_sha = frozen_files_map.get(str(epath)) or frozen_files_map.get(epath.name) or ""
+                if fm_sha and (not exp_sha or fm_sha == exp_sha):
+                    computed.append((epath.name, fm_sha))
+                elif fm_sha and exp_sha and fm_sha != exp_sha:
+                    status = "CONFLICT"
+                else:
+                    status = "MISSING_UNVERIFIED_FILE"
+            else:
+                status = "MISSING_UNVERIFIED_FILE"
+        if computed and status not in ("CONFLICT", "MISSING_UNVERIFIED_FILE"):
+            actual_combined = computed[0][1] if len(computed) == 1 else digest_text(",".join(f"{n}:{h}" for n, h in sorted(computed)))
+            if src_sha and src_sha != actual_combined and len(computed) == 1:
+                status = "CONFLICT"
+            elif not src_sha:
+                src_sha = actual_combined
+
+    if not status:
+        if sb_id and src_sha and int_id:
+            status = "VERIFIED"
+        else:
+            status = "MISSING"
+
+    return {
+        "source_bundle_id": sb_id,
+        "source_sha256": src_sha,
+        "intervention_id": int_id,
+        "parent_source_id": parent_src,
+        "variant_id": variant_id,
+        "source_provenance_status": status,
+    }
+
+
+def digest_text(text: str) -> str:
+    from hashlib import sha256
+    return sha256(text.encode("utf-8")).hexdigest()
+
+
+def _strict_row_pair_mismatches(ra: dict, rb: dict) -> list[str]:
+    """Check identical control-key & provenance constraints as cohort_stats.pair_arms."""
+    errs = []
+    for k in ("task_id", "experiment_id", "protocol_id", "model", "version", "oracle_version", "repeat_index"):
+        va, vb = str(ra.get(k) or ""), str(rb.get(k) or "")
+        if (va or vb) and va != vb:
+            errs.append(f"{k}:{va!r}!={vb!r}")
+    for side, r in (("A", ra), ("B", rb)):
+        st = str(r.get("source_provenance_status") or "")
+        if st and st != "VERIFIED":
+            errs.append(f"provenance_{side}:{st}")
+    for k in ("source_bundle_id", "source_sha256", "intervention_id"):
+        va, vb = str(ra.get(k) or ""), str(rb.get(k) or "")
+        if not va or not vb:
+            errs.append(f"missing_{k}")
+        elif va != vb:
+            errs.append(f"{k}:{va!r}!={vb!r}")
+    if (ra.get("variant_id") or rb.get("variant_id")) and ra.get("variant_id") != rb.get("variant_id"):
+        errs.append(f"variant_id:{ra.get('variant_id')!r}!={rb.get('variant_id')!r}")
+    return errs
+
+
 def downstream_results(work, batch):
     rows, paired, attribution, pilot = [], [], [], []
     task_map = {t["task_id"]: t for t in batch["tasks"]}
@@ -144,10 +258,20 @@ def downstream_results(work, batch):
                 require(result.get("model_api_results") is True, "Synthetic results cannot enter B2 formal statistics")
                 xml, case_results = verdict(output, label)
                 judged = result.get("oracle", {})
+                prov = _resolve_trial_provenance(result, output, label, plan)
                 row.update(status="SCORED" if xml else "UNSCORED", task_success=result["task_success"], infra_ok=result["infra_ok"],
                            requests=result.get("http_attempts"), **result.get("token_usage", {}),
                            cases=len(case_results) if xml else None,
                            passed=list(case_results.values()).count("PASS") if xml else None,
+                           case_results={k: (v == "PASS") for k, v in case_results.items()} if xml else None,
+                           **prov,
+                           model=str(result.get("model") or plan.get("model") or ""),
+                           protocol_id=str(result.get("protocol_id") or plan.get("protocol_id") or plan.get("kind") or ""),
+                           oracle_version=str(result.get("oracle_version") or plan.get("oracle_version") or ""),
+                           repeat_index=str(result.get("repeat_index") if result.get("repeat_index") is not None else (plan.get("repeat_index") or "")),
+                           cohort_id=str(result.get("cohort_id") or plan.get("cohort_id") or ""),
+                           contract_sha256=str(result.get("contract_sha256") or digest(contract)),
+                           skillbank_hash=str(result.get("skillbank_hash") or ""),
                            skill_delivered=",".join(result.get("exposure", {}).get("model_body_exposed_ids", [])),
                            failure_kind=result["failure_kind"], seconds=result.get("elapsed_seconds"),
                            evidence=str(xml or output / "outcomes" / label / "result.json"))
@@ -161,31 +285,49 @@ def downstream_results(work, batch):
                                     "status": "ORIGINAL_ONLY_FAILURE", "A": "FAIL", "oracle_a": str(xml),
                                     "cause": "UNKNOWN", "evidence": row["evidence"]}
                                    for test, status in cases.items() if status == "FAIL")
-        if plan["kind"] in ("ab", "cd"):
-            pair_ids = sorted({
-                extract_pair_id(lbl, plan["conditions"], plan["kind"])
-                for lbl in plan["conditions"]
-            })
-            suffixes = ("A", "B") if plan["kind"] == "ab" else ("C", "D")
-            for pair in pair_ids:
-                a, ca, ra = scored.get(pair + suffixes[0], (None, {}, {}))
-                b, cb, rb = scored.get(pair + suffixes[1], (None, {}, {}))
-                for case in sorted(set(ca) | set(cb)):
-                    which = classify_pair(ca.get(case), cb.get(case))
-                    point = {"task_id": plan["task_id"], "pair": pair, "testcase": case, "A": ca.get(case), "B": cb.get(case),
-                             "transition": which, "oracle_a": str(a) if a else "", "oracle_b": str(b) if b else "",
-                             "evidence": "", "status": "OBSERVED" if which != "UNKNOWN_UNPAIRED" else "UNSCORED"}
-                    paired.append(point)
-                    if ca.get(case) == "FAIL" or cb.get(case) == "FAIL":
-                        cause, evidence = review_attribution(work, plan["task_id"], pair, case, a, b)
-                        attribution.append({**point, "cause": cause, "evidence": evidence})
+        if plan["kind"] in ("ab", "cd", "multi_arm", "calibration"):
+            by_pair_arm = defaultdict(dict)
+            for lbl, trt in plan["conditions"].items():
+                pid = extract_pair_id(lbl, plan["conditions"], plan["kind"])
+                if lbl in scored:
+                    by_pair_arm[pid][trt] = scored[lbl]
+            # Build explicit comparison arm pairs (supports 2-arm A/B and 3-arm DirectDoc/OriginalSkill/R33EnhancedSkill!)
+            distinct_arms = list(dict.fromkeys(plan["conditions"].values()))
+            if isinstance(plan.get("arm_pairs"), list) and plan["arm_pairs"]:
+                arm_pairs = [(p[0], p[1]) for p in plan["arm_pairs"]]
+            elif len(distinct_arms) == 2:
+                arm_pairs = [(distinct_arms[0], distinct_arms[1])]
+            else:
+                arm_pairs = [(distinct_arms[i], distinct_arms[j]) for i in range(len(distinct_arms)) for j in range(i + 1, len(distinct_arms))]
+            for pair in sorted(by_pair_arm):
+                for base_arm, trt_arm in arm_pairs:
+                    a, ca, ra = by_pair_arm[pair].get(base_arm, (None, {}, {}))
+                    b, cb, rb = by_pair_arm[pair].get(trt_arm, (None, {}, {}))
+                    pair_errs = _strict_row_pair_mismatches(ra, rb) if (ra and rb) else ["missing_arm"]
+                    if not pair_errs and set(ca) != set(cb):
+                        pair_errs = ["testcase_set_mismatch"]
+                    for case in sorted(set(ca) | set(cb)):
+                        if pair_errs:
+                            which = "REJECTED_UNPAIRED"
+                            p_status = "REJECTED_CONTROL_MISMATCH"
+                        else:
+                            which = classify_pair(ca.get(case), cb.get(case))
+                            p_status = "OBSERVED" if which != "UNKNOWN_UNPAIRED" else "UNSCORED"
+                        point = {"task_id": plan["task_id"], "pair": pair, "baseline_arm": base_arm, "treatment_arm": trt_arm,
+                                 "testcase": case, "A": ca.get(case), "B": cb.get(case),
+                                 "transition": which, "oracle_a": str(a) if a else "", "oracle_b": str(b) if b else "",
+                                 "evidence": ";".join(pair_errs), "status": p_status}
+                        paired.append(point)
+                        if not pair_errs and (ca.get(case) == "FAIL" or cb.get(case) == "FAIL"):
+                            cause, evidence = review_attribution(work, plan["task_id"], pair, case, a, b)
+                            attribution.append({**point, "cause": cause, "evidence": evidence})
     for tid, task in task_map.items():
         if not outputs[tid]:
             rows.append({"task_id": tid, "experiment_id": task["experiment_id"], "kind": "pending_qualification", "status": "NOT_RUN"})
-        if "ab" not in outputs[tid] or not any(r["task_id"] == tid for r in paired):
+        if not any(r["task_id"] == tid for r in paired):
             paired.append({"task_id": tid, "status": "NOT_RUN"})
         if not any(r["task_id"] == tid for r in attribution):
-            attribution.append({"task_id": tid, "status": "NOT_RUN" if not outputs[tid] or "ab" not in outputs[tid] else "NO_REVIEWED_FAILURE"})
+            attribution.append({"task_id": tid, "status": "NOT_RUN" if not outputs[tid] or not any(r["task_id"] == tid and r.get("status") != "NOT_RUN" for r in paired) else "NO_REVIEWED_FAILURE"})
         if "pilot" in task["review"]:
             for version in ("D0", "D1", "D2"):
                 for name in ("DirectDoc", "Anything2Skill"):
@@ -194,7 +336,7 @@ def downstream_results(work, batch):
     trial_columns = ("task_id", "version", "experiment_id", "kind", "label", "treatment", "status", "task_success", "infra_ok",
                      "cases", "passed", "skill_delivered", "requests", "input_tokens", "cached_tokens", "output_tokens",
                      "seconds", "failure_kind", "evidence")
-    pair_cols = ("task_id", "pair", "testcase", "status", "A", "B", "transition", "oracle_a", "oracle_b")
+    pair_cols = ("task_id", "pair", "baseline_arm", "treatment_arm", "testcase", "status", "A", "B", "transition", "oracle_a", "oracle_b")
     csv_file(work / "10_批量下游真实实验结果.csv", trial_columns, rows)
     csv_file(work / "11_逐测试用例配对结果.csv", pair_cols, paired)
     csv_file(work / "12_全部任务失败归因矩阵.csv", (*pair_cols, "cause", "evidence"), attribution)
@@ -246,13 +388,18 @@ def budget(work, upstream, batch):
     return accounting
 
 
-def averages(rows, batch, *, baseline_arm="OriginalSkill", treatment_arm="ImprovedSkill"):
-    """Dynamic PP + conservative ITT + source-clustered aggregation over arbitrary arms & pairs."""
-    source = {r["task_id"]: r.get("source_bundle_id", "") for r in batch["tasks"]}
+def averages(rows, batch, *, baseline_arm="OriginalSkill", treatment_arm="ImprovedSkill", require_verified_provenance=None):
+    """Dynamic PP + conservative ITT + source-clustered aggregation over arbitrary arms & pairs.
+
+    NEVER backfills missing per-Trial provenance from shared batch['tasks'] defaults!
+    """
     outcomes = []
+    any_prov_field = False
     for idx, r in enumerate(rows):
         if not r.get("label") or not r.get("treatment"):
             continue
+        if any(k in r for k in ("source_sha256", "intervention_id", "source_provenance_status")):
+            any_prov_field = True
         started = r.get("status") != "NOT_RUN"
         scored = r.get("status") == "SCORED"
         status = classify_trial_status(
@@ -262,10 +409,19 @@ def averages(rows, batch, *, baseline_arm="OriginalSkill", treatment_arm="Improv
             infra_ok=r.get("infra_ok"),
             failure_kind=r.get("failure_kind"),
         )
+        # Use ONLY real JUnit/Oracle testcase IDs! NEVER fabricate synthetic case_0..case_N IDs!
         cases_dict = {}
-        if scored and isinstance(r.get("cases"), int) and r["cases"] > 0 and isinstance(r.get("passed"), int):
-            for c_idx in range(r["cases"]):
-                cases_dict[f"case_{c_idx}"] = c_idx < r["passed"]
+        raw_cr = r.get("case_results")
+        if scored and isinstance(raw_cr, dict) and raw_cr:
+            for tc_id, tc_val in raw_cr.items():
+                if isinstance(tc_val, bool):
+                    cases_dict[str(tc_id)] = tc_val
+                elif isinstance(tc_val, str) and tc_val.upper() in ("PASS", "FAIL"):
+                    cases_dict[str(tc_id)] = (tc_val.upper() == "PASS")
+                else:
+                    raise ValueError(f"Invalid testcase outcome for {tc_id!r}: {tc_val!r}")
+        agg_total = r.get("cases") if (scored and not cases_dict and isinstance(r.get("cases"), int)) else None
+        agg_passed = r.get("passed") if (scored and not cases_dict and isinstance(r.get("passed"), int)) else None
         pair_id = extract_pair_id(r["label"], {r["label"]: r["treatment"]}, r.get("kind", ""))
         ident = TrialIdentity(
             experiment_id=str(r.get("experiment_id") or ""),
@@ -286,12 +442,28 @@ def averages(rows, batch, *, baseline_arm="OriginalSkill", treatment_arm="Improv
             input_tokens=int(r.get("input_tokens") or 0),
             cached_tokens=int(r.get("cached_tokens") or 0),
             output_tokens=int(r.get("output_tokens") or 0),
-            source_bundle_id=source.get(r["task_id"], ""),
+            source_bundle_id=str(r.get("source_bundle_id") or ""),
+            source_sha256=str(r.get("source_sha256") or ""),
+            intervention_id=str(r.get("intervention_id") or ""),
+            parent_source_id=str(r.get("parent_source_id") or ""),
+            variant_id=str(r.get("variant_id") or ""),
+            repeat_index=str(r.get("repeat_index") if r.get("repeat_index") is not None else ""),
+            cohort_id=str(r.get("cohort_id") or ""),
+            contract_sha256=str(r.get("contract_sha256") or ""),
+            source_provenance_status=str(r.get("source_provenance_status") or ""),
+            cases_total=agg_total,
+            cases_passed=agg_passed,
             evidence_path=str(r.get("evidence") or ""),
         ))
 
+    strict_flag = any_prov_field if require_verified_provenance is None else bool(require_verified_provenance)
     by_arm = summarize_by_arm(outcomes)
-    paired = pair_arms(outcomes, baseline_arm=baseline_arm, treatment_arm=treatment_arm)
+    paired = pair_arms(
+        outcomes,
+        baseline_arm=baseline_arm,
+        treatment_arm=treatment_arm,
+        require_verified_provenance=strict_flag,
+    )
     return {
         "matched_task_count": paired["matched_task_count"],
         "matched_source_bundles": paired["matched_source_bundle_count"],
@@ -300,26 +472,95 @@ def averages(rows, batch, *, baseline_arm="OriginalSkill", treatment_arm="Improv
         "per_task": paired["per_task_case_delta"],
         "by_arm": by_arm,
         "paired_summary": paired,
+        "strict_provenance_enforced": strict_flag,
     }
 
 
 def pilot_deltas(rows):
-    by_task = defaultdict(dict)
+    """Order-independent repeat-paired degradation deltas (rejects conflicting duplicates; equal-weights valid repeats)."""
+    from statistics import fmean
+
+    by_task_rep: dict[tuple[str, str], dict[tuple[str, str], list[dict]]] = defaultdict(lambda: defaultdict(list))
     for r in rows:
-        if r["status"] == "SCORED":
-            by_task[r["task_id"]][(r["version"], r["path"])] = r
-    ready = {}
-    for tid, values in by_task.items():
-        if len(values) != 6:
+        if r.get("status") != "SCORED":
             continue
+        if not r.get("cases") or r["cases"] <= 0:
+            continue
+        tid = str(r["task_id"])
+        rep_key = str(
+            r.get("repeat_index")
+            if r.get("repeat_index") not in (None, "")
+            else (r.get("pair_id") or r.get("block_id") or r.get("experiment_id") or "default")
+        )
+        slot_key = (str(r["version"]), str(r["path"]))
+        by_task_rep[(tid, rep_key)][slot_key].append(r)
+
+    per_task_valid: dict[str, list[dict]] = defaultdict(list)
+    per_task_issues: dict[str, list[dict]] = defaultdict(list)
+
+    for (tid, rep_key), slots in sorted(by_task_rep.items()):
+        # Reject conflicting duplicates in ANY slot deterministically regardless of input order
+        dup_slots = [k for k, vals in sorted(slots.items()) if len(vals) > 1]
+        if dup_slots:
+            per_task_issues[tid].append({
+                "repeat_key": rep_key,
+                "reason": "duplicate_conflict_in_slot",
+                "slots": [f"{v}:{p}" for v, p in dup_slots],
+            })
+            continue
+        required_slots = [(v, p) for v in ("D0", "D1", "D2") for p in ("DirectDoc", "Anything2Skill")]
+        missing_slots = [k for k in required_slots if k not in slots]
+        if missing_slots:
+            per_task_issues[tid].append({
+                "repeat_key": rep_key,
+                "reason": "incomplete_6_slot_repeat",
+                "missing": [f"{v}:{p}" for v, p in missing_slots],
+            })
+            continue
+
+        values = {k: slots[k][0] for k in required_slots}
+        # Verify control variables match when explicitly present across the 6 slots of this repeat
+        ctrl_mismatch = []
+        for field in ("model", "protocol_id", "oracle_version", "parent_source_id", "cohort_id"):
+            seen = {str(v.get(field) or "").strip() for v in values.values() if str(v.get(field) or "").strip()}
+            if len(seen) > 1:
+                ctrl_mismatch.append(f"{field}:{sorted(seen)}")
+        if any(str(v.get("source_provenance_status") or "") not in ("", "VERIFIED") for v in values.values()):
+            ctrl_mismatch.append("unverified_provenance")
+        if ctrl_mismatch:
+            per_task_issues[tid].append({
+                "repeat_key": rep_key,
+                "reason": "control_or_provenance_mismatch",
+                "mismatches": ctrl_mismatch,
+            })
+            continue
+
         case_rates = {k: v["passed"] / v["cases"] for k, v in values.items()}
-        task_rates = {k: int(v["task_success"]) for k, v in values.items()}
-        row = {}
+        task_rates = {k: int(bool(v["task_success"])) for k, v in values.items()}
+        rep_row = {"repeat_key": rep_key}
         for version in ("D1", "D2"):
             for name, rates in (("case_pass", case_rates), ("task_success", task_rates)):
                 per_path = {p: rates[version, p] - rates["D0", p] for p in ("DirectDoc", "Anything2Skill")}
-                row[f"{version}_{name}"] = {**per_path, "skill_additional_change": per_path["Anything2Skill"] - per_path["DirectDoc"]}
-        ready[tid] = row
+                rep_row[f"{version}_{name}"] = {
+                    **per_path,
+                    "skill_additional_change": per_path["Anything2Skill"] - per_path["DirectDoc"],
+                }
+        per_task_valid[tid].append(rep_row)
+
+    ready = {}
+    for tid, rep_rows in sorted(per_task_valid.items()):
+        agg = {}
+        for version in ("D1", "D2"):
+            for name in ("case_pass", "task_success"):
+                metric_key = f"{version}_{name}"
+                agg[metric_key] = {
+                    "DirectDoc": fmean(rr[metric_key]["DirectDoc"] for rr in rep_rows),
+                    "Anything2Skill": fmean(rr[metric_key]["Anything2Skill"] for rr in rep_rows),
+                    "skill_additional_change": fmean(rr[metric_key]["skill_additional_change"] for rr in rep_rows),
+                }
+        agg["valid_repeat_count"] = len(rep_rows)
+        agg["rejected_or_unmatched_repeats"] = per_task_issues.get(tid, [])
+        ready[tid] = agg
     return ready
 
 

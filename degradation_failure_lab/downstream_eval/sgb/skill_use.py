@@ -89,6 +89,7 @@ def resolve_protocol_config(root, profile, plan=None):
 def expected_model_from_protocol(fixed):
     model = dict(fixed['model'])
     model.pop('endpoint', None)
+    model.pop('expected_request_model', None)
     model.pop('expected_response_model', None)
     return model
 
@@ -194,6 +195,11 @@ class SkillUseAdmission:
             expected_endpoint = fixed_protocol['model'].get('endpoint')
             require(expected_endpoint and policy['endpoint'] == expected_endpoint, 'persistent ledger endpoint differs')
             expected_policy['endpoint'] = expected_endpoint
+        if 'expected_request_model' in policy:
+            expected_req_model = fixed_protocol['model'].get('expected_request_model')
+            require(expected_req_model and policy['expected_request_model'] == expected_req_model,
+                    'persistent ledger expected_request_model differs')
+            expected_policy['expected_request_model'] = expected_req_model
         if 'expected_response_model' in policy:
             expected_resp_model = fixed_protocol['model'].get('expected_response_model')
             require(expected_resp_model and policy['expected_response_model'] == expected_resp_model,

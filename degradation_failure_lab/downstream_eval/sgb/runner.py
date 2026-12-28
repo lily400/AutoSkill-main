@@ -192,8 +192,75 @@ def execute_batch(root, output, config, *, run_trial, grade, exposure, task_succ
     with (output / 'batch.started').open('x') as stream:
         stream.write('One frozen batch; do not restart or resend.\n')
     ledger = Ledger(output / 'budget.sqlite3')
+    def _trial_provenance(lbl: str, manifest_path: Path) -> dict:
+        import hashlib as _hl
+        mdata = read(manifest_path) if manifest_path.is_file() else {}
+        files_map = dict(mdata.get('files') or {})
+        sb_hash = _hl.sha256(json.dumps(sorted(files_map.items())).encode('utf-8')).hexdigest() if files_map else str(mdata.get('skillbank_hash') or '')
+        prov_src = mdata.get('source_provenance') or profile.get('source_provenance') or {}
+        sb_id = str(mdata.get('source_bundle_id') or prov_src.get('source_bundle_id') or profile.get('source_bundle_id') or '')
+        src_sha = str(mdata.get('source_sha256') or prov_src.get('source_sha256') or profile.get('source_sha256') or '')
+        input_files = list(mdata.get('input_files') or prov_src.get('input_files') or [])
+        prov_status = 'VERIFIED' if (sb_id and src_sha) else 'MISSING'
+        # Verify actual source file digests if local paths are provided in input_files
+        if input_files:
+            computed = []
+            for entry in input_files:
+                fpath = Path(entry['path']) if isinstance(entry, dict) and entry.get('path') else None
+                exp_h = str(entry.get('sha256') or '') if isinstance(entry, dict) else ''
+                if fpath and fpath.is_file():
+                    act_h = _hl.sha256(fpath.read_bytes()).hexdigest()
+                    if exp_h and act_h != exp_h:
+                        prov_status = 'CONFLICT'
+                    computed.append((fpath.name, act_h))
+                elif exp_h:
+                    computed.append((str(entry.get('path', '')), exp_h))
+                else:
+                    prov_status = 'MISSING'
+            if computed and not src_sha and prov_status != 'CONFLICT':
+                src_sha = computed[0][1] if len(computed) == 1 else _hl.sha256(json.dumps(sorted(computed)).encode('utf-8')).hexdigest()
+                if sb_id:
+                    prov_status = 'VERIFIED'
+        inner_proto = str(profile.get('protocol_id') or '')
+        outer_proto = str(mdata.get('research_protocol_id') or prov_src.get('research_protocol_id') or profile.get('research_protocol_id') or profile.get('frozen_v3_protocol_id') or '')
+        cohort_id = str(mdata.get('cohort_id') or prov_src.get('cohort_id') or profile.get('cohort_id') or '')
+        block_id = str(mdata.get('block_id') or prov_src.get('block_id') or profile.get('block_id') or '')
+        arm_name = str(mdata.get('arm_display_name') or prov_src.get('arm') or profile.get('arm_display_name') or '')
+        oracle_ver = str(mdata.get('oracle_version') or prov_src.get('oracle_version') or profile.get('oracle_version') or '')
+        contract_sha = str(mdata.get('contract_sha256') or prov_src.get('contract_sha256') or profile.get('contract_sha256') or '')
+        if not contract_sha and (output / 'skill_use_contract.json').is_file():
+            contract_sha = _hl.sha256((output / 'skill_use_contract.json').read_bytes()).hexdigest()
+        rep_idx = mdata.get('repeat_index') if mdata.get('repeat_index') not in (None, '') else (prov_src.get('repeat_index') if prov_src.get('repeat_index') not in (None, '') else profile.get('repeat_index', ''))
+        interv_id = str(mdata.get('intervention_id') or prov_src.get('intervention_id') or profile.get('intervention_id') or '')
+        if (cohort_id or outer_proto) and prov_status == 'VERIFIED':
+            # Strict cohort mode: never mark VERIFIED if any mandatory provenance field is blank.
+            req_vals = (sb_id, src_sha, interv_id, str(rep_idx).strip(), arm_name, oracle_ver, contract_sha, outer_proto or inner_proto, cohort_id)
+            if not all(req_vals):
+                prov_status = 'MISSING'
+        return {
+            'source_bundle_id': sb_id,
+            'source_sha256': src_sha,
+            'parent_source_id': str(mdata.get('parent_source_id') or prov_src.get('parent_source_id') or ''),
+            'variant_id': str(mdata.get('variant_id') or prov_src.get('variant_id') or ''),
+            'intervention_id': interv_id,
+            'protocol_id': outer_proto or inner_proto,
+            'skill_use_protocol_id': inner_proto,
+            'research_protocol_id': outer_proto,
+            'cohort_id': cohort_id,
+            'block_id': block_id,
+            'arm': arm_name,
+            'oracle_version': oracle_ver,
+            'contract_sha256': contract_sha,
+            'model': str((profile.get('model') or {}).get('name') or ''),
+            'repeat_index': rep_idx,
+            'skillbank_hash': sb_hash,
+            'input_files': input_files,
+            'source_provenance_status': prov_status,
+        }
+
     results = []
     for label, native_config in configs.items():
+        trial_prov = _trial_provenance(label, output / 'manifests' / (label + '.json'))
         lease = ledger.begin(label, native_config.trial_name)
         os.environ['P1_BUDGET_LEASE'] = lease
         start = time.monotonic()
@@ -217,6 +284,7 @@ def execute_batch(root, output, config, *, run_trial, grade, exposure, task_succ
             tools = trial.paths.trial_dir / 'p1-observer/p1-tool-actions.jsonl'
             tool_calls = sum(json.loads(line).get('stage') == 'submitted' for line in tools.read_text().splitlines()) if tools.exists() else 0
             record = {'label':label, 'condition':config.conditions[label],
+                      **trial_prov,
                       'task_success':success, 'infra_ok':infra, 'oracle':score, 'exposure':observed,
                       'outcome_schema':2, 'failure_kind':kind,
                       'elapsed_seconds':time.monotonic() - start, 'model_api_results':True,
@@ -295,6 +363,7 @@ def execute_batch(root, output, config, *, run_trial, grade, exposure, task_succ
                 except BaseException:
                     score = {}
             record = {'label':label, 'condition':config.conditions[label], 'outcome_schema':2,
+                      **trial_prov,
                       'task_success':False if infra else None, 'infra_ok':infra, 'failure_kind':kind,
                       'failure_category':kind, 'failed_stage':stage, 'error_type':type(error).__name__,
                       'elapsed_seconds':time.monotonic() - start, 'model_api_results':not fixture,

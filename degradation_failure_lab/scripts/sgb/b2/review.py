@@ -201,16 +201,56 @@ def body_repair(original, replacements):
     return (header + separator + body).encode()
 
 
-def scoped_repair(original, *, body_replacements=(), description_replacement=None, allowed_scopes=("body",)):
-    """Configurable scoped repair supporting body/description/examples/triggers/constraints with immutability guards."""
-    from downstream_eval.sgb.repair_acceptance import ScopedRepairSpec, apply_scoped_repair
+def scoped_repair(original, *, body_replacements=(), description_replacement=None, allowed_scopes=("body",), acceptance_kwargs=None):
+    """Configurable scoped repair supporting body/description/examples/triggers/constraints with immutability guards.
+
+    When acceptance_kwargs is provided (dict), runs formal ten-layer acceptance and attaches its verdict.
+    """
+    from downstream_eval.sgb.repair_acceptance import ScopedRepairSpec, apply_scoped_repair, run_ten_layer_acceptance
 
     spec = ScopedRepairSpec(
         allowed_scopes=frozenset(allowed_scopes),
         body_replacements=list(body_replacements),
         description_replacement=description_replacement,
     )
-    return apply_scoped_repair(original, spec)
+    repaired_bytes, audit_record = apply_scoped_repair(original, spec)
+    if acceptance_kwargs is not None:
+        audit_record["acceptance"] = run_ten_layer_acceptance(
+            original_bytes=original,
+            repaired_bytes=repaired_bytes,
+            **acceptance_kwargs,
+        )
+    return repaired_bytes, audit_record
+
+
+def apply_and_verify_enhancement(
+    original: bytes,
+    *,
+    body_replacements=(),
+    description_replacement=None,
+    allowed_scopes=("body",),
+    acceptance_kwargs: dict,
+    required_layers=(),
+):
+    """New formal enhancement entry point (historical freeze_repair remains untouched).
+
+    Always runs ten-layer acceptance, enforces zero failed layers and explicit verification of
+    all caller-required layers, and separates NOT_CONFIGURED layers instead of reporting all-pass.
+    """
+    require(isinstance(acceptance_kwargs, dict) and bool(acceptance_kwargs), "Enhancement entry requires explicit acceptance_kwargs")
+    repaired_bytes, audit_record = scoped_repair(
+        original,
+        body_replacements=body_replacements,
+        description_replacement=description_replacement,
+        allowed_scopes=allowed_scopes,
+        acceptance_kwargs=acceptance_kwargs,
+    )
+    acc = audit_record["acceptance"]
+    require(not acc["failed_layers"], f"Enhancement failed acceptance layers: {acc['failed_layers']}")
+    for req_layer in required_layers:
+        st = acc["layers"].get(req_layer, {}).get("status")
+        require(st == "PASS", f"Declared required layer {req_layer!r} did not PASS (status={st!r})")
+    return repaired_bytes, audit_record
 
 
 def freeze_repair(work, task, defects, units):

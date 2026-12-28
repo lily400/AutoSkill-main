@@ -333,13 +333,22 @@ def run_ten_layer_acceptance(
                 l10_errors.append(f"Existing correct knowledge regressed/lost: {anchor!r}")
         layers["10_existing_knowledge_regression"] = {"status": "PASS" if not l10_errors else "FAIL", "errors": l10_errors}
 
-    any_fail = any(v["status"] == "FAIL" for v in layers.values())
-    any_unknown = any(v["status"] == "UNKNOWN" for v in layers.values())
+    passed_layers = [k for k, v in layers.items() if v["status"] == "PASS"]
+    failed_layers = [k for k, v in layers.items() if v["status"] == "FAIL"]
+    unknown_layers = [k for k, v in layers.items() if v["status"] == "UNKNOWN"]
+    not_configured_layers = [k for k, v in layers.items() if v["status"] == "NOT_CONFIGURED"]
+    configured_layers = [k for k, v in layers.items() if v["status"] != "NOT_CONFIGURED"]
+
+    any_fail = bool(failed_layers)
+    any_unknown = bool(unknown_layers)
 
     if any_fail:
         overall = "FAIL"
     elif any_unknown:
         overall = "UNKNOWN"
+    elif not_configured_layers:
+        # NEVER report full pass when any declared acceptance layer is NOT_CONFIGURED!
+        overall = "PARTIAL_NOT_CONFIGURED" if not semantic_verification_complete else "PARTIAL_REVIEWED_WITH_UNCONFIGURED_LAYERS"
     elif semantic_verification_complete:
         overall = "PASS_DETERMINISTIC_AND_REVIEWED"
     else:
@@ -348,7 +357,15 @@ def run_ten_layer_acceptance(
 
     return {
         "overall_status": overall,
-        "deterministic_passed": not any_fail,
+        "deterministic_passed": (not any_fail) and (not any_unknown) and bool(configured_layers),
+        "all_ten_layers_passed": (len(passed_layers) == len(layers)) and not not_configured_layers,
+        "configured_layer_count": len(configured_layers),
+        "passed_layer_count": len(passed_layers),
+        "not_configured_layer_count": len(not_configured_layers),
+        "passed_layers": passed_layers,
+        "failed_layers": failed_layers,
+        "unknown_layers": unknown_layers,
+        "not_configured_layers": not_configured_layers,
         "semantic_status": "VERIFIED" if (semantic_verification_complete and not any_fail) else ("FAIL" if any_fail else "REVIEW_REQUIRED"),
         "layers": layers,
     }

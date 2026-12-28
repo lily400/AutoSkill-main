@@ -222,7 +222,14 @@ class MeteredTransport(httpx.AsyncBaseTransport):
         with ledger.transaction() as db:
             ledger_policy = ledger.policy(db)
         self.expected_endpoint = 'https://api.zhizengzeng.com/v1/chat/completions'
-        self.expected_model = ledger_policy.get('expected_response_model') or 'gpt-5.4-mini-2026-03-17'
+        # Strictly separate outgoing request model vs incoming response snapshot model when both are declared,
+        # while preserving 100% backward compatibility with legacy policies that only set expected_response_model.
+        req_model_cfg = ledger_policy.get('expected_request_model')
+        resp_model_cfg = ledger_policy.get('expected_response_model')
+        self.expected_request_model = req_model_cfg or resp_model_cfg or 'gpt-5.4-mini-2026-03-17'
+        self.expected_response_model = resp_model_cfg or self.expected_request_model
+        self.expected_model = self.expected_request_model
+        self.strict_response_model_check = bool(req_model_cfg and resp_model_cfg) or bool(ledger_policy.get('strict_response_model_check'))
         self.expected_max_completion = (ledger_policy.get('budget') or {}).get('max_completion_tokens_per_request', 2048)
         self.expected_temperature = ledger_policy.get('temperature', 0)
         self.expected_reasoning_effort = ledger_policy.get('reasoning_effort', 'none')
@@ -305,7 +312,10 @@ class MeteredTransport(httpx.AsyncBaseTransport):
 
         request.extensions['trace'] = trace
         try:
-            max_presend_retries = 3 if self.offline is None else 0
+            max_presend_retries = (
+                max(0, min(3, int(os.environ.get('P1_TRANSPORT_PRESEND_RETRIES', '3') or '0')))
+                if self.offline is None else 0
+            )
             presend_idx = 0
             disconnect_idx = 0
             while True:
@@ -352,6 +362,19 @@ class MeteredTransport(httpx.AsyncBaseTransport):
         if self.offline is not None and 300 <= response.status_code < 400:
             self.ledger.fail(self.last_number, 'OFFLINE_REDIRECT_REJECTED')
             raise BudgetStop('Offline redirect forbidden')
+        if self.strict_response_model_check and 200 <= response.status_code < 300:
+            body_bytes = await response.aread()
+            try:
+                resp_obj = json.loads(body_bytes.decode('utf-8'))
+            except Exception:
+                self.ledger.fail(self.last_number, 'RESPONSE_JSON_INVALID')
+                raise BudgetStop('Wire response JSON invalid during response model check') from None
+            actual_resp_model = resp_obj.get('model') if isinstance(resp_obj, dict) else None
+            if actual_resp_model != self.expected_response_model:
+                self.ledger.fail(self.last_number, f'RESPONSE_MODEL_MISMATCH:{actual_resp_model}')
+                raise BudgetStop(
+                    f'Wire response model snapshot mismatch: got {actual_resp_model!r}, expected {self.expected_response_model!r}'
+                )
         return response
 
     async def aclose(self):

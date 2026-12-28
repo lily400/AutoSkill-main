@@ -6,8 +6,10 @@ TASK_FAILURES = {'submission_missing', 'invalid_submission', 'candidate_timeout'
 INFRA_FAILURES = {'environment_error', 'scorer_timeout', 'candidate_protocol_error', 'scorer_protocol_error',
                   'scorer_integrity_error', 'submission_hash_mismatch', 'submission_ambiguous',
                   'submission_origin_unknown'}
-BUDGET_MESSAGES = ('HTTP limit ', 'Persistent input Token budget reached',
-                   'P1 request/input token budget exhausted')
+BUDGET_MESSAGES = ('HTTP limit ', 'Arm HTTP limit ', 'Global HTTP limit ',
+                   'Persistent input Token budget reached',
+                   'P1 request/input token budget exhausted',
+                   'BLOCKED_CONTEXT_BUDGET', 'TRIAL_BUDGET_EXHAUSTED')
 TRUNCATION_MESSAGES = ('RESPONSE_LENGTH_TRUNCATED',)
 
 

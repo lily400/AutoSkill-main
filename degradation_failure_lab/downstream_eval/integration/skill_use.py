@@ -453,6 +453,26 @@ class SkillUseTransport(MeteredTransport):
                 if self.last_number is not None:
                     self.ledger.response(self.last_number, usage)
                 raise
+            # Known pre-send single-Trial context overflow (ZERO HTTP reservation made, ledger is clean):
+            # terminate only this Trial as budget_exhausted without halting subsequent independent Trials!
+            if (stage == 'wire_precheck' and self.last_number is None and
+                    isinstance(error, BudgetStop) and 'BLOCKED_CONTEXT_BUDGET' in str(error)):
+                raise
+            # Known single-Trial request/token cap hit BEFORE reserving a new attempt (ledger clean):
+            # isolate to this Trial so subsequent independent Trials can proceed, while preserving hard cap!
+            if (stage == 'metered_admission' and self.last_number is None and isinstance(error, BudgetStop)):
+                err_msg = str(error)
+                if 'Arm HTTP limit ' in err_msg or 'Persistent input Token budget reached' in err_msg:
+                    if self.guard.state != 'HALTED':
+                        self.guard.state = 'HALTED'
+                        self.guard.emit('stopped', reason='TRIAL_BUDGET_EXHAUSTED', detail=err_msg)
+                    raise
+                if 'Global HTTP limit ' in err_msg:
+                    self.ledger.fail(None, 'GlobalBudgetExhausted')
+                    if self.guard.state != 'HALTED':
+                        self.guard.state = 'HALTED'
+                        self.guard.emit('stopped', reason='GLOBAL_BUDGET_EXHAUSTED', detail=err_msg)
+                    raise
             self.ledger.fail(self.last_number,type(error).__name__)
             if self.guard.state != 'HALTED':self.guard.stop('TRANSPORT_OR_BUDGET_REJECTED')
             raise
